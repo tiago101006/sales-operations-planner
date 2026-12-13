@@ -164,3 +164,34 @@ test('numeric table columns retain exact precision and preserve text column sema
   assert.ok(html.includes(`<td class="numeric">${precise}</td>`));
   assert.match(html, /<td class="numeric"><strong class="num">0,0000<\/strong><\/td><td>Indisponível<\/td>/);
 });
+
+import { conclusion, monthGain, resultSummary } from '../backend/src/main/resources/static/assets/results.mjs';
+
+test('describes the MAE change relative to the baseline without inventing a rate when the baseline is zero', () => {
+  const change = (maeBase, maeAprovado, paresMae = 3) => conclusion({ paresMae, maeBase, maeAprovado });
+  assert.match(change('42.3853', '27.8542'), /reduziu .*34,28%/);
+  assert.match(change('10', '13'), /aumentou .*30%/);
+  assert.match(change('6', '6'), /manteve-se/);
+  assert.match(change('0', '0'), /manteve-se/);
+  assert.match(change('0', '3.2'), /de zero para .*3,2/);
+  assert.match(change('10', null), /não há dados/);
+  assert.match(change('10', '0', 0), /não há dados/);
+});
+
+test('monthly gain measures the absolute error removed on a comparable month, including actual zero', () => {
+  const example = { quantidadeBase: '921.7800', quantidadeAprovada: '954.0423', quantidadeRealizada: '1007', elegivelPrecisao: true };
+  assert.equal(monthGain(example), 32.2623);
+  assert.equal(monthGain({ ...example, quantidadeRealizada: '0' }), -32.2623);
+  assert.equal(monthGain({ ...example, quantidadeRealizada: null }), null);
+  assert.equal(monthGain({ ...example, elegivelPrecisao: false }), null);
+});
+
+test('the monthly comparison links chart bands to rows and only averages eligible months', () => {
+  const product = { produtoId: 1, unidade: 'un', produto: 'A < B', metricas: { paresMae: 1, candidatos: 2, ganhoAjuste: 2, maeBase: 4, maeAprovado: 2 } };
+  const cell = { periodo: '2026-12', quantidadeBase: 10, quantidadeAprovada: 12, quantidadeRealizada: 14, elegivelPrecisao: true };
+  const html = resultSummary({planoId: 4, periodoInicio: '2026-12', periodoFim: '2027-01'}, 3, [product], product, [cell, { ...cell, periodo: '2027-01', quantidadeBase: 40, elegivelPrecisao: false }]);
+  assert.match(html, /dez 2026 – jan 2027/);
+  assert.match(html, /A &lt; B/);
+  assert.equal((html.match(/data-result-month="1"/g) || []).length, 2);
+  assert.match(html, /Média elegível<\/th>\s*<td>10,0000<\/td><td>12,0000<\/td><td>14,0000<\/td><td>\+2,0000/);
+});

@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T19:04:00.264Z",
+  "title": "Design System: NexoPlan · Margem",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Verde garrafa",
+        "canonical": "oklch(32.6309% 0.052061 171.389)",
+        "tonalRamp": [
+          "oklch(15% 0.02897 171.39)",
+          "oklch(26% 0.04252 171.39)",
+          "oklch(38% 0.04969 171.39)",
+          "oklch(49% 0.05204 171.39)",
+          "oklch(61% 0.05007 171.39)",
+          "oklch(72% 0.04406 171.39)",
+          "oklch(84% 0.03262 171.39)",
+          "oklch(95% 0.01588 171.39)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Verde pinheiro",
+        "canonical": "oklch(41.6384% 0.082117 167.569)",
+        "tonalRamp": [
+          "oklch(15% 0.03050 167.57)",
+          "oklch(26% 0.05264 167.57)",
+          "oklch(38% 0.07681 167.57)",
+          "oklch(49% 0.08209 167.57)",
+          "oklch(61% 0.07898 167.57)",
+          "oklch(72% 0.06950 167.57)",
+          "oklch(84% 0.05146 167.57)",
+          "oklch(95% 0.02505 167.57)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel claro",
+        "canonical": "oklch(98.0251% 0.005372 117.922)",
+        "tonalRamp": [
+          "oklch(15% 0.00324 117.92)",
+          "oklch(26% 0.00439 117.92)",
+          "oklch(38% 0.00513 117.92)",
+          "oklch(49% 0.00537 117.92)",
+          "oklch(61% 0.00517 117.92)",
+          "oklch(72% 0.00455 117.92)",
+          "oklch(84% 0.00337 117.92)",
+          "oklch(95% 0.00164 117.92)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Marfim",
+        "canonical": "oklch(99.6683% 0.005372 95.097)",
+        "tonalRamp": [
+          "oklch(15% 0.00324 95.10)",
+          "oklch(26% 0.00439 95.10)",
+          "oklch(38% 0.00513 95.10)",
+          "oklch(49% 0.00537 95.10)",
+          "oklch(61% 0.00517 95.10)",
+          "oklch(72% 0.00455 95.10)",
+          "oklch(84% 0.00337 95.10)",
+          "oklch(95% 0.00164 95.10)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta verde",
+        "canonical": "oklch(30.6800% 0.039137 174.154)",
+        "tonalRamp": [
+          "oklch(15% 0.02361 174.15)",
+          "oklch(26% 0.03197 174.15)",
+          "oklch(38% 0.03736 174.15)",
+          "oklch(49% 0.03912 174.15)",
+          "oklch(61% 0.03764 174.15)",
+          "oklch(72% 0.03312 174.15)",
+          "oklch(84% 0.02452 174.15)",
+          "oklch(95% 0.01194 174.15)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Cinza musgo",
+        "canonical": "oklch(49.4015% 0.028261 169.964)",
+        "tonalRamp": [
+          "oklch(15% 0.01705 169.96)",
+          "oklch(26% 0.02308 169.96)",
+          "oklch(38% 0.02697 169.96)",
+          "oklch(49% 0.02825 169.96)",
+          "oklch(61% 0.02718 169.96)",
+          "oklch(72% 0.02392 169.96)",
+          "oklch(84% 0.01771 169.96)",
+          "oklch(95% 0.00862 169.96)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Linha de separação",
+        "canonical": "oklch(86.4844% 0.018064 148.076)",
+        "tonalRamp": [
+          "oklch(15% 0.01090 148.08)",
+          "oklch(26% 0.01476 148.08)",
+          "oklch(38% 0.01724 148.08)",
+          "oklch(49% 0.01806 148.08)",
+          "oklch(61% 0.01737 148.08)",
+          "oklch(72% 0.01529 148.08)",
+          "oklch(84% 0.01132 148.08)",
+          "oklch(95% 0.00551 148.08)"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Verde de ligação",
+        "canonical": "oklch(46.2658% 0.093274 168.377)",
+        "tonalRamp": [
+          "oklch(15% 0.03008 168.38)",
+          "oklch(26% 0.05190 168.38)",
+          "oklch(38% 0.07574 168.38)",
+          "oklch(49% 0.09324 168.38)",
+          "oklch(61% 0.08971 168.38)",
+          "oklch(72% 0.07894 168.38)",
+          "oklch(84% 0.05845 168.38)",
+          "oklch(95% 0.02845 168.38)"
+        ]
+      },
+      "leaf": {
+        "role": "primary",
+        "displayName": "Verde folha",
+        "canonical": "oklch(89.8856% 0.090681 148.909)",
+        "tonalRamp": [
+          "oklch(15% 0.04207 148.91)",
+          "oklch(26% 0.07259 148.91)",
+          "oklch(38% 0.08655 148.91)",
+          "oklch(49% 0.09065 148.91)",
+          "oklch(61% 0.08721 148.91)",
+          "oklch(72% 0.07675 148.91)",
+          "oklch(84% 0.05682 148.91)",
+          "oklch(95% 0.02766 148.91)"
+        ]
+      },
+      "selection": {
+        "role": "primary",
+        "displayName": "Verde menta",
+        "canonical": "oklch(93.3766% 0.020446 145.409)",
+        "tonalRamp": [
+          "oklch(15% 0.01233 145.41)",
+          "oklch(26% 0.01670 145.41)",
+          "oklch(38% 0.01951 145.41)",
+          "oklch(49% 0.02044 145.41)",
+          "oklch(61% 0.01966 145.41)",
+          "oklch(72% 0.01730 145.41)",
+          "oklch(84% 0.01281 145.41)",
+          "oklch(95% 0.00624 145.41)"
+        ]
+      },
+      "baseline": {
+        "role": "neutral",
+        "displayName": "Cinzento esverdeado da previsão base",
+        "canonical": "oklch(56.0400% 0.026887 173.109)",
+        "tonalRamp": [
+          "oklch(15% 0.01622 173.11)",
+          "oklch(26% 0.02196 173.11)",
+          "oklch(38% 0.02566 173.11)",
+          "oklch(49% 0.02688 173.11)",
+          "oklch(61% 0.02586 173.11)",
+          "oklch(72% 0.02275 173.11)",
+          "oklch(84% 0.01685 173.11)",
+          "oklch(95% 0.00820 173.11)"
+        ]
+      },
+      "approved": {
+        "role": "primary",
+        "displayName": "Esmeralda do plano aprovado",
+        "canonical": "oklch(55.3958% 0.111218 168.737)",
+        "tonalRamp": [
+          "oklch(15% 0.02990 168.74)",
+          "oklch(26% 0.05160 168.74)",
+          "oklch(38% 0.07530 168.74)",
+          "oklch(49% 0.09652 168.74)",
+          "oklch(61% 0.10696 168.74)",
+          "oklch(72% 0.09413 168.74)",
+          "oklch(84% 0.06969 168.74)",
+          "oklch(95% 0.03393 168.74)"
+        ]
+      },
+      "actual": {
+        "role": "secondary",
+        "displayName": "Terracota do realizado",
+        "canonical": "oklch(56.7319% 0.141592 38.109)",
+        "tonalRamp": [
+          "oklch(15% 0.04852 38.11)",
+          "oklch(26% 0.08371 38.11)",
+          "oklch(38% 0.12216 38.11)",
+          "oklch(49% 0.14155 38.11)",
+          "oklch(61% 0.13618 38.11)",
+          "oklch(72% 0.11983 38.11)",
+          "oklch(84% 0.08872 38.11)",
+          "oklch(95% 0.02554 38.11)"
+        ]
+      },
+      "positive": {
+        "role": "primary",
+        "displayName": "Fundo de confirmação",
+        "canonical": "oklch(93.8380% 0.026873 148.822)",
+        "tonalRamp": [
+          "oklch(15% 0.01621 148.82)",
+          "oklch(26% 0.02195 148.82)",
+          "oklch(38% 0.02565 148.82)",
+          "oklch(49% 0.02686 148.82)",
+          "oklch(61% 0.02585 148.82)",
+          "oklch(72% 0.02274 148.82)",
+          "oklch(84% 0.01684 148.82)",
+          "oklch(95% 0.00820 148.82)"
+        ]
+      },
+      "good": {
+        "role": "primary",
+        "displayName": "Verde de confirmação",
+        "canonical": "oklch(43.8882% 0.091417 157.736)",
+        "tonalRamp": [
+          "oklch(15% 0.03465 157.74)",
+          "oklch(26% 0.06101 157.74)",
+          "oklch(38% 0.08725 157.74)",
+          "oklch(49% 0.09139 157.74)",
+          "oklch(61% 0.08792 157.74)",
+          "oklch(72% 0.07737 157.74)",
+          "oklch(84% 0.05728 157.74)",
+          "oklch(95% 0.02789 157.74)"
+        ]
+      },
+      "bad": {
+        "role": "secondary",
+        "displayName": "Vermelho de alerta",
+        "canonical": "oklch(47.7864% 0.141760 31.788)",
+        "tonalRamp": [
+          "oklch(15% 0.05709 31.79)",
+          "oklch(26% 0.09851 31.79)",
+          "oklch(38% 0.13531 31.79)",
+          "oklch(49% 0.14172 31.79)",
+          "oklch(61% 0.13634 31.79)",
+          "oklch(72% 0.11998 31.79)",
+          "oklch(84% 0.08705 31.79)",
+          "oklch(95% 0.02506 31.79)"
+        ]
+      },
+      "negative": {
+        "role": "secondary",
+        "displayName": "Fundo de alerta",
+        "canonical": "oklch(93.1693% 0.026060 38.462)",
+        "tonalRamp": [
+          "oklch(15% 0.01572 38.46)",
+          "oklch(26% 0.02129 38.46)",
+          "oklch(38% 0.02487 38.46)",
+          "oklch(49% 0.02605 38.46)",
+          "oklch(61% 0.02506 38.46)",
+          "oklch(72% 0.02206 38.46)",
+          "oklch(84% 0.01633 38.46)",
+          "oklch(95% 0.00795 38.46)"
+        ]
+      },
+      "on-summary": {
+        "role": "neutral",
+        "displayName": "Marfim da conclusão",
+        "canonical": "oklch(99.3658% 0.009453 93.565)",
+        "tonalRamp": [
+          "oklch(15% 0.00570 93.57)",
+          "oklch(26% 0.00772 93.57)",
+          "oklch(38% 0.00902 93.57)",
+          "oklch(49% 0.00945 93.57)",
+          "oklch(61% 0.00909 93.57)",
+          "oklch(72% 0.00800 93.57)",
+          "oklch(84% 0.00592 93.57)",
+          "oklch(95% 0.00288 93.57)"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Grafite esverdeado",
+        "canonical": "oklch(22.1526% 0.013210 187.846)",
+        "tonalRamp": [
+          "oklch(15% 0.00797 187.85)",
+          "oklch(26% 0.01079 187.85)",
+          "oklch(38% 0.01261 187.85)",
+          "oklch(49% 0.01321 187.85)",
+          "oklch(61% 0.01270 187.85)",
+          "oklch(72% 0.01118 187.85)",
+          "oklch(84% 0.00828 187.85)",
+          "oklch(95% 0.00403 187.85)"
+        ]
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Verde claro de ação",
+        "canonical": "oklch(85.4810% 0.097973 156.369)",
+        "tonalRamp": [
+          "oklch(15% 0.03567 156.37)",
+          "oklch(26% 0.06154 156.37)",
+          "oklch(38% 0.08981 156.37)",
+          "oklch(49% 0.09794 156.37)",
+          "oklch(61% 0.09423 156.37)",
+          "oklch(72% 0.08292 156.37)",
+          "oklch(84% 0.06139 156.37)",
+          "oklch(95% 0.02989 156.37)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Texto sobre grafite",
+        "canonical": "oklch(92.4778% 0.013338 159.900)",
+        "tonalRamp": [
+          "oklch(15% 0.00805 159.90)",
+          "oklch(26% 0.01089 159.90)",
+          "oklch(38% 0.01273 159.90)",
+          "oklch(49% 0.01333 159.90)",
+          "oklch(61% 0.01283 159.90)",
+          "oklch(72% 0.01129 159.90)",
+          "oklch(84% 0.00836 159.90)",
+          "oklch(95% 0.00407 159.90)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Conclusão",
+        "purpose": "Resultado da comparação, com o valor destacado em itálico."
+      },
+      "title": {
+        "displayName": "Título de secção",
+        "purpose": "Identifica o gráfico, o detalhe mensal e os painéis de trabalho."
+      },
+      "body": {
+        "displayName": "Texto corrido",
+        "purpose": "Descrições e valores de referência da interface."
+      },
+      "action": {
+        "displayName": "Ação",
+        "purpose": "Texto dos botões de tamanho normal."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 24px 80px #061d1a42",
+        "purpose": "Destaca uma janela de diálogo sobre a página."
+      },
+      {
+        "name": "notice",
+        "value": "0 8px 26px #0f352733",
+        "purpose": "Separa o aviso temporário da área de trabalho."
+      },
+      {
+        "name": "chart-tooltip",
+        "value": "0 6px 26px #0e292531",
+        "purpose": "Mantém a leitura do período e dos valores sobre o gráfico."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22,.75,.22,1)",
+        "purpose": "Entrada de títulos, diálogos e avisos."
+      },
+      {
+        "name": "button-press",
+        "value": "70ms",
+        "purpose": "Resposta à pressão do botão."
+      },
+      {
+        "name": "background",
+        "value": "160ms",
+        "purpose": "Mudança de fundo do controlo ou do mês selecionado."
+      },
+      {
+        "name": "heading-enter",
+        "value": "350ms",
+        "purpose": "Entrada do título do resumo com deslocação vertical de 6 px."
+      },
+      {
+        "name": "dialog-enter",
+        "value": "210ms",
+        "purpose": "Entrada dos diálogos e avisos temporários."
+      },
+      {
+        "name": "nav-close",
+        "value": "90ms",
+        "purpose": "Recolhe o realce da secção anterior ao usar o ponteiro."
+      },
+      {
+        "name": "nav-close-ease",
+        "value": "cubic-bezier(0.4, 0, 0.6, 1)",
+        "purpose": "Curva da recolha na navegação."
+      },
+      {
+        "name": "nav-open",
+        "value": "150ms",
+        "purpose": "Expande a nova seleção depois de recolher a anterior."
+      },
+      {
+        "name": "nav-open-ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Curva da expansão na navegação."
+      },
+      {
+        "name": "product-photo",
+        "value": "320ms",
+        "purpose": "Amplia a fotografia do produto ao passar o rato."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "search-single",
+        "value": "365px"
+      },
+      {
+        "name": "compact-header",
+        "value": "380px"
+      },
+      {
+        "name": "insight-values",
+        "value": "480px"
+      },
+      {
+        "name": "gallery-single",
+        "value": "510px"
+      },
+      {
+        "name": "form-single",
+        "value": "540px"
+      },
+      {
+        "name": "overview-compact",
+        "value": "700px"
+      },
+      {
+        "name": "gallery-pair",
+        "value": "760px"
+      },
+      {
+        "name": "menu",
+        "value": "800px"
+      },
+      {
+        "name": "overview-single",
+        "value": "960px"
+      },
+      {
+        "name": "insight-compact",
+        "value": "1000px"
+      },
+      {
+        "name": "monthly-single",
+        "value": "1050px"
+      },
+      {
+        "name": "gallery-triple",
+        "value": "1130px"
+      },
+      {
+        "name": "compact-nav",
+        "value": "1150px"
+      },
+      {
+        "name": "compact-legend",
+        "value": "1250px"
+      },
+      {
+        "name": "wide-gutter-min",
+        "value": "1650px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ação principal",
+      "kind": "button",
+      "refersTo": "primary-button",
+      "description": "Dá acesso à análise do plano.",
+      "html": "<button type=\"button\" class=\"ds-primary-button\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6m-2 13v4m-2-2h4\"/></svg>Análise Inteligente</button>",
+      "css": ".ds-primary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;font:600 14px/1.3 var(--sans,\"DM Sans\", system-ui, sans-serif);border:1px solid var(--edge,#91a99c);background:var(--paper,#fffefa);color:var(--ink,#123d31);border-radius:6px;cursor:pointer;background:var(--primary,#123d31);border-color:transparent;color:var(--on-primary,#fffefa)}.ds-primary-button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}.ds-primary-button:disabled{opacity:.52;cursor:default}@media(hover:hover){.ds-primary-button:not(:disabled):hover{background:var(--primary-hover,#075a43)}}@media(prefers-reduced-motion:no-preference){.ds-primary-button{transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}.ds-primary-button:not(:disabled):active{transform:scale(.97);transition-duration:70ms}}"
+    },
+    {
+      "name": "Ação secundária",
+      "kind": "button",
+      "refersTo": "secondary-button",
+      "description": "Aplica os filtros da tabela.",
+      "html": "<button type=\"button\" class=\"ds-secondary-button\">Pesquisar</button>",
+      "css": ".ds-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;font:600 14px/1.3 var(--sans,\"DM Sans\", system-ui, sans-serif);border:1px solid var(--edge,#91a99c);background:var(--paper,#fffefa);color:var(--ink,#123d31);border-radius:6px;cursor:pointer;}.ds-secondary-button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}.ds-secondary-button:disabled{opacity:.52;cursor:default}@media(hover:hover){.ds-secondary-button:not(:disabled):hover{background:var(--tint,#e1ede1)}}@media(prefers-reduced-motion:no-preference){.ds-secondary-button{transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}.ds-secondary-button:not(:disabled):active{transform:scale(.97);transition-duration:70ms}}"
+    },
+    {
+      "name": "Eliminação",
+      "kind": "button",
+      "refersTo": "danger-button",
+      "description": "Identifica uma ação destrutiva.",
+      "html": "<button type=\"button\" class=\"ds-danger-button\">Eliminar produto</button>",
+      "css": ".ds-danger-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;font:600 14px/1.3 var(--sans,\"DM Sans\", system-ui, sans-serif);border:1px solid var(--edge,#91a99c);background:var(--paper,#fffefa);color:var(--ink,#123d31);border-radius:6px;cursor:pointer;color:var(--bad,#9d3524);border-color:color-mix(in srgb,var(--bad,#9d3524) 60%,var(--paper,#fffefa));background:transparent}.ds-danger-button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}.ds-danger-button:disabled{opacity:.52;cursor:default}@media(hover:hover){.ds-danger-button:not(:disabled):hover{background:var(--negative,#f9e3dc);border-color:var(--bad,#9d3524)}}@media(prefers-reduced-motion:no-preference){.ds-danger-button{transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}.ds-danger-button:not(:disabled):active{transform:scale(.97);transition-duration:70ms}}"
+    },
+    {
+      "name": "Ação de texto",
+      "kind": "button",
+      "refersTo": "link-button",
+      "description": "Abre a listagem completa a partir de uma secção.",
+      "html": "<button type=\"button\" class=\"ds-link-button\">Ver todos</button>",
+      "css": ".ds-link-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;font:600 14px/1.3 var(--sans,\"DM Sans\", system-ui, sans-serif);border:1px solid var(--edge,#91a99c);background:var(--paper,#fffefa);color:var(--ink,#123d31);border-radius:6px;cursor:pointer;border-color:transparent;background:transparent;color:var(--green,#00694f);padding-inline:6px}.ds-link-button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}.ds-link-button:disabled{opacity:.52;cursor:default}@media(hover:hover){.ds-link-button:not(:disabled):hover{background:var(--tint,#e1ede1)}}@media(prefers-reduced-motion:no-preference){.ds-link-button{transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}.ds-link-button:not(:disabled):active{transform:scale(.97);transition-duration:70ms}}"
+    },
+    {
+      "name": "Ação com ícone",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Disponibiliza a saída da conta no cabeçalho.",
+      "html": "<button type=\"button\" class=\"ds-icon-button\" aria-label=\"Terminar sessão\" title=\"Terminar sessão\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3H3v18h6m5-4 5-5-5-5M8 12h12\"/></svg></button>",
+      "css": ".ds-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:9px 16px;font:600 14px/1.3 var(--sans,\"DM Sans\", system-ui, sans-serif);border:1px solid var(--edge,#91a99c);background:var(--paper,#fffefa);color:var(--ink,#123d31);border-radius:6px;cursor:pointer;border-color:transparent;background:transparent;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}.ds-icon-button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}.ds-icon-button:disabled{opacity:.52;cursor:default}@media(hover:hover){.ds-icon-button:not(:disabled):hover{background:var(--tint,#e1ede1)}}@media(prefers-reduced-motion:no-preference){.ds-icon-button{transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}.ds-icon-button:not(:disabled):active{transform:scale(.97);transition-duration:70ms}}"
+    },
+    {
+      "name": "Pesquisa",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Mantém a etiqueta visível acima da pesquisa do catálogo.",
+      "html": "<label class=\"ds-field\">Procurar no catálogo<input type=\"search\" maxlength=\"160\" placeholder=\"Código ou nome do produto\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;color:var(--ink,#123d31);font:610 13.5px/1.5 var(--sans,\"DM Sans\", system-ui, sans-serif)}.ds-field input{min-width:0;width:100%;min-height:44px;background:var(--paper,#fffefa);color:var(--text,#18362e);border:1px solid var(--edge,#91a99c);border-radius:6px;padding:9px 12px;caret-color:var(--green,#00694f);font:400 15px/1.45 var(--sans,\"DM Sans\", system-ui, sans-serif)}.ds-field input::placeholder{color:var(--muted,#52675f);opacity:.92}.ds-field input:disabled{opacity:.52}.ds-field input:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}"
+    },
+    {
+      "name": "Navegação",
+      "kind": "nav",
+      "refersTo": "active-nav",
+      "description": "O peso da letra e a linha inferior identificam a secção ativa.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navegação principal\"><a href=\"#/planos\">Planos publicados</a><a href=\"#/monitorizacao\" aria-current=\"page\">Monitorização</a></nav>",
+      "css": ".ds-nav{display:flex;gap:16px;flex-wrap:wrap;background:var(--bg,#f8f9f5);border-block:1px solid var(--line,#cbd6cc)}.ds-nav a{position:relative;display:grid;place-items:center;height:48px;color:var(--muted,#52675f);font:530 clamp(13px,1.04vw,15px)/1.5 var(--sans,\"DM Sans\", system-ui, sans-serif);text-decoration:none}.ds-nav a[aria-current]{color:var(--green,#00694f);font-weight:720}.ds-nav a::before{content:\"\";position:absolute;inset:auto 0 0;height:4px;background:var(--accent,#008767);transform:scaleX(0);opacity:.45}.ds-nav a:hover::before{transform:none}.ds-nav a[aria-current]::before{transform:none;opacity:1}@media(prefers-reduced-motion:no-preference){.ds-nav a::before{transition:transform .2s var(--ease,cubic-bezier(.22,.75,.22,1))}}@media(max-width:800px){.ds-nav a{font-size:14px;height:40px}.ds-nav a::before{height:2px}}.ds-nav a:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:-1px}"
+    },
+    {
+      "name": "Estado positivo",
+      "kind": "chip",
+      "refersTo": "status-good",
+      "description": "Assinala uma medição elegível ou um produto ativo.",
+      "html": "<span class=\"ds-good\">Elegível</span>",
+      "css": ".ds-good{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:630 12px/1.4 var(--sans,\"DM Sans\", system-ui, sans-serif);border-radius:4px;padding:4px 8px;color:var(--good,#18613e);background:var(--positive,#dff0e1)}.ds-good::before{content:\"\";width:6px;height:6px;background:currentColor;border-radius:50%}"
+    },
+    {
+      "name": "Produto sem fotografia",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Mostra a alternativa usada na galeria quando falta uma fotografia.",
+      "html": "<article class=\"ds-product\"><div class=\"ds-fallback\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3 9 5-9 5-9-5 9-5Zm-9 5v10l9 5 9-5V8M12 13v10M7.5 5.5l9 5\"/></svg>Sem foto</div><h3>NX–001</h3><div class=\"ds-meta\">NX–001 · un<span class=\"ds-good\">Ativo</span></div></article>",
+      "css": ".ds-product{display:flex;flex-direction:column;color:var(--text,#18362e);font:400 15px/1.5 var(--sans,\"DM Sans\", system-ui, sans-serif)}.ds-fallback{display:flex;justify-content:center;align-items:center;height:clamp(88px,calc(50svh - 278px),255px);background:#f2e5dc;color:#644f43;font-size:13px;font-weight:680;border-radius:7px}.ds-product h3{margin:11px 1px 6px;color:var(--ink,#123d31);font:650 15px/1.35 var(--sans,\"DM Sans\", system-ui, sans-serif);letter-spacing:-.01em}.ds-meta{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted,#52675f);font-variant-numeric:tabular-nums;margin:0 1px 5px}.ds-good{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:630 12px/1.4 var(--sans,\"DM Sans\", system-ui, sans-serif);border-radius:4px;padding:4px 8px;color:var(--good,#18613e);background:var(--positive,#dff0e1)}.ds-good::before{content:\"\";width:6px;height:6px;background:currentColor;border-radius:50%}"
+    },
+    {
+      "name": "Conclusão do plano",
+      "kind": "custom",
+      "refersTo": "summary",
+      "description": "Destaca a variação do erro médio absoluto na faixa de resultados.",
+      "html": "<header class=\"ds-summary\"><h1>O ajuste reduziu o erro médio absoluto em <em>34,28%.</em></h1></header>",
+      "css": ".ds-summary{background:var(--forest,#123d31);padding:34px var(--gutter,20px)}.ds-summary h1{margin:0;color:#fffdf6;font:500 clamp(39px,3.83vw,65px)/1.055 var(--heading,STIX, \"STIX Two Text\", Georgia, serif);letter-spacing:-.036em;text-wrap:balance;max-width:26ch;overflow-wrap:anywhere}.ds-summary em{color:var(--leaf,#b4efbd);white-space:nowrap}@media(max-width:800px){.ds-summary{padding-block:26px}.ds-summary h1{font-size:clamp(32px,6.1vw,43px)}}@media(prefers-reduced-motion:no-preference){@keyframes ds-enter{from{opacity:0;transform:translateY(6px)}}.ds-summary h1{animation:ds-enter .35s var(--ease,cubic-bezier(.22,.75,.22,1))}}"
+    },
+    {
+      "name": "Mês selecionado",
+      "kind": "custom",
+      "refersTo": "selected-month",
+      "description": "Destaca a linha correspondente à seleção do gráfico.",
+      "html": "<div class=\"ds-scroll\"><table class=\"ds-month\"><thead><tr><th>Mês</th><th>Base</th><th>Aprovado</th><th>Realizado</th><th>Ganho</th></tr></thead><tbody><tr><th scope=\"row\"><button type=\"button\" aria-pressed=\"true\" aria-label=\"Agosto de 2026\">Agosto</button></th><td>921,7800</td><td>954,0423</td><td>1007,0000</td><td>+32,2623</td></tr></tbody></table></div>",
+      "css": ".ds-scroll{overflow:auto}.ds-month{width:100%;border-collapse:collapse;white-space:nowrap;font:500 15px/1.45 var(--sans,\"DM Sans\", system-ui, sans-serif);font-variant-numeric:tabular-nums}.ds-month th,.ds-month td{text-align:right;padding:0 7px;border-bottom:1px solid var(--line,#cbd6cc)}.ds-month th:first-child{text-align:left;padding-left:12px}.ds-month thead th{height:46px;color:var(--muted,#52675f);font-size:13.5px;font-weight:570;border-top:1px solid var(--rule,#91aa9c)}.ds-month tbody :is(th,td){height:58px;background:var(--tint,#e1ede1);font-weight:670;color:var(--green,#00694f)}.ds-month button{background:transparent;border:0;padding:0;color:var(--green,#00694f);font:670 15px/1.45 var(--sans,\"DM Sans\", system-ui, sans-serif);cursor:pointer}@media(max-width:800px){.ds-month,.ds-month button{font-size:14px}.ds-month tbody :is(th,td){height:49px}.ds-month th:first-child{position:sticky;left:0;border-right:1px solid var(--line,#cbd6cc)}.ds-month thead th:first-child{background:var(--bg,#f8f9f5)}}.ds-month button:focus-visible{outline:2px solid var(--accent,#008767);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Margem",
+    "overview": "Na NexoPlan, a equipa começa pela conclusão e pode conferir os valores que a sustentam. A composição da Monitorização aproxima o gráfico e a tabela para permitir a leitura de um mês nas duas representações.\n\nO verde identifica a aplicação. A hierarquia dos títulos e o alinhamento das colunas permitem passar de uma apresentação do plano para a consulta diária dos dados.",
+    "keyCharacteristics": [
+      "Títulos em STIX Two Text, com o resultado em itálico.",
+      "Números tabulares e unidades explícitas.",
+      "Margens comuns ao cabeçalho, aos gráficos e às tabelas."
+    ],
+    "rules": [
+      {
+        "name": "Regra da leitura sem cor",
+        "body": "Combinar a cor com uma forma no gráfico, um sinal nos ganhos ou uma palavra nos estados.",
+        "section": "colors"
+      },
+      {
+        "name": "Regra das colunas",
+        "body": "Alinhar os valores à direita com algarismos tabulares para facilitar a comparação entre linhas.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Identificar o período, o produto e a unidade junto dos resultados.",
+      "Mostrar a cobertura sempre que se compara a precisão.",
+      "Distinguir um zero de uma medição indisponível.",
+      "Reservar «planeamento estratégico» para o objetivo global da aplicação. Manter a designação própria das tarefas operacionais."
+    ],
+    "donts": [
+      "Evitar percentagens de variação quando o erro inicial é zero.",
+      "Evitar usar a cor como único sinal de uma alteração da precisão."
+    ]
+  }
+}

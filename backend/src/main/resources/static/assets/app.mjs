@@ -1,3 +1,4 @@
+import { selectResultMonth } from './results.mjs';
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
 import { createViews } from './views.mjs';
@@ -53,7 +54,8 @@ function showChartTooltip(point, selectedIndex = Number(point?.dataset.index)) {
   chart.querySelectorAll('.chart-point title').forEach(title => { if (title.textContent) title.dataset.nativeTitle = title.textContent;title.textContent = ''; });
   activeChartIndex = selectedIndex;
   const model = JSON.parse(chart.dataset.chartModel);
-  const index = selectedIndex, plotX = 70 + index * 708 / Math.max(1, model.periods.length - 1);
+  selectResultMonth(chart, selectedIndex);
+  const index = selectedIndex, plotX = model.left + index * model.span / Math.max(1, model.periods.length - 1);
   tooltip.querySelector('.chart-tooltip-period').textContent = month(model.periods[index]);
   tooltip.querySelector('.chart-tooltip-rows').innerHTML = model.series.map((series, i) => `<div class="chart-tooltip-row" data-series="${esc(series.name)}"><span class="chart-tooltip-series"><i class="line-${i % 5}"></i>${esc(series.name)}</span><strong class="chart-tooltip-value">${esc(q(series.values[index]))}</strong></div>`).join('');
   const guide = chart.querySelector('.chart-guide');
@@ -174,10 +176,7 @@ function logoutView(message = '', loggedIn = false) {
   closeDialog();
   root.innerHTML = `<main id="conteudo" class="login" tabindex="-1">
     <section class="login-panel" aria-labelledby="login-title">
-      <div class="login-panel-header"><a class="brand login-brand" href="#/visao" aria-label="NexoPlan">
-        <img src="/assets/brand.svg" width="42" height="42" alt="">
-        <div><strong>NexoPlan<span class="brand-period">.</span></strong><small>PROCURA → DECISÃO</small></div>
-      </a>${themeButton()}</div>
+      <div class="login-panel-header"><a class="brand" href="#/visao" aria-label="NexoPlan"><img src="/assets/brand.svg" width="37" height="37" alt="">NexoPlan</a>${themeButton()}</div>
       <div class="login-entry">
         <h1 id="login-title">Entrar na aplicação</h1>
         <p class="login-welcome">Bom ter-te de volta.</p>
@@ -189,32 +188,21 @@ function logoutView(message = '', loggedIn = false) {
         </form>
         <p class="login-help">Precisas de acesso?<br><span>Contacta o administrador da equipa.</span></p>
       </div>
-      <div class="login-panel-footer"><span>Um plano. Toda a equipa.</span><span>S&OP</span></div>
+      <div class="login-panel-footer">NexoPlan <span>Planeamento estratégico</span></div>
     </section>
     <section class="login-story" aria-labelledby="login-story-title">
-      <div class="login-story-top"><span>MENOS INCERTEZA.</span><span>MAIS DIREÇÃO.</span></div>
-      <div class="login-art" aria-hidden="true">
-        <svg viewBox="0 0 720 440" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs><pattern id="login-grid" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#abc2aa" opacity=".22"/></pattern></defs>
-          <rect width="720" height="440" fill="url(#login-grid)"/>
-          <path d="M0 105H160Q200 105 230 135L330 235Q360 265 400 265H720" stroke="#6c9780" stroke-width="2"/>
-          <path d="M0 330H190Q230 330 260 300L350 210Q380 180 420 180H720" stroke="#dba780" stroke-width="2"/>
-          <path d="M0 220H170Q210 220 240 250L320 330Q350 360 390 360H470Q510 360 540 330L650 220H720" stroke="#385e4f" stroke-width="2"/>
-          <path d="M0 400H120Q160 400 190 370L365 195Q395 165 435 165H475Q515 165 545 195L585 235Q615 265 655 265H720" stroke="#bcd38a" stroke-width="4"/>
-          <circle cx="160" cy="105" r="7" fill="#173c31" stroke="#6c9780" stroke-width="2"/>
-          <circle cx="260" cy="300" r="7" fill="#173c31" stroke="#dba780" stroke-width="2"/>
-          <circle cx="470" cy="360" r="7" fill="#173c31" stroke="#6c9780" stroke-width="2"/>
-          <rect x="431" y="121" width="88" height="88" rx="24" fill="#dfe8bb" transform="rotate(8 475 165)"/>
-          <path d="M456 181V150L493 180V149" stroke="#214e3c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="456" cy="150" r="4" fill="#214e3c"/><circle cx="493" cy="149" r="4" fill="#b56f48"/><circle cx="493" cy="180" r="4" fill="#214e3c"/>
-        </svg>
-        <span class="login-art-caption">DIFERENTES POSSIBILIDADES. UMA DIREÇÃO COMUM.</span>
+      <div class="login-copy">
+        <h2 id="login-story-title">Da procura<br><em>à decisão.</em></h2>
+        <p>Compara previsões, ajusta cenários e acompanha os resultados da tua equipa.</p>
       </div>
-      <div class="login-story-bottom">
-        <h2 id="login-story-title">O próximo passo<br>começa <em>aqui.</em></h2>
-        <p>Liga os dados às decisões.<br>O futuro planeia-se em equipa.</p>
-      </div>
-      <div class="login-story-footer"><span>VENDAS & OPERAÇÕES</span><span>NEXOPLAN — PLANEAMENTO COM CONTEXTO</span></div>
+      <svg class="login-art" viewBox="0 0 760 340" fill="none" aria-hidden="true">
+        <g stroke="currentColor" opacity=".19"><path d="M0 50h760M0 125h760M0 200h760M0 275h760"/>
+        <path stroke-dasharray="3 5" d="M130 0v340M380 0v340M630 0v340"/></g>
+        <path class="trail" stroke="#92bbab" stroke-width="2.5" stroke-dasharray="8 8" d="M-5 178C120 178 140 40 263 125S451 264 542 172 703 155 765 88"/>
+        <path class="trail" stroke="#f6af87" stroke-width="4" d="M-5 265Q65 263 130 200T380 125Q448 73 519 114T630 169Q700 186 765 111"/>
+        <path class="trail" stroke="#b4efbd" stroke-width="5" d="M-5 286Q75 217 130 246T380 188C490 118 504 50 630 50H765"/>
+        <g stroke="var(--forest)" stroke-width="4"><g fill="#b4efbd"><rect x="121" y="237" width="18" height="18"/><rect x="371" y="179" width="18" height="18"/><rect x="621" y="41" width="18" height="18"/></g><g fill="#f6af87"><circle cx="130" cy="200" r="10"/><circle cx="380" cy="125" r="10"/><circle cx="630" cy="169" r="10"/></g></g>
+      </svg>
     </section>
   </main>`;
   if (activationRequested()) activationView(loggedIn);
@@ -223,11 +211,39 @@ function shell() {
   const navLink = key => {
     const entry = routes.find(r => r[0] === key);
     if (!entry?.[3]()) return '';
-    const content = `${icon(entry[2], 16)}<span>${entry[1]}</span>`;
+    const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['01', 'Dados', ['produtos', 'importacoes']], ['02', 'Previsão', ['previsoes', 'backtests']], ['03', 'Decisão', ['cenarios', 'planos']], ['04', 'Resultados', ['monitorizacao']]];
-  root.innerHTML = `<div class="shell"><header class="app-header"><div class="topbar"><a class="brand" href="#/visao" aria-label="NexoPlan"><img src="/assets/brand.svg" width="42" height="42" alt=""><div><strong>NexoPlan<span class="brand-period">.</span></strong><small>PROCURA → DECISÃO</small></div></a><span class="workspace-label">PLANEAMENTO DE VENDAS & OPERAÇÕES</span><div class="account">${themeButton({ compact: true })}<a class="account-link" href="#/conta" data-nav="conta" aria-label="A minha conta" title="A minha conta">${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}<small>${state.user.papeis.map(p => esc(label(p))).join(' · ')}</small></span></a>${b(icon('logout', 18), 'logout', 'aria-label="Terminar sessão" title="Terminar sessão"', 'icon-button')}${b('<span></span><span></span>', 'toggle-nav', 'aria-label="Abrir navegação" aria-controls="main-navigation" aria-expanded="false"', 'nav-toggle')}</div></div><div class="sidebar"><nav id="main-navigation" aria-label="Navegação principal"><div class="nav-home">${navLink('visao')}</div>${groups.map(([number, title, keys]) => { const links = keys.map(navLink).join(''); return links ? `<div class="nav-group" aria-label="${title}"><span class="nav-stage"><span>${number}</span>${title}</span><div class="nav-options">${links}</div></div>` : ''; }).join('')}${role(state.user, 'ADMIN') ? `<div class="nav-admin">${navLink('equipa')}</div>` : ''}</nav></div></header><div class="workspace"><div class="location-bar"><span class="location-mark"></span><span>NexoPlan</span><span>/</span><strong id="breadcrumb">Visão geral</strong><span class="location-note">${state.user.papeis.map(p => esc(label(p))).join(' · ')}</span></div><main id="conteudo" class="content" tabindex="-1"></main><footer class="app-footer"><span>NexoPlan<span class="brand-period">.</span></span><span>Dados · Previsões · Decisões</span></footer></div></div>`;
+  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Resultados', ['monitorizacao']]];
+  root.innerHTML = `<div class="shell">
+    <header class="app-header">
+      <div class="topbar">
+        <a class="brand" href="#/visao" aria-label="NexoPlan"><img src="/assets/brand.svg" width="37" height="37" alt="">NexoPlan</a>
+        <span class="workspace-label">Planeamento estratégico</span>
+        <div class="account">
+          ${themeButton({ compact: true })}
+          <a class="account-link" href="#/conta" data-nav="conta" aria-label="A minha conta" title="A minha conta">
+            ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span>
+          </a>
+          ${b(icon('logout', 18), 'logout', 'aria-label="Terminar sessão" title="Terminar sessão"', 'icon-button')}
+          ${b('<span></span><span></span>', 'toggle-nav', 'aria-label="Abrir navegação" aria-controls="main-navigation" aria-expanded="false"', 'nav-toggle')}
+        </div>
+      </div>
+      <div class="sidebar"><nav id="main-navigation" aria-label="Navegação principal">
+        ${navLink('visao')}
+        ${groups.map(([title, keys]) => {
+          const links = keys.map(navLink).join('');
+          return links ? `<div class="nav-group" role="group" aria-label="${title}"><span class="nav-stage">${title}</span>${links}</div>` : '';
+        }).join('')}
+        ${role(state.user, 'ADMIN') ? navLink('equipa') : ''}
+      </nav></div>
+    </header>
+    <div class="workspace">
+      <div class="location-bar"><strong id="breadcrumb">Visão geral</strong></div>
+      <main id="conteudo" class="content" tabindex="-1"></main>
+      <footer class="app-footer"><span>NexoPlan</span><span>Planeamento estratégico de vendas e operações</span></footer>
+    </div>
+  </div>`;
 }
 function updateAccountPhoto(hasPhoto) {
   state.user.temFoto = hasPhoto;
@@ -798,15 +814,23 @@ document.addEventListener('click', async event => {
   } catch (error) { notify(error.message, 'error'); }
   finally { if (target.isConnected) target.disabled = false; }
 });
+for (const eventName of ['pointerover', 'focusin', 'click']) {
+  document.addEventListener(eventName, event => {
+    const row = event.target.closest('tr[data-result-month]');
+    if (row) selectResultMonth(row, Number(row.dataset.resultMonth));
+  });
+}
 function chartPointer(event) {
   const chart = event.target.closest('.chart[data-chart-model]');
   if (!chart) return null;
   const svg = chart.querySelector('svg'), point = svg.createSVGPoint();
   point.x = event.clientX;point.y = event.clientY;
   const local = point.matrixTransform(svg.getScreenCTM().inverse());
-  if (local.x < 69.5 || local.x > 778.5 || local.y < 19.5 || local.y > 205.5) return null;
+
   const model = JSON.parse(chart.dataset.chartModel);
-  const index = Math.max(0, Math.min(model.periods.length - 1, Math.round((local.x - 70) / 708 * (model.periods.length - 1))));
+  const margin = chart.closest('.result-plot') ? 54 : .5;
+  if (local.x < model.left - margin || local.x > model.left + model.span + margin || local.y < model.top - .5 || local.y > model.end + .5) return null;
+  const index = Math.max(0, Math.min(model.periods.length - 1, Math.round((local.x - model.left) / model.span * (model.periods.length - 1))));
   const anchor = event.target.closest('[data-chart-point]') || chart.querySelector(`[data-chart-point][data-index="${index}"]`) || chart.querySelector('[data-chart-point]');
   return anchor ? { anchor, index } : null;
 }
@@ -901,7 +925,8 @@ document.addEventListener('change', async event => {
       state.pages.products = 0;
       await render({ preserveFocus: { trigger: target, selector: '[name="productStatus"]' } });return;
     }
-    if (target.name === 'monitorProduct') { state.monitorProduct = target.value;await render();return; }
+    if (target.name === 'monitorProduct') { state.monitorProduct = target.value;
+      await render({ preserveFocus: { trigger: target, selector: '[name=monitorProduct]' } });return; }
     if (!modal.contains(target)) return;
     if (dialogContext?.kind === 'product') {
       const { foto, removerFoto } = target.form?.elements || {};

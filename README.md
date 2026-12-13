@@ -1,6 +1,6 @@
 # NexoPlan
 
-Aplicação web de previsão de procura e planeamento de vendas e operações (S&OP), desenvolvida por Tiago Dias. Importa históricos CSV, compara Média Móvel e ETS, permite preparar cenários com ajustes auditados e publica planos após aprovação. A monitorização acompanha MAE, MAPE, nível de serviço, ruturas e excesso de stock.
+Aplicação web de apoio ao planeamento estratégico, desenvolvida por Tiago Dias. Integra a previsão da procura no planeamento de vendas e operações (S&OP). Importa históricos CSV, compara Média Móvel e ETS, permite preparar cenários com ajustes auditados e publica planos após aprovação. A monitorização acompanha MAE, MAPE, nível de serviço, ruturas e excesso de stock.
 
 O Spring Boot serve a interface e a API REST. O MySQL guarda os dados de planeamento e o Flyway gere as migrações.
 
