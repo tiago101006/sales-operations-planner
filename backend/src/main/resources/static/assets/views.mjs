@@ -1,3 +1,4 @@
+import { resultSummary } from './results.mjs';
 import { esc, quantity as q, factorValue, revisionCaption, percent, date, month, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, lineChart, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
 import { renderInsightContent } from './insight.mjs';
 
@@ -111,7 +112,7 @@ export function createViews(ctx) {
       }
     }
     return `<div class="workbench admin-dashboard">` + heading('', 'Visão geral', '', newButton('Importar CSV', 'import')) +
-      hero('Da Procura<br>à Decisão.', 'Dados, alternativas e decisões no mesmo percurso.', '<a class="btn" href="#/cenarios">Explorar cenários ' + icon('arrow', 16) + '</a>', products.totalElements, 'produtos ativos no catálogo') +
+      hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', '<a class="btn" href="#/cenarios">Explorar cenários ' + icon('arrow', 16) + '</a>', products.totalElements, 'produtos ativos no catálogo') +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', executions.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
       `<div class="overview-columns"><div class="dashboard-chart">${panel('Da previsão ao plano', chartSubtitle, chart + chartFoot, chartAction)}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</aside></div>` +
       `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} lotes</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
@@ -292,17 +293,25 @@ export function createViews(ctx) {
   async function assessment(id) {
     const a = await api.get(`/avaliacoes/${id}`);
     const groups = await api.all(`/avaliacoes/${id}/precisao`);
-    const selected = groups.find(g => g.produtoId === state.monitorProduct) || groups[0];state.monitorProduct = selected?.produtoId;
+    const selected = groups.find(g => String(g.produtoId) === String(state.monitorProduct)) || groups[0];state.monitorProduct = selected?.produtoId;
     const operations = await api.all(`/avaliacoes/${id}/operacao`);const op = operations.find(o => o.produtoId === selected?.produtoId);
     const cells = await page('assessmentCells', `/avaliacoes/${id}/celulas`);
     // A published forecast spans at most 12 months per product; chart data remains complete across list pages.
     const allCells = await api.all(`/avaliacoes/${id}/celulas`);const points = allCells.filter(c => c.produtoId === selected?.produtoId);
     const m = selected?.metricas;
-    return back('monitorizacao', 'Monitorização') + heading('Avaliação #' + esc(id), 'Resultados do plano #' + esc(a.planoId), 'Compara base e aprovado sobre os mesmos pares elegíveis. Os dados em falta permanecem visíveis.', b('Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')) +
-      panel('Contexto da avaliação', '', meta([['Plano', `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`], ['Realizados', 'Lote #' + esc(a.loteRealizadosId)], ['Operacionais', a.loteOperacionalId ? 'Lote #' + esc(a.loteOperacionalId) : 'Não selecionados'], ['Corte', esc(date(a.corteRealizados))]]) + `<div class="toolbar">${field('Produto / unidade', select('monitorProduct', groups.map(g => [g.produtoId, `${g.produto} · ${g.unidade}`]), state.monitorProduct))}</div>`) +
-      (m ? `${m.paresMae === 0 ? info('Sem pares elegíveis para medir a precisão. Consulta os motivos de exclusão: um mês pode ainda não estar fechado, o plano ter sido publicado tarde ou faltar o realizado.', true) : ''}<div class="metrics">${metric('MAE base / aprovado', `${q(m.maeBase)} / ${q(m.maeAprovado)}`, `Unidade: ${selected.unidade}`, 'compact')}${metric('MAPE base / aprovado', `${percent(m.mapeBase)} / ${percent(m.mapeAprovado)}`, `${m.paresMape} pares · ${m.zerosExcluidosMape} zeros excluídos`, 'compact')}${metric('Cobertura da precisão', percent(m.coberturaPercentagem), `${m.paresMae} de ${m.candidatos} células`, 'highlight')}${metric('Ganho do ajuste', q(m.ganhoAjuste), 'MAE base − MAE aprovado', 'compact')}</div>` : '') +
-      panel('Procura e plano' + (selected ? ' · ' + esc(selected.produto) : ''), 'As faltas não são substituídas por zero. Valores conhecidos após o corte não entram no gráfico.', lineChart(points.map(p => p.periodo), [{ name: 'Base', values: points.map(p => p.quantidadeBase) }, { name: 'Aprovado', values: points.map(p => p.quantidadeAprovada) }, { name: 'Realizado conhecido', values: points.map(p => p.quantidadeRealizada) }])) +
-      `<div class="subheading">Resultados operacionais · ${esc(selected?.produto || '')}</div><div class="metrics">${metric('Nível de serviço', percent(op?.nivelServicoPercentagem), `${op?.paresServico || 0} pares conhecidos`, 'compact')}${metric('Taxa de rutura', percent(op?.ruturaPercentagem), `${op?.paresRutura || 0} pares de dias conhecidos`, 'compact')}${metric('Excesso médio de stock', q(op?.excessoStockMedio), `${op?.paresStock || 0} células com stock e limite`, 'compact')}${metric('Unidades perdidas', q(op?.unidadesPerdidasTotal), `${op?.registosPerdas || 0} registos conhecidos`, 'compact')}</div>` +
+    const context = meta([
+      ['Realizados', 'Lote #' + esc(a.loteRealizadosId)],
+      ['Operacionais', a.loteOperacionalId ? 'Lote #' + esc(a.loteOperacionalId) : 'Não selecionados'],
+      ['Corte dos resultados', esc(date(a.corteRealizados))],
+      ['Ganho do ajuste', q(m?.ganhoAjuste)],
+      ['Pares para MAPE', `${esc(m?.paresMape ?? 0)} · ${esc(m?.zerosExcluidosMape ?? 0)} zeros excluídos`],
+      ['Serviço / rutura', `${esc(op?.paresServico ?? 0)} / ${esc(op?.paresRutura ?? 0)} pares conhecidos`],
+      ['Stock / perdas', `${esc(op?.paresStock ?? 0)} / ${esc(op?.registosPerdas ?? 0)} registos conhecidos`],
+    ]);
+    return resultSummary(a, id, groups, selected, points, op) +
+      `<details class="secondary-details result-context"><summary>Contexto da avaliação</summary>${context}
+        <p>O ganho mede a redução do erro absoluto entre a previsão base e o plano aprovado. Só entram na comparação os meses elegíveis do produto selecionado. O detalhe abaixo inclui todos os produtos.</p>
+        <a class="back" href="#/monitorizacao">Voltar à monitorização</a></details>` +
       panel('Detalhe e cobertura', 'Todas as células da avaliação, incluindo exclusões. Os indicadores operacionais exigem dados próprios.', table(['Produto / mês', 'Base / aprovado', 'Realizado', 'Elegibilidade da precisão', 'Serviço / rutura', 'Excesso / perdas'], cells.items.map(c => [`<strong>${esc(c.produto)}</strong><small>${esc(month(c.periodo))} · ${esc(c.unidade)}</small>`, `${q(c.quantidadeBase)} / ${q(c.quantidadeAprovada)}`, q(c.quantidadeRealizada), c.elegivelPrecisao ? badge('VALIDADO').replace('Validado', 'Elegível') : `<span class="reason">${esc(label(c.motivoExclusao))}</span>`, c.operacional ? `${percent(c.operacional.nivelServicoPercentagem)} / ${percent(c.operacional.ruturaPercentagem)}` : `<span class="reason">${esc(label(c.motivoOperacional))}</span>`, c.operacional ? `${q(c.operacional.excessoStock)} / ${q(c.operacional.unidadesPerdidas)}` : 'Indisponível'])) + pager(cells, 'assessmentCells')) +
       `<details class="secondary-details"><summary>Precisão por horizonte</summary>${table(['Horizonte', 'Pares / candidatos', 'MAE base', 'MAE aprovado', 'MAPE base', 'MAPE aprovado', 'Cobertura'], (selected?.porHorizonte || []).map(h => [esc(h.horizonte) + ' meses', `${h.metricas.paresMae} / ${h.metricas.candidatos}`, q(h.metricas.maeBase), q(h.metricas.maeAprovado), percent(h.metricas.mapeBase), percent(h.metricas.mapeAprovado), percent(h.metricas.coberturaPercentagem)]))}</details>`;
   }

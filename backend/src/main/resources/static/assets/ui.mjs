@@ -111,18 +111,31 @@ export function chartScale(numbers) {
   min = Math.floor(min / step) * step;max = Math.ceil(max / step) * step;
   return { min, max, step, ticks: Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step) };
 }
-export function lineChart(periods, series, description = 'Quantidades por mês', { area = false } = {}) {
+export function lineChart(periods, series, description = 'Quantidades por mês', { area = false, monthly = false } = {}) {
   const numbers = series.flatMap(s => s.values).filter(v => v !== null && v !== undefined).map(Number).filter(Number.isFinite);
   if (!numbers.length) return empty('Sem valores para representar', 'Consulta a cobertura e os motivos de exclusão.');
   const tooltipId = 'chart-tooltip-' + (++chartId);
-  const width = 800, height = 250, left = 70, right = 22, top = 20, bottom = 45;
+  const width = monthly ? Math.max(660, periods.length * 82 + 68) : 800;
+  const height = monthly ? 280 : 250, top = 20, bottom = 45;
+  const left = monthly ? (periods.length === 1 ? width / 2 : 113) : 70;
+  const right = monthly ? 61 : 22;
+  const span = width - left - right;
   const { min, max, step, ticks } = chartScale(numbers);
   const x = i => left + i * (width - left - right) / Math.max(1, periods.length - 1);
   const y = v => height - bottom - (Number(v) - min) * (height - top - bottom) / (max - min);
+  const axisStart = monthly ? 55 : left, axisEnd = monthly ? width : width - right;
   const grid = ticks.map(v => {
-    return `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="#e8eeec"/><text x="${left - 12}" y="${y(v) + 4}" text-anchor="end">${esc(new Intl.NumberFormat('pt-PT', { maximumFractionDigits: Math.min(10, Math.max(0, 1 - Math.floor(Math.log10(step)))) }).format(v))}</text>`;
+    return `<line x1="${axisStart}" x2="${axisEnd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${axisStart - 12}" y="${y(v) + 4}" text-anchor="end">${esc(new Intl.NumberFormat('pt-PT', { maximumFractionDigits: Math.min(10, Math.max(0, 1 - Math.floor(Math.log10(step)))) }).format(v))}</text>`;
   }).join('');
-  const colors = ['#23786a', '#b28142', '#7b9b92', '#7769ad', '#be6670'];
+  const colors = Array.from({ length: 5 }, (_, i) => `var(--series${i})`);
+  const band = Math.min(116, span / Math.max(1, periods.length - 1));
+  const periodLabel = p => {
+    if (!monthly) return month(p);
+    const date = new Date(p + '-01T00:00:00Z');
+    const name = date.toLocaleString('pt-PT', {month:'short', timeZone:'UTC'}).slice(0, 3);
+    return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + date.getUTCFullYear();
+  };
+  const highlights = monthly ? periods.map((_, i) => `<g class="month-band${i === 0 ? ' selected' : ''}" data-result-month="${i}"><rect x="${x(i)-band/2}" width="${band}" height="${height}"/><path d="M${x(i)} 0V${height-bottom}" stroke-dasharray="3 4"/></g>`).join('') : '';
   const paths = series.map((s, index) => {
     let path = '', gap = true;
     const color = colors[index % colors.length];
@@ -131,11 +144,17 @@ export function lineChart(periods, series, description = 'Quantidades por mês',
       const coords = segment.trim().split(/[ L]+/).map(Number);
       return `<path d="M${segment}L${coords.at(-2)} ${height - bottom}L${coords[0]} ${height - bottom}Z" fill="${color}" opacity=".07"/>`;
     }).join('') : '';
-    return fills + `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" ${index === 1 ? 'stroke-dasharray="5 4"' : ''}/>` + s.values.map((v, i) => {
+    return fills + `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" ${index === 0 ? 'stroke-dasharray="5 4"' : ''}/>` + s.values.map((v, i) => {
       if (v == null || !Number.isFinite(Number(v))) return '';
       const period = month(periods[i]), value = quantity(v);
-      return `<circle class="chart-point" data-chart-point data-index="${i}" data-period="${esc(period)}" data-series="${esc(s.name)}" data-value="${esc(value)}" data-color="${color}" cx="${x(i)}" cy="${y(v)}" r="4" fill="white" stroke="${color}" stroke-width="2" tabindex="0" role="img" aria-label="${esc(s.name)} · ${esc(period)}: ${esc(value)}"><title>${esc(s.name)} · ${esc(periods[i])}: ${esc(value)}</title></circle>`;
+      const square = monthly && index < 2;
+      const shape = square ? 'rect' : 'circle';
+      const position = square
+        ? `x="${x(i)-5}" y="${y(v)-5}" width="10" height="10"`
+        : `cx="${x(i)}" cy="${y(v)}" r="${monthly ? 5 : 4}"`;
+      const solid = monthly && index > 0;
+      return `<${shape} class="chart-point line-${index % 5}" data-chart-point data-index="${i}" data-period="${esc(period)}" data-series="${esc(s.name)}" data-value="${esc(value)}" data-color="${color}" ${position} fill="${solid ? color : 'var(--bg)'}" stroke="${solid ? 'var(--bg)' : color}" stroke-width="${solid ? 1.5 : 2}" tabindex="0" role="img" aria-label="${esc(s.name)} · ${esc(period)}: ${esc(value)}"><title>${esc(s.name)} · ${esc(periods[i])}: ${esc(value)}</title></${shape}>`;
     }).join('');
   }).join('');
-  return `<div class="chart" data-chart-model="${esc(JSON.stringify({ periods, series }))}"><div class="chart-scale-note">Escala vertical ajustada aos valores</div><div class="legend">${series.map((s, i) => `<span><i class="line-${i % colors.length}"></i>${esc(s.name)}</span>`).join('')}</div><svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(description)}"><rect class="chart-hit-area" x="70" y="20" width="708" height="185" fill="transparent"/>${grid}${periods.map((p, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle">${esc(month(p))}</text>`).join('')}${paths}<line class="chart-guide" x1="70" x2="70" y1="20" y2="205" visibility="hidden" pointer-events="none"/></svg><div class="chart-tooltip" id="${tooltipId}" role="tooltip" hidden><span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div></div></div>`;
+  return `<div class="chart" data-chart-model="${esc(JSON.stringify({ periods, series, left, span, top, end: height - bottom }))}"><div class="chart-scale-note">Escala vertical ajustada aos valores</div><div class="legend">${series.map((s, i) => `<span><i class="line-${i % colors.length}"></i>${esc(s.name)}</span>`).join('')}</div><svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(description)}"><rect class="chart-hit-area" x="${left}" y="${top}" width="${span}" height="${height-top-bottom}" fill="transparent"/>${highlights}${grid}${periods.map((p, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle">${esc(periodLabel(p))}</text>`).join('')}${paths}<line class="chart-guide" x1="70" x2="70" y1="20" y2="${height-bottom}" visibility="hidden" pointer-events="none"/></svg><div class="chart-tooltip" id="${tooltipId}" role="tooltip" hidden><span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div></div></div>`;
 }
