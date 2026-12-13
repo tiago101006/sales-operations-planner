@@ -15,6 +15,9 @@ target/
 node_modules/
 dist/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
 *.class
 *.jar
 *.war
@@ -28,12 +31,15 @@ hs_err_pid*
 replay_pid*
 
 # Capturas, sessões e relatórios temporários do navegador
-output/playwright/
+/output/
 .playwright-cli/
-.impeccable/review/
+/.impeccable/
+/.github/modernize/
 .ipynb_checkpoints/
 
-# Configuração local do editor
+# Ficheiros locais do sistema e do editor
+.DS_Store
+Thumbs.db
 .idea/
 *.iml
 .vscode/

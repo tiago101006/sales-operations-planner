@@ -156,8 +156,9 @@ e horizonte 3. Para o exemplo SKU001 completo:
 Esperado: CONCLUIDA, 1 previsto, 0 recursos, 0 insuficientes, 0 erros e 3 linhas.
 O diagnóstico deve mostrar ETS(A,A,N), 24 observações, alpha=0.5 e beta=0.05.
 Estes valores correspondem ao CSV de exemplo, não a qualquer histórico.
-O script comum `testar_previsao.py` continua a propor MEDIA_MOVEL e agora permite
-escolher o método. Ainda não existe um endpoint de comparação de métricas.
+O script `testar_previsao.py` propõe `MEDIA_MOVEL` e permite selecionar `ETS`.
+Para comparar os erros dos dois métodos em dados observados, consultar a
+[avaliação retrospetiva](backtesting.md).
 
 ## Testes
 

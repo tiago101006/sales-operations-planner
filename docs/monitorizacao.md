@@ -180,13 +180,23 @@ paresRutura, paresStock e registosPerdas, permitindo avaliar a cobertura de cada
 indicador. Zeros explícitos distinguem-se de campos ausentes. Resultados operacionais
 descrevem os períodos observados; não demonstram causalidade do plano.
 
-## Interface a construir
+## Leitura dos resultados na aplicação
 
-Cabeçalho com plano, lotes, janela e corte. Separar precisão (MAE/MAPE base/aprovado,
-ganho e cobertura, com seleção de produto/horizonte) de operação (serviço, rutura,
-excesso, perdas). Uma tabela detalha valores e razões de exclusão. Mostrar
-"Indisponível" para null. Este ecrã é de consulta; ajustes continuam no ecrã de
-cenários, numa nova revisão. Acrescentar ligação ao plano e às justificações.
+Em **Monitorização**, escolher **Analisar** e selecionar o produto e a unidade.
+O cabeçalho compara o MAE e o MAPE da previsão base com os do plano aprovado.
+A cobertura indica quantos meses entram no cálculo. Com MAE base igual a zero,
+o cabeçalho evita calcular uma variação percentual.
+
+O gráfico **Procura e plano** e a tabela **Detalhe mensal** partilham a seleção
+do mês. O ganho positivo representa a redução do erro absoluto em unidades do
+produto. A média considera apenas meses elegíveis.
+
+**Operação** reúne serviço, rutura, excesso e perdas. **Contexto da avaliação**
+identifica os lotes, o corte e os registos usados. **Detalhe e cobertura** permite
+pesquisar o plano completo e consultar os motivos de exclusão. A opção
+**Precisão por horizonte** apresenta as métricas do produto selecionado.
+
+Para alterar quantidades, criar uma nova revisão em [Cenários](cenarios-ajustes.md).
 
 Referências: [avaliação de previsões, FPP3](https://otexts.com/fpp3/toolbox.html#evaluating-point-forecast-accuracy)
 e [integridade referencial MySQL](https://dev.mysql.com/doc/refman/8.4/en/constraint-foreign-key.html).

@@ -84,40 +84,37 @@ A Equipa dispõe de listagem pesquisável, apenas para ADMIN.
 
 ## Organização visual e navegação
 
-A área de trabalho usa um cabeçalho horizontal com navegação agrupada pelo percurso
-S&OP: **Dados**, **Previsão**, **Decisão** e **Resultados**. Visão geral e Equipa
-mantêm acessos próprios. Cada perfil vê apenas as entradas permitidas; a entrada
-atual conserva `aria-current="page"`, incluindo os detalhes da respetiva área.
+A área de trabalho apresenta a marca, o botão de tema e a conta no topo.
+A barra de navegação dá acesso às áreas permitidas pelo perfil. O sublinhado
+verde e `aria-current="page"` assinalam a área ativa, incluindo as páginas
+de detalhe.
 
-Até 800 px, o botão **Abrir navegação** apresenta o menu e atualiza
-`aria-expanded`. Escolher uma página fecha o menu; Escape também o fecha e devolve
-o foco ao botão. O conteúdo ocupa a largura disponível, com margens laterais curtas também em
-ecrãs largos. No computador, as etapas da navegação ficam próximas entre si;
-Equipa mantém-se como acesso de gestão separado à direita, sem repetir esse
-atalho na Visão geral. As opções dentro de cada etapa têm separação própria. Tabelas e gráficos largos
-permitem deslocação dentro da sua própria área, sem alargar a página.
+Até 800 px, **Abrir navegação** apresenta o menu por etapas e atualiza
+`aria-expanded`. Escolher uma página fecha o menu. A tecla Escape fecha o
+menu e devolve o foco ao botão. As tabelas largas permitem deslocação dentro
+da própria área.
 
-A tipografia usa DM Sans, servida localmente com licença SIL Open Font License.
-O botão **Modo escuro**, no login e no cabeçalho, alterna as duas aparências sem
-alterar a página ou os dados introduzidos. A escolha fica guardada neste navegador
-e sincronizada entre separadores. Antes de existir uma escolha, segue o tema do
-sistema. O tema é aplicado antes dos estilos para evitar uma passagem pelo tema
-claro ao carregar. A aparência escura usa fundos em verde petróleo, cabeçalho em
-verde profundo e painéis com diferentes níveis de luminosidade. As ações usam
-verde com texto claro; seleções e foco usam sálvia. Os avisos mantêm âmbar e
-terracota, e as fotografias conservam as suas cores naturais.
-O login ocupa o ecrã inteiro, com um painel areia para o formulário e uma
-composição verde profunda com percursos abstratos que representam alternativas
-de planeamento. A ilustração SVG é decorativa e não contém dados de negócio.
-Em ecrãs pequenos, apresenta apenas o painel de entrada.
+O [sistema visual Margem](../DESIGN.md) usa STIX Two Text nos títulos e
+DM Sans nos comandos, nos textos e nas tabelas. As duas famílias de tipos
+de letra são servidas localmente com as respetivas licenças.
+
+O botão de tema, na entrada e no cabeçalho, alterna entre os modos claro
+e escuro sem alterar os dados introduzidos. A preferência fica guardada
+no navegador e é sincronizada entre separadores. Até à primeira escolha,
+a aplicação segue a preferência do sistema. Em modo escuro, o fundo grafite
+contrasta com as ações em verde claro. A faixa de resultados conserva o verde
+garrafa e as fotografias mantêm as cores originais.
+
+Na entrada, as linhas do gráfico ilustram diferentes previsões. A ilustração
+é decorativa. Os gráficos das avaliações usam os valores do plano selecionado.
 
 ### Movimento e feedback
 
-As janelas abrem com uma transição curta de 180 ms, com o fundo a acompanhar.
-O botão de tema troca entre lua e sol com uma rotação e uma transição de opacidade
-de até 220 ms. O tema e o estado acessível mudam imediatamente. A animação do ícone
-só acompanha a escolha por rato ou toque; não se repete ao abrir a página nem nas
-alterações automáticas de preferência, e respeita o movimento reduzido.
+As janelas abrem com uma transição de 210 ms. O botão de tema troca entre lua e
+sol com rotação e mudança de opacidade. O estado acessível muda imediatamente.
+A animação acompanha a escolha por rato ou toque e respeita a preferência
+de movimento reduzido.
+
 Ao escolher outra área da navegação com o rato, o destaque verde encolhe na opção
 anterior (90 ms) e cresce na nova (150 ms), sem deslocar o texto nem atrasar a
 página. Cliques rápidos interrompem a sequência anterior e mantêm a última
@@ -140,12 +137,10 @@ Tabelas, paginação e valores dos gráficos não têm animações de entrada. O
 mantém respostas imediatas e a preferência do sistema **Reduzir movimento**
 desativa as transições, conservando o texto e os estados. Os efeitos novos não
 usam ciclos contínuos nem bibliotecas externas, e funcionam nos dois temas.
-Verde profundo, areia e cobre identificam a NexoPlan. O destaque principal enquadra
-a tarefa do perfil e apresenta uma contagem real. Os elementos gráficos de fundo
-são decorativos; não apresentam medidas de negócio nem variações percentuais.
-O percurso de quatro etapas dos
-painéis ADMIN e PLANEADOR permite consultar os totais e abrir cada área. Não é um
-indicador de avanço de um lote individual.
+Nos painéis ADMIN e PLANEADOR, as quatro etapas apresentam as contagens da
+equipa e permitem abrir a respetiva área. Na monitorização, o destaque resume
+a variação do erro do produto selecionado. O [guia de monitorização](monitorizacao.md)
+explica a cobertura e o ganho mensal.
 
 As explicações gerais estão disponíveis em **Sobre esta área**, **Sobre esta
 secção** ou ajudas com título específico, abertas por clique ou teclado. Contexto

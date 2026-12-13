@@ -1,9 +1,8 @@
 # Cenários, revisões e ajustes auditados
 
-Este bloco implementa a fase 4 do backend. Usa previsões operacionais concluídas
-(Média Móvel ou ETS); resultados de backtest não são previsões para planeamento.
-O fluxo de aprovação e a publicação de planos estão documentados no bloco seguinte,
-[aprovação e publicação](aprovacao-publicacao.md), já implementado no backend.
+Um cenário parte de uma previsão operacional concluída, gerada por Média Móvel
+ou ETS. Os resultados da avaliação retrospetiva servem para comparar os métodos.
+O processo de decisão está descrito em [Aprovação e publicação](aprovacao-publicacao.md).
 
 ## Experimentar
 
@@ -189,17 +188,18 @@ de permitir nova decisão; não repetir automaticamente uma substituição manua
 Recurso inexistente/célula fora da revisão: 404. Perfil/CSRF: 403. Fator, quantidade
 ou motivo inválidos: 422. Execução não elegível ou mistura de execuções: 409.
 
-## Interface a construir
+## Cenários e revisões na aplicação
 
-O ecrã de cenários deve mostrar execução, método, corte, cenário, revisão, estado
-e versão no cabeçalho. A grelha compara base/calculada/final por produto/mês e mostra
-o desvio. Selecionar uma célula abre quantidade, justificação e histórico auditado.
-Criar revisão apresenta a origem e distingue copiar valores de recalcular com fator.
-Alterar o fator deve informar que os ajustes deixam de ser herdados.
+Em **Cenários**, selecionar a previsão de origem e abrir uma revisão. A grelha
+permite comparar as quantidades base, calculada e final por produto e mês.
+Em rascunho, **Ajustar** guarda a quantidade final, a justificação e o autor.
 
-A monitorização ficará num ecrã de consulta de planos publicados e realizados,
-com MAE/MAPE/cobertura e indicadores operacionais; não edita estas células.
-Ainda não há frontend neste bloco.
+**Criar nova revisão** permite copiar os valores ou recalcular com outro fator.
+O recálculo parte da previsão base e deixa de herdar os ajustes anteriores.
+Para comparar alternativas, selecionar entre dois e cinco cenários da mesma previsão.
+
+Depois de publicado o plano, consultar a [monitorização](monitorizacao.md)
+para avaliar o impacto dos ajustes.
 
 ## Verificação
 

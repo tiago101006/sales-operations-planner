@@ -107,9 +107,10 @@ dos históricos, planos e da auditoria.
 
 `data/catalogo-imagens/` contém 20 imagens ilustrativas criadas com ImageGen para
 os 100 produtos DEMO. As cinco variantes de embalagem de cada tipo partilham a
-mesma imagem representativa. Os recortes PNG conservam a transparência e os JPEG
-de até 256 × 256 píxeis usam o mesmo fundo uniforme da galeria. O manifesto guarda
-os códigos, os prompts e o SHA-256 de cada JPEG.
+mesma imagem representativa. Os JPEG de até 256 × 256 píxeis usam o mesmo fundo
+uniforme da galeria. O [manifesto](../data/catalogo-imagens/manifesto.json) identifica
+os códigos dos produtos, a origem das imagens, as instruções de geração e recorte
+e o SHA-256 de cada JPEG. O importador utiliza diretamente estes ficheiros finais.
 
 Com a base local em execução, a importação pode ser verificada e aplicada com
 

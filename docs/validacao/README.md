@@ -21,7 +21,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 
-path = Path('output/jupyter-notebook/validacao-nexoplan.ipynb')
+path = Path('docs/validacao/validacao-nexoplan.ipynb')
 notebook = json.loads(path.read_text(encoding='utf-8'))
 namespace = {'__name__': '__main__'}
 for index, cell in enumerate(notebook['cells'], start=1):

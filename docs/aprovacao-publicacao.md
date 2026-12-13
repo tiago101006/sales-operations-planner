@@ -1,9 +1,8 @@
 # Aprovação e publicação de planos
 
-Este bloco implementa a fase 5 do backend. A aprovação cria um plano com uma cópia
-fixa das células, consumível por API e CSV. Realizados e indicadores operacionais
-estão implementados no [bloco de monitorização](monitorizacao.md). A interface gráfica
-pertence aos próximos blocos.
+A aprovação cria um plano com uma cópia fixa das células, disponível na interface,
+na API e em CSV. O módulo de [monitorização](monitorizacao.md) compara o plano
+com a procura observada e apresenta os indicadores operacionais.
 
 ## Ensaio manual
 
@@ -178,14 +177,16 @@ futura de permissões SQL de execução/migração prevista na arquitetura.
 Referências técnicas: [bloqueios MySQL](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html)
 e [Apache Commons CSV](https://commons.apache.org/proper/commons-csv/apidocs/org/apache/commons/csv/CSVPrinter.html).
 
-## Interface a construir
+## Aprovação na aplicação
 
-Submeter aparece para ADMIN/PLANEADOR em RASCUNHO. Após submissão, a grelha passa a
-consulta e apresenta eventos/data/autor. Aprovar/Devolver pertencem ao APROVADOR
-independente; devolver exige formulário com motivo. A revisão devolvida apresenta
-Criar nova revisão. O servidor valida as regras mesmo que a interface oculte botões.
-Após aprovação, mostrar ID do plano, aprovador/data e consulta/download. CONSUMIDOR
-acede aos planos publicados.
+Em **Cenários**, o administrador ou o planeador seleciona uma revisão em rascunho
+e escolhe **Enviar para aprovação**. As quantidades ficam bloqueadas. Um aprovador
+independente pode **Aprovar e publicar** ou **Devolver** com justificação.
+
+Uma devolução permite **Criar nova revisão** e conserva a versão anterior.
+Em **Planos publicados**, os utilizadores autorizados podem consultar a origem
+do plano, a data de aprovação e as quantidades finais, ou descarregar o CSV.
+O servidor verifica as permissões e a independência da decisão.
 
 ## Validação desta entrega
 

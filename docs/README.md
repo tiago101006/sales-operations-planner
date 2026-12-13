@@ -1,0 +1,43 @@
+# Documentação da NexoPlan
+
+Para instalar a aplicação, começa pelo [guia de arranque](../README.md). O [manual de utilização](manual-utilizacao.md) acompanha um plano desde a primeira importação até à avaliação.
+
+## Trabalho da equipa
+
+| Tarefa | Guias |
+| --- | --- |
+| Conhecer os perfis e as permissões | [Painéis por perfil](paineis-perfil.md) · [Autenticação e contas](autenticacao.md) |
+| Encontrar registos | [Interface web](interface-web.md) · [Pesquisa e filtros](pesquisa-filtros.md) |
+| Preparar os dados | [Catálogo](catalogo.md) · [Importação de históricos](importacao-historicos.md) |
+| Escolher o método de previsão | [Média Móvel](previsao-media-movel.md) · [ETS](previsao-ets.md) · [Comparação retrospetiva](backtesting.md) |
+| Tomar uma decisão | [Cenários, revisões e ajustes](cenarios-ajustes.md) · [Aprovação e publicação](aprovacao-publicacao.md) |
+| Avaliar o plano | [Monitorização](monitorizacao.md) · [Análise Inteligente](analise-inteligente.md) |
+| Preparar a utilização em equipa | [Plano de adoção](plano-adocao.md) |
+
+## Dados de demonstração
+
+Os conjuntos são fictícios e têm finalidades diferentes. Antes de importar, confirma a instalação de destino e guarda uma [cópia de segurança](backup-restauro.md).
+
+| Conjunto | Quando utilizar |
+| --- | --- |
+| [Exemplos CSV](../data/exemplos/) | Experimentar o formato de um histórico e os diagnósticos de importação para um produto |
+| [Catálogo de 100 produtos](dados-demonstracao.md) | Testar padrões de procura, paginação, validações e indicadores de operação |
+| [Distribuidora com 24 referências](simulacao-empresa.md) | Percorrer previsões, ajustes, aprovações e resultados em meses fechados |
+| [Equipa fictícia](equipa-demonstracao.md) | Preparar contas de demonstração e respetivos retratos |
+
+## Arquitetura e operação
+
+- [Arquitetura e modelo relacional](arquitetura.md) e [migrações Flyway](flyway.md)
+- [Cópias de segurança e restauro](backup-restauro.md)
+- [Segurança da instalação](seguranca.md) e [modelo de ameaças](security/sales-operations-planner-threat-model.md)
+- [Objetivos do produto](../PRODUCT.md) e [sistema visual Margem](../DESIGN.md)
+
+## Testes e evidência
+
+- [Validação funcional](validacao-piloto.md) e [revisão técnica de 18 de novembro de 2026](validacao-tecnica-2026-11-18.md)
+- [Validação numérica](validacao/README.md) e [notebook executável](validacao/validacao-nexoplan.ipynb)
+- [Ensaio de desempenho](desempenho.md) e [resultados de 10 de novembro de 2026](resultados/desempenho-2026-11-10.json)
+- [Protocolo de usabilidade](usabilidade.md), [guião do participante](usabilidade/guiao-participante.md) e [ficha de sessão](usabilidade/ficha-sessao.md)
+- [Ensaio do autor](usabilidade/piloto-autor.md) e [síntese de resultados](usabilidade/sintese-resultados.md)
+
+Os registos datados descrevem as versões ensaiadas. Para verificar a versão atual, segue os [comandos de teste](../README.md#desenvolvimento-e-testes).

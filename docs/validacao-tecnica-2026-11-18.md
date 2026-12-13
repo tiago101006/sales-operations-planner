@@ -50,11 +50,11 @@ compiladas. A base de trabalho não foi repovoada nem alterada pelos ensaios.
 
 ## Validação numérica
 
-O [notebook](../output/jupyter-notebook/validacao-nexoplan.ipynb) verifica Média
+O [notebook](validacao/validacao-nexoplan.ipynb) verifica Média
 Móvel, ETS, MAE, MAPE, cobertura, regras temporais e indicadores operacionais.
 No corte de 24 produtos e três meses houve 72 pares MAE, 61 pares MAPE e 11
 realizados zero excluídos apenas do MAPE. As comparações mantêm as unidades
-separadas. O [guia de execução](../output/jupyter-notebook/README.md) explica as
+separadas. O [guia de execução](validacao/README.md) explica as
 tolerâncias, o corte escolhido e como repetir o ensaio.
 
 As dez células de código foram executadas em sequência com Python e os outputs

@@ -22,18 +22,19 @@ caracteres e é guardada na base apenas como hash BCrypt de custo 12.
 
 ## Execução local protegida
 
-Requer a instalação Docker local deste repositório, Python com Pillow e bcrypt
-e os retratos que correspondem ao manifesto. O comando sem opções apenas valida
-e mostra o plano:
+Requer a instalação Docker local e os retratos identificados no manifesto.
+Prepara o [ambiente Python dos testes](../README.md#desenvolvimento-e-testes)
+para instalar Pillow e bcrypt. Sem opções, o comando valida os dados e mostra o
+plano de renovação.
 
 ```bash
-python3 scripts/renovar_equipa_demo.py
+.venv/bin/python scripts/renovar_equipa_demo.py
 ```
 
-Para aplicar a renovação autorizada à instalação local:
+Para aplicar a renovação autorizada à instalação local, executa o comando seguinte.
 
 ```bash
-python3 scripts/renovar_equipa_demo.py --aplicar
+.venv/bin/python scripts/renovar_equipa_demo.py --aplicar
 ```
 
 O backend para brevemente para criar um backup completo e executar uma transação

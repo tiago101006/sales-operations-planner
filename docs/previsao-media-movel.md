@@ -117,10 +117,10 @@ Para um produto elegível, o estado é PREVISTO, método MEDIA_MOVEL e diagnóst
 CONCLUIDA indica que o processamento terminou; pode haver zero produtos previstos.
 Verificar sempre `produtosPrevistos`, `produtosInsuficientes` e os diagnósticos.
 
-Erros: 401 sem sessão; 403 sem perfil/CSRF; 404 para lote/execução inexistente; 409
-para lote não validado ou não disponível no corte; 422 para parâmetros incoerentes,
-tipo de série inexistente, corte futuro ou método ainda não implementado (ETS).
-Tipos JSON/formato que não possam ser convertidos recebem 400.
+O servidor devolve 401 sem sessão, 403 sem permissões ou com CSRF inválido,
+404 para lote ou execução inexistente e 409 para lote sem validação ou
+indisponível no corte. Parâmetros incoerentes ou um corte futuro dão origem
+a 422. Um pedido que não possa ser convertido a partir de JSON recebe 400.
 
 ## Persistência e repetição
 
@@ -185,5 +185,5 @@ verificado sintaticamente; o ensaio com credenciais reais é feito pelo estudant
 ## Referência de avaliação
 
 [Hyndman e Athanasopoulos: ferramentas e validação temporal](https://otexts.com/fpp3/toolbox.html).
-O cálculo recursivo descrito acima é o contrato específico desta implementação;
-a avaliação comparativa por períodos será implementada separadamente.
+A [avaliação retrospetiva](backtesting.md) compara a Média Móvel e o ETS por
+período e horizonte com observações posteriores ao treino.

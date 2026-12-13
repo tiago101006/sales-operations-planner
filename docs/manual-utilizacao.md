@@ -10,10 +10,9 @@ Abrir o endereço da instalação no navegador e introduzir email e password.
 Cada novo login abre a Visão geral do respetivo perfil. Atualizar uma página com
 sessão válida mantém essa página. Terminar sessão antes de trocar de conta.
 
-A navegação acompanha o trabalho: **Dados** (produtos/importações), **Previsão**
-(previsões/comparação de modelos), **Decisão** (cenários/planos) e **Resultados**
-(monitorização). Só aparecem as áreas permitidas ao perfil. **Equipa** é exclusiva
-do administrador. No telemóvel, usar **Abrir navegação**.
+No computador, a barra superior dá acesso às áreas disponíveis para o teu
+perfil. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
+**Equipa** é exclusiva do administrador.
 
 | Perfil | Trabalho principal |
 |---|---|
@@ -44,7 +43,7 @@ As sessões anteriores são terminadas.
 
 ## 1. Preparar os produtos
 
-Em **Dados → Produtos**, procurar pelo código ou nome antes de criar um produto.
+Em **Produtos**, procurar pelo código ou nome antes de criar um produto.
 Usar **Novo produto**, indicar código único, nome e unidade, por exemplo `un`, `kg`
 ou `L`. O código e a unidade devem coincidir com os ficheiros a importar.
 
@@ -54,7 +53,7 @@ preserva o histórico; não é uma operação de eliminação.
 
 ## 2. Importar e validar dados
 
-Em **Dados → Importações → Importar CSV**:
+Em **Importações → Importar CSV**:
 
 1. Escolher o tipo de dados e indicar a origem.
 2. Selecionar o ficheiro e consultar o formato esperado, se necessário.
@@ -83,7 +82,7 @@ conservado; não enviar apenas as linhas alteradas como se fossem uma atualizaç
 ## 3. Gerar a previsão base
 
 No detalhe de um histórico validado, usar **Gerar previsão** para levar esse lote
-já escolhido. Também é possível abrir **Previsão → Previsões → Gerar previsão**:
+já escolhido. Também é possível abrir **Previsões → Gerar previsão**:
 pesquisar pelo ficheiro/origem ou escolher entre os históricos recentes. Confirmar
 um resultado; escrever na pesquisa, por si só, não seleciona um lote.
 
@@ -104,7 +103,7 @@ Uma lacuna no histórico não equivale a procura zero.
 
 ## 4. Comparar os modelos
 
-Em **Previsão → Comparar modelos**, criar um backtest e confirmar histórico,
+Em **Comparar modelos**, criar um backtest e confirmar histórico,
 horizonte e cortes sugeridos. Cada corte identifica o último mês de treino.
 A comparação usa os mesmos pares elegíveis para Média Móvel e ETS.
 
@@ -160,7 +159,7 @@ Se uma ligação cair durante uma operação, consultar o resultado antes de rep
 
 ## 7. Consultar e exportar o plano
 
-Em **Decisão → Planos publicados**, abrir o plano para consultar origem, aprovação
+Em **Planos publicados**, abrir o plano para consultar origem, aprovação
 e quantidades. **Descarregar CSV** inclui todas as linhas, mesmo quando a tabela
 está paginada. CSV e API de leitura usam a mesma cópia publicada.
 
@@ -170,9 +169,13 @@ preparação e aprovação; o plano anterior continua disponível para auditoria
 ## 8. Monitorizar os resultados
 
 Importar realizados e, para indicadores operacionais, um lote operacional.
-Em **Resultados → Monitorização → Nova avaliação**, escolher plano, lotes,
+Em **Monitorização → Nova avaliação**, escolher plano, lotes,
 janela mensal e corte dos resultados. Uma nova avaliação conserva as anteriores.
-Selecionar o produto/unidade para interpretar os indicadores.
+Selecionar o produto e a unidade para interpretar os indicadores. No gráfico
+**Procura e plano**, selecionar um mês com o rato, o toque ou o teclado para
+realçar a linha correspondente em **Detalhe mensal**. O resumo acompanha
+o produto selecionado. A tabela **Detalhe e cobertura** permite consultar
+todos os produtos do plano.
 
 | Indicador | Leitura |
 |---|---|
