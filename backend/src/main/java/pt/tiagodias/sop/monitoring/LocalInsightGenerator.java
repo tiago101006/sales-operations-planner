@@ -25,7 +25,7 @@ public class LocalInsightGenerator {
 
     public List<String> generate(String evidence,List<GroundedInsightReport.Recommendation> catalog) {
         var body = Map.of("model", settings.model(), "system", InsightPrompt.SYSTEM,
-                "prompt", "Ordena todos os IDs das recomendações elegíveis, sem omissões, com o esquema JSON pedido. DADOS:\n" + evidence,
+                "prompt", evidence,
                 "format", InsightPrompt.schema(catalog), "stream", false, "keep_alive", 0,"truncate",false,"shift",false,"think",false,
                 "options", Map.of("temperature", 0.1, "num_ctx", 16384, "num_predict", 1200,"num_thread",3));
         var request = HttpRequest.newBuilder(settings.url().resolve("/api/generate"))

@@ -12,7 +12,7 @@ public final class GroundedInsightReport {
     private static final int SUMMARY_PRODUCTS = 2;
     private static final int SUMMARY_ACTIONS = 3;
     private GroundedInsightReport() {}
-    public record Recommendation(String id, String titulo, String texto) {}
+    public record Recommendation(String id, String titulo, String texto, int produtosAfetados) {}
 
     public static List<Recommendation> recommendations(Snapshot s) {
         var actions=new ArrayList<Recommendation>();
@@ -50,12 +50,12 @@ public final class GroundedInsightReport {
                 p->p.operacao().registosPerdas()>0,
                 "Consulta as unidades perdidas e o número de registos conhecidos de cada produto. O total soma apenas os valores observados, pelo que meses sem registo não equivalem a perdas zero. A avaliação não distingue automaticamente as causas das perdas nem quantifica o seu custo.");
         actions.add(new Recommendation("PRESERVAR_RASTREABILIDADE","Conservar a rastreabilidade da decisão",
-                "Guarda a identificação do plano, da avaliação, dos lotes e do corte. Usa o detalhe calculado para conferir cada quantidade e motivo de exclusão. As conclusões descrevem esta amostra; sem metas, custos ou informação causal, não estabelecem cumprimento de objetivos, poupanças nem causas operacionais."));
+                "Guarda a identificação do plano, da avaliação, dos lotes e do corte. Usa o detalhe calculado para conferir cada quantidade e motivo de exclusão. As conclusões descrevem esta amostra; sem metas, custos ou informação causal, não estabelecem cumprimento de objetivos, poupanças nem causas operacionais.", s.produtos().size()));
         return List.copyOf(actions);
     }
     private static void add(List<Recommendation> a,Snapshot s,String id,String title,Predicate<Produto> applies,String text) {
         var selected=s.produtos().stream().filter(applies).toList();
-        if(!selected.isEmpty())a.add(new Recommendation(id,title,"Produtos abrangidos: "+codes(selected)+". "+text));
+        if(!selected.isEmpty())a.add(new Recommendation(id,title,"Produtos abrangidos: "+codes(selected)+". "+text, selected.size()));
     }
     public static void validateOrder(List<Recommendation> catalog,List<String> ids) {
         var allowed=catalog.stream().map(Recommendation::id).collect(Collectors.toSet());

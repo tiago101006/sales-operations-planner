@@ -76,13 +76,11 @@ A criação exige sessão válida e CSRF.
 
 O backend lê todas as células num snapshot, calcula os resumos com as funções
 de monitorização existentes e liberta a transação antes de contactar o modelo.
-O pedido contém contexto e indicadores compactos de todos os produtos. O detalhe
-mensal completo fica associado ao relatório para consulta. As explicações
-descrevem os resumos por produto e a cobertura por horizonte; o anexo permite
-conferir cada célula. Não é enviada ao modelo uma série mensal completa para fundamentar
-afirmações sobre tendências ou sazonalidade. Se a avaliação exceder
-o limite suportado, o pedido é recusado explicitamente; não se analisa apenas
-a primeira página nem se corta a população silenciosamente.
+O modelo recebe a cobertura da avaliação e o número de produtos afetados por cada
+ação elegível. Esses totais consideram todos os produtos e mantêm o pedido curto.
+O backend usa o detalhe mensal completo para escrever o resumo e conserva-o
+no relatório para consulta. Se o detalhe exceder o tamanho de armazenamento
+suportado, o pedido é recusado explicitamente.
 
 A geração tem concorrência limitada, tempo máximo e tamanho de resposta limitado.
 Pedidos repetidos não criam relatórios duplicados; uma falha pode ser repetida

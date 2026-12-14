@@ -32,8 +32,8 @@ class LocalInsightGeneratorTests {
     }
     @AfterEach void stop() { server.stop(0); }
     private final List<GroundedInsightReport.Recommendation> catalog=List.of(
-            new GroundedInsightReport.Recommendation("CONFERIR", "Conferir os dados", "Ação calculada da aplicação."),
-            new GroundedInsightReport.Recommendation("PRESERVAR", "Preservar o plano", "Outra ação calculada."));
+            new GroundedInsightReport.Recommendation("CONFERIR", "Conferir os dados", "Ação calculada da aplicação.", 1),
+            new GroundedInsightReport.Recommendation("PRESERVAR", "Preservar o plano", "Outra ação calculada.", 1));
     private final List<String> validOrder=List.of("PRESERVAR","CONFERIR");
     private String result(String text,String reason,int tokens) {
         return json.writeValueAsString(Map.of("done",true,"done_reason",reason,"response",text,"prompt_eval_count",tokens));
@@ -41,7 +41,8 @@ class LocalInsightGeneratorTests {
     private String providerOrder(List<String> order) { return json.writeValueAsString(Map.of("prioridades",order)); }
     @Test void sendsOnlyToLocalServerAndRequiresCompleteStructuredOutput() {
         reply.set(result(providerOrder(validOrder),"stop",700));
-        assertThat(generator.generate("{\"produtos\":[]}",catalog)).isEqualTo(validOrder);
+        String evidence = "{\"acoesElegiveis\":[]}";
+        assertThat(generator.generate(evidence,catalog)).isEqualTo(validOrder);
         var sent=json.readTree(request.get());
         assertThat(sent.get("stream").asBoolean()).isFalse();assertThat(sent.get("keep_alive").asInt()).isZero();
         assertThat(sent.get("truncate").asBoolean()).isFalse();assertThat(sent.get("shift").asBoolean()).isFalse();
@@ -49,7 +50,8 @@ class LocalInsightGeneratorTests {
         assertThat(sent.get("model").asText()).isEqualTo("qwen3.5:4b-q4_K_M");
         assertThat(sent.get("options").get("num_ctx").asInt()).isEqualTo(16384);
         assertThat(sent.get("options").get("num_thread").asInt()).isEqualTo(3);
-        assertThat(sent.get("system").asText()).contains("null significa apenas indicador indisponível","Não inventes metas, causas");
+        assertThat(sent.get("system").asText()).contains("só um objeto JSON", "todos os IDs");
+        assertThat(sent.get("prompt").asText()).isEqualTo(evidence);
         assertThat(sent.has("tools")).isFalse();
         assertThat(sent.get("options").get("num_predict").asInt()).isEqualTo(1200);
     }
@@ -88,36 +90,12 @@ class LocalInsightGeneratorTests {
         assertThat(sent.get("truncate").asBoolean()).isFalse();
         assertThat(sent.get("shift").asBoolean()).isFalse();
     }
-    @Test void semanticFactsDistinguishTemporalExclusionsFromMissingOutcomes() {
-        var late=new Celula("1","SKU001","un","2026-11",1,"22.3333","30.0000",null,null,null,false,false,
-                "PLANO_PUBLICADO_TARDIAMENTE",null,"PLANO_PUBLICADO_TARDIAMENTE");
-        var open=new Celula("1","SKU001","un","2026-12",2,"22.1111","24.3222",null,null,null,false,false,
-                "PERIODO_NAO_FECHADO",null,"PERIODO_NAO_FECHADO");
-        var january=new Celula("1","SKU001","un","2027-01",3,"22.8148","25.0963",null,null,null,false,false,
-                "PERIODO_NAO_FECHADO",null,"PERIODO_NAO_FECHADO");
-        var cells=List.of(late,open,january);
-        var snapshot=new Snapshot(new Contexto("2","2","3","4","2026-11","2027-01",Instant.EPOCH,"v1"),
-                List.of(new Produto(MonitoringMetrics.precision(cells),MonitoringMetrics.operation(cells),cells)));
-        String facts=String.join("\n",InsightPrompt.facts(snapshot));
-        assertThat(facts).contains("1 produto(s) e 3 células","0 pares elegíveis para MAE","1 célula(s) por plano publicado após início do mês",
-                "2 por período ainda não fechado","0 classificada(s) especificamente como SEM_REALIZADO",
-                "2026-11={publicação tardia=1}","2026-12={mês ainda não fechado no corte=1}",
-                "Os produtos e as quantidades base/aprovadas existem","independentemente da disponibilidade dos dados");
-    }
-    @Test void schemaOnlyAllowsCompleteCatalogPermutationsAndEvidenceContainsNoEmployeeText() {
-        var schema=json.valueToTree(InsightPrompt.schema(catalog));
-        var property=schema.get("properties").get("prioridades");
+    @Test void schemaOnlyAllowsCompleteCatalogPermutations() {
+        var property=json.valueToTree(InsightPrompt.schema(catalog)).get("properties").get("prioridades");
         assertThat(property.get("minItems").asInt()).isEqualTo(2);
         assertThat(property.get("maxItems").asInt()).isEqualTo(2);
         assertThat(property.get("uniqueItems").asBoolean()).isTrue();
         assertThat(property.get("items").get("enum").toString()).contains("CONFERIR","PRESERVAR");
-        var cell=new Celula("1","SKU001","un","2025-01",1,"10","11",null,null,null,true,false,"SEM_REALIZADO",null,"SEM_LOTE_OPERACIONAL");
-        var cells=List.of(cell);
-        var snapshot=new Snapshot(new Contexto("1","1","1",null,"2025-01","2025-01",Instant.EPOCH,"v1"),
-                List.of(new Produto(MonitoringMetrics.precision(cells),MonitoringMetrics.operation(cells),cells)));
-        String evidence=InsightPrompt.evidence(snapshot,json);
-        assertThat(evidence).doesNotContain("Tarefa:","orientacao_por_seccao","necessário apresentar","não afirmar");
-        assertThat(json.readTree(evidence).get("recomendacoes_elegiveis").size()).isEqualTo(GroundedInsightReport.recommendations(snapshot).size());
     }
     @Test void localTimeoutIsFiniteAndDisabledModeNeverCallsTheModel() {
         delayMillis=2000;reply.set(result(providerOrder(validOrder),"stop",700));
@@ -137,26 +115,34 @@ class LocalInsightGeneratorTests {
             org.mockito.Mockito.verify(queries,org.mockito.Mockito.never()).insightSnapshot(org.mockito.ArgumentMatchers.anyLong());
         } finally { service.stop(); }
     }
-    @Test void promptPreservesZeroMissingCoverageAndUnitsWithoutInventedCombinedErrors() {
-        var zero=new Celula("1","SKU001","un","2025-01",1,"10.0000","0.0000","1","0.0000",Instant.EPOCH,true,true,null,null,"SEM_LOTE_OPERACIONAL");
-        var missing=new Celula("1","SKU001","un","2025-02",2,"20.0000","25.0000",null,null,null,true,false,"SEM_REALIZADO",null,"SEM_LOTE_OPERACIONAL");
-        var cells=List.of(zero,missing);
-        var snapshot=new Snapshot(new Contexto("1","1","1",null,"2025-01","2025-02",Instant.EPOCH,"v1"),
-                List.of(new Produto(MonitoringMetrics.precision(cells),MonitoringMetrics.operation(cells),cells)));
-        var evidence=json.readTree(InsightPrompt.evidence(snapshot,json));var row=evidence.get("produtos").get(0);
-        assertThat(row.get(0).asText()).isEqualTo("SKU001");assertThat(row.get(1).asText()).isEqualTo("un");
-        assertThat(row.get(3).asInt()).isEqualTo(1);assertThat(row.get(4).asInt()).isZero();assertThat(row.get(5).asInt()).isEqualTo(1);
-        assertThat(row.get(6).asInt()).isEqualTo(1);assertThat(row.get(10).asText()).isEqualTo("50.0000");
-        assertThat(row.get(13).isNull()).isTrue();assertThat(row.get(21).isNull()).isTrue();
-        assertThat(evidence.has("maeGlobal")).isFalse();
-        assertThat(evidence.toString()).doesNotContain("\"criadoPor\":","\"email\":","\"nome\":","\"observacaoId\":");
+    @Test void rankingEvidenceUsesAllProductsWithoutSendingTheirIndividualRecords() {
+        var zero = new Celula("1","SKU001","un","2025-01",1,"10.0000","0.0000","1","0.0000",Instant.EPOCH,true,true,null,null,"SEM_LOTE_OPERACIONAL");
+        var missing = new Celula("1","SKU001","un","2025-02",2,"20.0000","25.0000",null,null,null,true,false,"SEM_REALIZADO",null,"SEM_LOTE_OPERACIONAL");
+        var late = new Celula("2","SKU002","kg","2025-01",1,"1","2",null,null,null,false,false,
+                "PLANO_PUBLICADO_TARDIAMENTE",null,"PLANO_PUBLICADO_TARDIAMENTE");
+        var snapshot = new Snapshot(new Contexto("1","1","1",null,"2025-01","2025-02",Instant.EPOCH,"v1"),
+                List.of(product(List.of(zero, missing)), product(List.of(late))));
+        var eligible = GroundedInsightReport.recommendations(snapshot);
+        String payload = InsightPrompt.evidence(snapshot, eligible, json);
+        var evidence = json.readTree(payload);
+        var coverage = evidence.get("cobertura");
+        assertThat(coverage.get("produtos").asInt()).isEqualTo(2);
+        assertThat(coverage.get("celulas").asInt()).isEqualTo(3);
+        assertThat(coverage.get("paresMAE").asInt()).isEqualTo(1);
+        assertThat(coverage.get("paresMAPE").asInt()).isZero();
+        assertThat(coverage.get("registosOperacionais").asInt()).isZero();
+
+        var counts = new java.util.HashMap<String, Integer>();
+        for (var action : evidence.get("acoesElegiveis")) {
+            counts.put(action.get("id").asText(), action.get("produtosAfetados").asInt());
+        }
+        assertThat(counts).hasSize(eligible.size()).containsEntry("PRESERVAR_EXCLUSAO_TARDIA", 1)
+                .containsEntry("COMPLETAR_REALIZADOS", 1).containsEntry("INTERPRETAR_ZEROS_MAPE", 1)
+                .containsEntry("COMPLETAR_OPERACAO", 2);
+        assertThat(payload).doesNotContain("SKU001", "SKU002", "25.0000", "observacaoId");
     }
-    @Test void overBudgetRejectsRatherThanTakingOnlyFirstProducts() {
-        var cell=new Celula("1","Z".repeat(40_000),"un","2025-01",1,"1","1",null,null,null,true,false,"SEM_REALIZADO",null,"SEM_LOTE_OPERACIONAL");
-        var cells=List.of(cell);
-        var snapshot=new Snapshot(new Contexto("1","1","1",null,"2025-01","2025-01",Instant.EPOCH,"v1"),
-                List.of(new Produto(MonitoringMetrics.precision(cells),MonitoringMetrics.operation(cells),cells)));
-        assertThatThrownBy(() -> InsightPrompt.evidence(snapshot,json)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
-                .hasMessageContaining("nenhum produto foi omitido");
+
+    private static Produto product(List<Celula> cells) {
+        return new Produto(MonitoringMetrics.precision(cells), MonitoringMetrics.operation(cells), cells);
     }
 }

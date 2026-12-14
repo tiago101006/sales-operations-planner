@@ -59,7 +59,7 @@ public class InsightService {
         try {
             // The repository's transaction ends here, before contacting the model.
             Snapshot snapshot=queries.insightSnapshot(id);
-            String evidence=InsightPrompt.evidence(snapshot,json),data=json.writeValueAsString(snapshot),hash=sha256(data);
+            String data=json.writeValueAsString(snapshot),hash=sha256(data);
             if (data.getBytes(StandardCharsets.UTF_8).length>8*1024*1024) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "O detalhe desta avaliação excede o limite da análise local. Usa uma janela menor; nenhum dado foi omitido.");
             long author=users.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)).getId();
@@ -75,7 +75,7 @@ public class InsightService {
                 if (changed!=1) return get(id);
             }
             try {
-                worker.execute(() -> generate(id,token,evidence,snapshot));
+                worker.execute(() -> generate(id,token,snapshot));
                 scheduled=true;
             } catch (RejectedExecutionException stopped) {
                 failed(id,token,"A aplicação está a reiniciar. Tenta novamente dentro de instantes.");
@@ -84,10 +84,10 @@ public class InsightService {
             return get(id);
         } finally { if (!scheduled) busy.set(false); }
     }
-    private void generate(long id,String token,String evidence,Snapshot snapshot) {
+    private void generate(long id,String token,Snapshot snapshot) {
         try {
             var catalog=GroundedInsightReport.recommendations(snapshot);
-            var order=generator.generate(evidence,catalog);
+            var order=generator.generate(InsightPrompt.evidence(snapshot,catalog,json),catalog);
             var report=GroundedInsightReport.compose(snapshot,order);
             String reportJson=InsightReportCache.encode(report,order,json);
             if(reportJson.getBytes(StandardCharsets.UTF_8).length>128*1024)

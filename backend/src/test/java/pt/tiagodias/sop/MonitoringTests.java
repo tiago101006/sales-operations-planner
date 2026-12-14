@@ -229,7 +229,12 @@ class MonitoringTests {
         assertThat(complete.get("analise").get("secoes").size()).isEqualTo(4);
         assertThat(complete.get("analise").toString()).contains("MAE base 10,0000 un", "aprovado 5,0000 un", "Próximos passos");
         assertThat(response(admin.post(path,Map.of()),200)).isEqualTo(complete);
-        verify(insightGenerator,times(1)).generate(argThat(text -> text.contains("MONITOR2") && !text.contains("@monitor.test") && !text.contains("fixture.csv")),anyList());
+        var prompt = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(insightGenerator,times(1)).generate(prompt.capture(),anyList());
+        assertThat(prompt.getValue()).doesNotContain("MONITOR2", "@monitor.test", "fixture.csv");
+        var coverage = json.readTree(prompt.getValue()).get("cobertura");
+        assertThat(coverage.get("produtos").asInt()).isEqualTo(2);
+        assertThat(coverage.get("celulas").asInt()).isEqualTo(6);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM analise_inteligente WHERE avaliacao_id=?",Long.class,Long.valueOf(id))).isEqualTo(1);
         response(consumer.request("DELETE",path,null,true),403);
     }
