@@ -18,6 +18,8 @@
   .login-copy,.login-entry,.result-ribbon h1,.hero h1{animation:enter .35s var(--ease)}
   dialog[open],#notice.visible{animation:enter .21s var(--ease)}
   dialog[open]::backdrop{animation:dim .16s ease-out}
+  #account-password-form[inert]{animation:dim .14s ease-out reverse both}
+  .profile-security:has(form[inert]) .profile-password-start{animation:dim .1s ease-out .12s backwards}
   .spinner{animation:turn .85s linear infinite}
   @media(hover:hover){
     .product-card-image img{transition:transform .32s var(--ease)}

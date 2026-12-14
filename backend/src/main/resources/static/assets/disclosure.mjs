@@ -85,7 +85,7 @@ export function createDisclosureController({ page = document, browser = window, 
       animation = element.animate([
         { height: pixels(before, computed) },
         { height: pixels(after, computed) },
-      ], { duration: 220, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
+      ], { duration: 220, easing: details.easing ?? 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
     } catch {
       details.finish?.();
       restore();
@@ -148,7 +148,7 @@ export function createDisclosureController({ page = document, browser = window, 
   browser.addEventListener?.('pagehide', stop);
 
   return {
-    change: (element, mutate) => change(element, mutate),
+    change,
     // A navigation destination must be measured after pending height changes.
     finish: stop,
     destroy() {

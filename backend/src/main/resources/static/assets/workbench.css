@@ -298,7 +298,8 @@ th .member-name{padding-left:46px}
 .profile-help{color:var(--muted);font-size:14px}
 .profile-details{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-top:22px;font-size:17px}
 .profile-email,.profile-password-fields>:first-child{grid-column:1/-1}
-.profile-security{margin-top:36px;border-top:1px solid var(--rule);padding-top:26px}
+.profile-security{margin-top:36px;border-top:1px solid var(--rule);padding-top:26px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.profile-password-start,#account-password-editor{grid-area:2/1;align-self:start}
 .profile-password-start{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
 .profile-password-start h3{margin-bottom:4px}
 @media(max-width:760px){

@@ -124,24 +124,41 @@ function prepareCurrentPassword(form) {
   });
 }
 
-export function mountAccountPage(container, { change = (element, mutate) => mutate() } = {}) {
+function changeImmediately(element, mutate, options) {
+  mutate();
+  options?.finish?.();
+}
+
+export function mountAccountPage(container, { change = changeImmediately } = {}) {
   const open = container.querySelector('[data-action="open-account-password"]');
+  const section = container.querySelector('.profile-security');
+  const start = container.querySelector('.profile-password-start');
   const host = container.querySelector('#account-password-editor');
   const template = container.querySelector('#account-password-template');
-  if (!open || !host || !template) return;
+  if (!open || !section || !start || !host || !template) return;
   open.addEventListener('click', () => {
-    change(container.querySelector('.profile-security'), () => {
+    change(section, () => {
       closePasswordEditor(container);
       host.append(template.content.cloneNode(true));
-      container.querySelector('.profile-password-start').hidden = true;
+      start.hidden = true;
       host.querySelector('form').reset();
       prepareCurrentPassword(host.querySelector('form'));
     });
     host.querySelector('[name="passwordAtual"]').focus({ preventScroll: true });
   });
   host.addEventListener('click', event => {
-    if (!event.target.closest('[data-action="cancel-account-password"]') || host.querySelector('form')?.dataset.busy) return;
-    change(container.querySelector('.profile-security'), () => closePasswordEditor(container));
+    const form = event.target.closest('[data-action="cancel-account-password"]')?.form;
+    if (!form || form.inert || form.dataset.busy) return;
+    change(section, () => {
+      form.reset();
+      form.hidden = true;
+      start.hidden = false;
+    }, {
+      easing: 'cubic-bezier(0.33, 0, 0.2, 1)',
+      // Measure the closed state first, then clip the cleared form as the section shrinks.
+      prepare: () => { form.inert = true; form.hidden = false; },
+      finish: () => form.remove(),
+    });
     open.focus({ preventScroll: true });
   });
 }

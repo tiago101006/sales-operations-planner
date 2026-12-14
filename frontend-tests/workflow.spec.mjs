@@ -772,7 +772,29 @@ test('um consumidor consulta a conta, gere a foto e altera a palavra-passe', asy
     input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
   });
   await expect(currentPassword).toHaveValue('rascunho-a-descartar');
+  // Pause in the click handler so the intermediate state is observable even on slow CI runners.
+  const security = page.locator('.profile-security');
+  await security.evaluate(section => section.addEventListener('click', () => {
+    const [collapse] = section.getAnimations();
+    const halfway = collapse.effect.getTiming().duration / 2;
+    for (const animation of section.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = halfway;
+    }
+  }, { once: true }));
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(currentPassword).toBeEmpty();
+  await expect(page.locator('#account-password-form')).toHaveJSProperty('inert', true);
+  await expect(page.getByRole('button', { name: 'Alterar palavra-passe', exact: true })).toBeFocused();
+  const [expanded, middle, collapsed] = await security.evaluate(section => {
+    const [collapse] = section.getAnimations();
+    const [from, to] = collapse.effect.getKeyframes();
+    const height = section.getBoundingClientRect().height;
+    for (const animation of section.getAnimations({ subtree: true })) animation.finish();
+    return [parseFloat(from.height), height, parseFloat(to.height)];
+  });
+  expect(expanded).toBeGreaterThan(middle);
+  expect(middle).toBeGreaterThan(collapsed);
   await expect(currentPassword).toHaveCount(0);
   await page.getByRole('button', { name: 'Alterar palavra-passe', exact: true }).click();
   await expect(currentPassword).toBeEmpty();
