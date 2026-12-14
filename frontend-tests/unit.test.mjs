@@ -1,9 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, quantity, percent, factorValue, independent, role, lineChart, chartScale, lastMonth, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
+import { esc, quantity, percent, factorValue, independent, role, lineChart, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
 import { Api, ApiError } from '../backend/src/main/resources/static/assets/api.mjs';
 import { createViews } from '../backend/src/main/resources/static/assets/views.mjs';
 import { summarize } from './performance-stats.mjs';
+
+test('month ranges use Portuguese wording without repeating the year or a single month', () => {
+  assert.equal(monthRange('2026-08', '2026-10'), 'ago a out 2026');
+  assert.equal(monthRange('2026-12', '2027-01'), 'dez 2026 a jan 2027');
+  assert.equal(monthRange('2026-10', '2026-10'), month('2026-10'));
+});
+
+test('missing dates, labels and table cells remain distinct from zero', () => {
+  for (const value of [date(null), month(null), monthRange(null, '2026-10'), monthRange('2026-10', null), label(null)]) {
+    assert.equal(value, 'Indisponível');
+  }
+  assert.match(table(['A', 'B'], [[0, null]]), /<td>0<\/td><td>Indisponível<\/td>/);
+});
 
 test('escapes text and attributes without interpreting user HTML', () => {
   assert.equal(esc('<img src="x" onerror=\'bad()\'>&'), '&lt;img src=&quot;x&quot; onerror=&#39;bad()&#39;&gt;&amp;');
@@ -190,7 +203,7 @@ test('the monthly comparison links chart bands to rows and only averages eligibl
   const product = { produtoId: 1, unidade: 'un', produto: 'A < B', metricas: { paresMae: 1, candidatos: 2, ganhoAjuste: 2, maeBase: 4, maeAprovado: 2 } };
   const cell = { periodo: '2026-12', quantidadeBase: 10, quantidadeAprovada: 12, quantidadeRealizada: 14, elegivelPrecisao: true };
   const html = resultSummary({planoId: 4, periodoInicio: '2026-12', periodoFim: '2027-01'}, 3, [product], product, [cell, { ...cell, periodo: '2027-01', quantidadeBase: 40, elegivelPrecisao: false }]);
-  assert.match(html, /dez 2026 – jan 2027/);
+  assert.match(html, /dez 2026 a jan 2027/);
   assert.match(html, /A &lt; B/);
   assert.equal((html.match(/data-result-month="1"/g) || []).length, 2);
   assert.match(html, /Média elegível<\/th>\s*<td>10,0000<\/td><td>12,0000<\/td><td>14,0000<\/td><td class="gain">\+2,0000/);
@@ -198,7 +211,7 @@ test('the monthly comparison links chart bands to rows and only averages eligibl
 
 test('monthly gains distinguish improvements and losses from zero and missing data', () => {
   const cell = { periodo: '2026-10', quantidadeBase: 10, quantidadeAprovada: 12, elegivelPrecisao: true };
-  for (const [actual, tone, value] of [[12, 'gain', '+2,0000'], [10, 'loss', '-2,0000'], [11, 'neutral', '0,0000'], [null, 'neutral', '—']]) {
+  for (const [actual, tone, value] of [[12, 'gain', '+2,0000'], [10, 'loss', '-2,0000'], [11, 'neutral', '0,0000'], [null, 'neutral', 'Indisponível']]) {
     const point = { ...cell, quantidadeRealizada: actual, elegivelPrecisao: actual !== null };
     const product = { produtoId: 1, unidade: 'un', produto: 'NX', metricas: { ganhoAjuste: monthGain(point) } };
     const html = resultSummary({planoId: 4}, 3, [product], product, [point]);

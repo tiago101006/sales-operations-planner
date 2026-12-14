@@ -15,15 +15,15 @@ resultados filtrados. Os dados e totais originais do lote/plano permanecem conse
 
 | Secção | Pesquisa textual | Intervalo mensal |
 |---|---|---|
-| Produtos | Código/nome, pesquisa já existente | — |
+| Produtos | Código/nome, pesquisa já existente | Não se aplica |
 | Importações | ID, ficheiro, origem, tipo, estado | Receção do lote |
 | Registos validados | Código/nome atual do produto; tipo da série nos históricos | Mês do registo |
-| Erros de importação | Linha, campo, código, mensagem | — |
+| Erros de importação | Linha, campo, código, mensagem | Não se aplica |
 | Execuções de previsão | ID, lote, método, série, estado | Criação |
 | Quantidades previstas | Código/nome do produto | Mês previsto |
-| Qualidade do cálculo | Produto, estado, método, diagnóstico | — |
+| Qualidade do cálculo | Produto, estado, método, diagnóstico | Não se aplica |
 | Lista de backtests | ID, lote, série, estado | Criação |
-| Comparação de modelos | Produto | —; métricas conservam os cortes do backtest |
+| Comparação de modelos | Produto | Não se aplica. As métricas conservam os cortes do backtest |
 | Células da simulação | Produto, estado dos motores | Mês previsto, não o corte de treino |
 | Cenários | ID, nome, tipo | Criação |
 | Histórico/filas de revisões | ID/versão/estado; nome do cenário/autor nas filas | Criação |
@@ -35,7 +35,7 @@ resultados filtrados. Os dados e totais originais do lote/plano permanecem conse
 | Células publicadas | Código preservado no plano/nome atual do produto | Mês previsto |
 | Avaliações | IDs da avaliação, plano e lote de realizados | Criação |
 | Detalhe/cobertura da avaliação | Produto, motivo de exclusão | Mês avaliado |
-| Equipa | ID, nome, email, perfil | — |
+| Equipa | ID, nome, email, perfil | Não se aplica |
 
 Exemplo com os dados sintéticos: no lote operacional, `DEMO100` e intervalo
 `2026-10` a `2026-10` encontram uma linha, mesmo que o produto estivesse noutra

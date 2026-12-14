@@ -34,7 +34,7 @@ PY
 
 - **276 verificações passaram**; dez células Python executadas pela ordem apresentada.
 - **111 resultados Java comparados:** 48 casos de Média Móvel, 32 de ETS, 29 de métricas e dois de indicadores operacionais.
-- **24 produtos sintéticos**, com 72 candidatos de julho–setembro de 2026: 72 pares MAE, 61 pares MAPE e 11 realizados zero excluídos apenas do MAPE.
+- **24 produtos sintéticos**, com 72 candidatos de julho a setembro de 2026: 72 pares MAE, 61 pares MAPE e 11 realizados zero excluídos apenas do MAPE.
 - Hashes, contagens, unidades, chaves únicas e as duas faltas intencionais do conjunto de dados confirmados.
 - Previsões e métricas Java/Python coincidiram a quatro casas decimais; parâmetros e SSE do ETS coincidiram dentro das tolerâncias indicadas nas células.
 

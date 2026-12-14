@@ -1,4 +1,4 @@
-# NexoPlan — validação técnica de 18 de novembro de 2026
+# NexoPlan • validação técnica de 18 de novembro de 2026
 
 Revisão do código local, incluindo alterações ainda não publicadas. Contexto
 confirmado pelo autor: uso no próprio computador, dados sintéticos que simulam

@@ -28,6 +28,7 @@ test('report escapes all model text, product labels and provenance instead of re
 test('report includes all products, fixed context and an exact evidence selector beyond the first page', () => {
   const html = renderInsightContent(assessment, completed);
   assert.match(html, /25 produtos · 300 células/);
+  assert.match(html, /jan a dez 2026/);
   assert.match(html, /value="25">PROD25 · kg/);
   assert.match(html, /todos os produtos|toda a avaliação/);
   assert.match(html, /2027/);

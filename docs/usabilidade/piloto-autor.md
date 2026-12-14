@@ -1,4 +1,4 @@
-# NexoPlan — Piloto guiado pelo próprio autor
+# NexoPlan • Piloto guiado pelo próprio autor
 
 Este roteiro serve para ensaiar o percurso e encontrar dificuldades antes das
 sessões com colegas. É uma revisão guiada do autor, separada da avaliação com
@@ -71,9 +71,9 @@ um plano publicado no passado.
 ## 4. Criar e comparar duas alternativas
 
 1. Na execução, selecionar **Explorar cenários**.
-2. Criar `Piloto — Otimista`, tipo Otimista, fator `1,10` e pressupostos
+2. Criar `Piloto • Otimista`, tipo Otimista, fator `1,10` e pressupostos
    `Piloto do autor: hipótese de mais 10% de procura`.
-3. Voltar à lista da mesma execução e criar `Piloto — Conservador`, tipo
+3. Voltar à lista da mesma execução e criar `Piloto • Conservador`, tipo
    Conservador, fator `0,90` e pressupostos
    `Piloto do autor: hipótese de menos 10% de procura`.
 4. Selecionar as duas revisões na lista e usar **Comparar selecionadas**.
@@ -87,7 +87,7 @@ Anotar: a seleção foi evidente? Os rótulos, gráfico e tabela ajudaram a comp
 
 ## 5. Ajustar e consultar a auditoria
 
-1. Abrir a revisão RASCUNHO de `Piloto — Otimista`.
+1. Abrir a revisão RASCUNHO de `Piloto • Otimista`.
    Se já a enviaste para aprovação, usar **Criar nova revisão** para preparar
    outra versão do mesmo cenário e anotar o novo ID. A versão enviada fica conservada.
 2. Na primeira linha de SKU001, selecionar **Ajustar**.

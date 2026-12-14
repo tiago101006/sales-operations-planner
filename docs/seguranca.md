@@ -165,9 +165,9 @@ dependências representam os alertas conhecidos na data da revisão.
 
 ## Referências
 
-- [OWASP — autenticação e limitação de tentativas](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
-- [OWASP — ficheiros recebidos](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
-- [OWASP — CSV Injection](https://community.owasp.org/attacks/CSV_Injection)
-- [Spring Security — cabeçalhos de segurança](https://docs.spring.io/spring-security/reference/features/exploits/headers.html)
-- [Docker Compose — restrições dos serviços](https://docs.docker.com/reference/compose-file/services/)
-- [OSV — consultas de vulnerabilidades conhecidas](https://google.github.io/osv.dev/api/)
+- [OWASP • autenticação e limitação de tentativas](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [OWASP • ficheiros recebidos](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [OWASP • CSV Injection](https://community.owasp.org/attacks/CSV_Injection)
+- [Spring Security • cabeçalhos de segurança](https://docs.spring.io/spring-security/reference/features/exploits/headers.html)
+- [Docker Compose • restrições dos serviços](https://docs.docker.com/reference/compose-file/services/)
+- [OSV • consultas de vulnerabilidades conhecidas](https://google.github.io/osv.dev/api/)

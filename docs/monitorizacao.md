@@ -21,7 +21,7 @@ plano nem usa estes dados como medições reais do negócio. Guarda os exemplos 
 Quando o plano ainda não tem meses fechados, o script usa o último mês fechado
 para testar as importações. Esses dados não correspondem aos meses futuros do plano:
 a avaliação deve mostrar exclusões temporais, cobertura 0 e MAE/MAPE `null`.
-No plano local publicado em 2026-11-10 para novembro–janeiro, com corte no próprio
+No plano local publicado em 2026-11-10 para novembro a janeiro, com corte no próprio
 dia: novembro → PLANO_PUBLICADO_TARDIAMENTE; dezembro/janeiro → PERIODO_NAO_FECHADO.
 Isto não é um erro nem significa precisão perfeita. Não se inventam realizados futuros.
 
@@ -147,7 +147,7 @@ após o corte é ocultada no resultado, mantendo ID/disponibilidade para diagnó
 
 Base e aprovado usam os mesmos pares elegíveis. MAE inclui zeros; MAPE exclui os
 realizados zero. Sem pares, devolver null. Não calcular percentagens com denominador
-zero. Ganho do ajuste = MAE base − MAE aprovado; positivo indica menor erro.
+zero. Ganho do ajuste = MAE base - MAE aprovado; positivo indica menor erro.
 
 `metricas` inclui candidatos, paresMae, paresMape, zerosExcluidosMape, emFalta,
 realizadosAposCorte, planosTardios, periodosNaoFechados, coberturaPercentagem,
@@ -169,7 +169,7 @@ Um campo em falta não bloqueia os outros indicadores do mesmo registo.
   fazer média simples de percentagens mensais. Sem solicitações → null.
 - Rutura = 100 × dias sem stock e com procura / dias observados com procura.
   Agregado por somas. Sem dias observados → null. Não inferir a partir do stock mensal.
-- Excesso por célula = max(stock de fecho − limite, 0), ou null com entrada em falta.
+- Excesso por célula = max(stock de fecho - limite, 0), ou null com entrada em falta.
   O resumo usa a média dos excessos conhecidos (`excessoStockMedio`), não a soma
   de snapshots de stock ao longo do tempo.
 - Perdas: soma das unidades perdidas conhecidas do produto; null se todas faltam.

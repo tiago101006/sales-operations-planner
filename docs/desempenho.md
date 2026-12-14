@@ -1,4 +1,4 @@
-# NexoPlan — Medição de desempenho
+# NexoPlan • Medição de desempenho
 
 ## Resultado observado
 
@@ -47,7 +47,7 @@ preservada. Não simula acessos concorrentes ou conflitos entre vários utilizad
 ## Dados e ambiente
 
 O script cria um MySQL e um backend temporários, conta ADMIN efémera, 100 produtos
-`PERF001`–`PERF100` e 24 meses fechados de histórico por produto (2 400 observações).
+`PERF001` a `PERF100` e 24 meses fechados de histórico por produto (2 400 observações).
 Todos os registos são criados pelas APIs. Uma Média Móvel recursiva de janela 3
 gera o horizonte de três meses; o cenário otimista aplica fator 1,10.
 Estas fixtures são exclusivas do ensaio: o conjunto de demonstração para a base

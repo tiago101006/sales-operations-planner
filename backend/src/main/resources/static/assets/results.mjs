@@ -1,16 +1,8 @@
-import { esc, quantity as q, percent, month, lineChart, button, icon, empty } from './ui.mjs';
+import { esc, quantity as q, percent, month, monthName, monthRange, lineChart, button, icon, empty } from './ui.mjs';
 
-const names = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-const shortMonth = date => names[Number(date.slice(5, 7)) - 1].slice(0, 3).toLowerCase();
-function windowLabel(from, to) {
-  if (!from || !to) return '—';
-  if (from === to) return month(from);
-  const sameYear = from.slice(0, 4) === to.slice(0, 4);
-  return shortMonth(from) + (sameYear ? '–' : ' ' + from.slice(0, 4) + ' – ') + shortMonth(to) + ' ' + to.slice(0, 4);
-}
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
-const fixed = n => n == null ? '—' : q(n.toFixed(4));
-const signed = n => n == null ? '—' : (n > 0 ? '+' : '') + fixed(n);
+const fixed = n => q(n?.toFixed(4));
+const signed = n => (n > 0 ? '+' : '') + fixed(n);
 const known = n => n !== null && n !== undefined && n !== '' && Number.isFinite(Number(n));
 
 export function conclusion(m) {
@@ -42,7 +34,7 @@ function resultsHeader(a, id, groups, selected) {
       <div class="result-controls">
         <a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>
         <a href="#/monitorizacao" title="Voltar à monitorização">Avaliação #${esc(id)}</a>
-        <span>${icon('calendar', 17)} ${esc(windowLabel(a.periodoInicio, a.periodoFim))}</span>
+        <span>${icon('calendar', 17)} ${esc(monthRange(a.periodoInicio, a.periodoFim))}</span>
         ${options ? `<label>${icon('box',17)}<select name="monitorProduct" aria-label="Produto / unidade">${options}</select></label>` : ''}
       </div>
     </div>
@@ -73,9 +65,9 @@ function monthly(points, m) {
   if (!points.length) return empty('Sem meses disponíveis');
   // Só comparar médias calculadas com a mesma cobertura. O ganho agregado vem da avaliação.
   const comparable = points.filter(p => monthGain(p) != null);
-  const mean = name => comparable.length ? fixed(comparable.reduce((s,p) => s + Number(p[name]), 0) / comparable.length) : '—';
+  const mean = name => comparable.length ? fixed(comparable.reduce((s,p) => s + Number(p[name]), 0) / comparable.length) : 'Indisponível';
   const rows = points.map((p, i) => {
-    const name = names[Number(p.periodo.slice(5,7)) - 1];
+    const name = monthName(p.periodo);
     return `<tr data-result-month="${i}" class="${i === 0 ? 'selected' : ''}">
       <th scope="row"><button type="button" aria-pressed="${i === 0}" aria-label="${esc(month(p.periodo))}">${name}</button></th>
       <td>${q(p.quantidadeBase)}</td><td>${q(p.quantidadeAprovada)}</td><td>${q(p.quantidadeRealizada)}</td>

@@ -165,11 +165,11 @@ def private_access(folder, people):
                  if key not in {"imagem", "password_hash", "sha256"}} for person in people]
     file = folder / "contas.json"
     file.write_text(json.dumps(accounts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8");file.chmod(0o600)
-    lines = ["# Equipa fictícia NexoPlan — acessos locais", "", "Pessoas e retratos fictícios. Acessos apenas de demonstração local; não publicar este ficheiro.", "",
+    lines = ["# Equipa fictícia NexoPlan • acessos locais", "", "Pessoas e retratos fictícios. Acessos apenas de demonstração local; não publicar este ficheiro.", "",
              "| Nome | Email | Perfil | Estado | Palavra-passe |", "| --- | --- | --- | --- | --- |"]
     for person in people:
         lines.append("| " + " | ".join([person["nome"], person["email"], ", ".join(person["papeis"]),
-                                         "Ativo" if person["ativo"] else "Inativo — acesso recusado", person["password"]]) + " |")
+                                         "Ativo" if person["ativo"] else "Inativo (acesso recusado)", person["password"]]) + " |")
     file = folder / "acessos.md";file.write_text("\n".join(lines) + "\n", encoding="utf-8");file.chmod(0o600)
 
 

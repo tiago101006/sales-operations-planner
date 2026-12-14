@@ -1,4 +1,4 @@
-# NexoPlan — Painéis por perfil
+# NexoPlan • Painéis por perfil
 
 A rota `#/visao` adapta o conteúdo ao papel da conta. Mantém a navegação, cores e
 componentes comuns. Numa conta com vários papéis, a prioridade visual é ADMIN,
@@ -45,7 +45,7 @@ preservados, estado EM_REVISAO e versão atual. Não há aprovação direta no p
 
 O objeto `revisao` também contém os restantes campos do DTO de revisão; o exemplo
 mostra apenas os mais relevantes. Estados: RASCUNHO, EM_REVISAO, DEVOLVIDA,
-APROVADA. Paginação 1–200; parâmetro inválido devolve 422. Sem sessão: 401;
+APROVADA. Paginação de 1 a 200 registos por página. Um parâmetro inválido devolve 422. Sem sessão: 401;
 CONSUMIDOR: 403. Os quatro perfis internos têm consulta de revisões.
 
 ## Experimentar

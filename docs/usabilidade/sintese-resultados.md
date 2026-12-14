@@ -1,4 +1,4 @@
-# NexoPlan — Síntese da avaliação exploratória
+# NexoPlan • Síntese da avaliação exploratória
 
 **MODELO VAZIO. Estado: POR_AVALIAR.** Copiar para `tmp/usabilidade/sintese.md`.
 Só preencher com sessões reais; este modelo não é evidência de testes realizados.

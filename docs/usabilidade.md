@@ -1,4 +1,4 @@
-# NexoPlan — Avaliação exploratória de usabilidade e conforto
+# NexoPlan • Avaliação exploratória de usabilidade e conforto
 
 **Estado:** protocolo preparado. [Piloto funcional guiado concluído](validacao-piloto.md). Recolha com colegas pendente.
 
@@ -20,7 +20,7 @@ comprova, por si só, o RNF01 no público profissional pretendido. Essa validaç
 adequação da amostra à avaliação académica continuam por confirmar com a tutoria.
 
 Preparar um piloto para testar o guião e, depois, procurar cinco participantes
-distintos, identificados como P01–P05. O piloto não entra na contagem. Não contar a
+distintos, identificados como P01 a P05. O piloto não entra na contagem. Não contar a
 mesma pessoa duas vezes como participantes independentes nem substituir resultados
 fracos por novas tentativas. Com menos de cinco participantes, reportar o número
 real e deixar a comparação com a meta de cinco por avaliar.
@@ -92,7 +92,7 @@ Conservar datas reais e os motivos de indisponibilidade das métricas.
 
 ## Condução da sessão
 
-Duração planeada do núcleo: 35–45 minutos, ajustada no piloto antes da recolha.
+Duração planeada do núcleo: 35 a 45 minutos, ajustada no piloto antes da recolha.
 Dar cinco minutos iniciais para explicar o contexto de S&OP e a conta de ensaio.
 Usar a mesma explicação com todos: base é a previsão calculada; cenários representam
 alternativas; um plano publicado é uma decisão aprovada e preservada. Não demonstrar
@@ -142,7 +142,7 @@ aproximadamente aos 20 minutos e no fim, com o instante real. É uma opinião
 subjetiva, não uma escala clínica. Registar alterações de zoom, brilho, pausas,
 aproximação ao ecrã e locais onde a pessoa precisa de reler ou perde a posição.
 
-No final, recolher as cinco perguntas de 1–5 e as respostas abertas da ficha.
+No final, recolher as respostas às cinco perguntas numa escala de 1 a 5 e os comentários da ficha.
 Este questionário é próprio do projeto: **não é SUS ou outra escala validada**.
 Apresentar respostas por pergunta, sem inventar uma pontuação padronizada global.
 

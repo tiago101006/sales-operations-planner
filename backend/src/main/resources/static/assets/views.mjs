@@ -1,5 +1,5 @@
 import { resultSummary } from './results.mjs';
-import { esc, quantity as q, factorValue, revisionCaption, percent, date, month, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, lineChart, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
+import { esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, lineChart, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
 import { renderInsightContent } from './insight.mjs';
 
 const rowAction = (text, action, id) => b(text, action, `data-id="${esc(id)}"`, 'small');
@@ -38,7 +38,7 @@ export function createViews(ctx) {
     state.chartProducts ||= {};
     const first = products.find(product => product.produtoId === state.chartProducts[key]) || products[0];
     const points = rows.filter(row => row.produtoId === first?.produtoId);
-    const control = first ? `<div class="chart-toolbar">${field('Produto no gráfico', select('chartProduct', products.map(p => [p.produtoId, `${p.produto} · ${p.unidade}`]), first.produtoId).replace('<select ', `<select data-chart-selection="${esc(key)}" `))}<span class="chart-range">${esc(month(points[0].periodo))} — ${esc(month(points.at(-1).periodo))}</span></div>` : '';
+    const control = first ? `<div class="chart-toolbar">${field('Produto no gráfico', select('chartProduct', products.map(p => [p.produtoId, `${p.produto} · ${p.unidade}`]), first.produtoId).replace('<select ', `<select data-chart-selection="${esc(key)}" `))}<span class="chart-range">${esc(monthRange(points[0].periodo, points.at(-1).periodo))}</span></div>` : '';
     return { first, points, control };
   };
   const planRows = plans => plans.items.length ? `<div class="work-list">${plans.items.map(p => `<a class="work-item" href="#/plano/${esc(p.id)}"><span class="work-symbol">${icon('check', 21)}</span><span class="work-copy"><strong>Plano #${esc(p.id)}</strong><small>Revisão #${esc(p.revisaoId)} · ${esc(date(p.publicadoEm))}</small></span><span class="work-meta">${esc(p.totalLinhas)} quantidades</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há planos publicados');
@@ -81,9 +81,9 @@ export function createViews(ctx) {
     ]);
     const latestPlan = plans.items[0];
     const focus = commercial ? panel('Previsões recentes', '', forecasts.items.length ? `<div class="work-list">${forecasts.items.map(e => `<a class="work-item" href="#/previsao/${esc(e.id)}"><span class="work-symbol">${icon('trend', 21)}</span><span class="work-copy"><strong>${esc(label(e.metodo))} · #${esc(e.id)}</strong><small>${esc(e.horizonteMeses)} meses · ${esc(month(e.ultimoPeriodoTreino))}</small></span><span class="work-meta">${badge(e.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há previsões'), '<a class="btn link" href="#/backtests">Comparar modelos →</a>')
-      : panel('Avaliações recentes', '', assessments.items.length ? `<div class="work-list">${assessments.items.map(a => `<a class="work-item" href="#/avaliacao/${esc(a.id)}"><span class="work-symbol">${icon('chart', 21)}</span><span class="work-copy"><strong>Avaliação #${esc(a.id)} · Plano #${esc(a.planoId)}</strong><small>${esc(month(a.periodoInicio))} — ${esc(month(a.periodoFim))}</small></span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há avaliações'), '<a class="btn link" href="#/monitorizacao">Monitorização →</a>');
+      : panel('Avaliações recentes', '', assessments.items.length ? `<div class="work-list">${assessments.items.map(a => `<a class="work-item" href="#/avaliacao/${esc(a.id)}"><span class="work-symbol">${icon('chart', 21)}</span><span class="work-copy"><strong>Avaliação #${esc(a.id)} · Plano #${esc(a.planoId)}</strong><small>${esc(monthRange(a.periodoInicio, a.periodoFim))}</small></span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há avaliações'), '<a class="btn link" href="#/monitorizacao">Monitorização →</a>');
     return `<div class="workbench">` + heading('', commercial ? 'Acompanhamento comercial' : 'Planos e resultados', '', commercial ? '<a class="btn primary" href="#/cenarios">Comparar cenários</a>' : '<a class="btn primary" href="#/planos">Consultar planos</a>') +
-      hero(latestPlan ? 'Plano publicado.<br>Resultados a acompanhar.' : 'À espera<br>do primeiro plano.', latestPlan ? 'Quantidades aprovadas, disponíveis para consulta.' : 'As decisões da equipa vão aparecer aqui.', '<a class="btn" href="#/monitorizacao">Acompanhar resultados ' + icon('arrow', 16) + '</a>', latestPlan ? '#' + latestPlan.id : '—', 'plano mais recente') +
+      hero(latestPlan ? 'Plano publicado.<br>Resultados a acompanhar.' : 'À espera<br>do primeiro plano.', latestPlan ? 'Quantidades aprovadas, disponíveis para consulta.' : 'As decisões da equipa vão aparecer aqui.', '<a class="btn" href="#/monitorizacao">Acompanhar resultados ' + icon('arrow', 16) + '</a>', latestPlan ? '#' + latestPlan.id : 'Nenhum', 'plano mais recente') +
       workSummary(commercial ? [['Previsões', forecasts.totalElements], ['Cenários', cases.totalElements], ['Planos publicados', plans.totalElements], ['Avaliações', assessments.totalElements]] : [['Produtos ativos', products.totalElements], ['Planos publicados', plans.totalElements], ['Avaliações', assessments.totalElements]]) +
       `<div class="overview-columns"><div>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</div><aside>${focus}</aside></div></div>`;
   }
@@ -108,7 +108,7 @@ export function createViews(ctx) {
         chartSubtitle = `${esc(first.produto)} · ${esc(first.unidade)} · ${latestPlan ? 'Plano #' + esc(latestPlan.id) : 'Execução #' + esc(execution.id)}`;
         chart = lineChart(points.map(l => l.periodo), series, `Previsão e planeamento de ${first.produto}, em ${first.unidade}`, { area: true });
         chartAction = `<a class="btn small" href="#/${latestPlan ? 'plano/' + esc(latestPlan.id) : 'previsao/' + esc(execution.id)}">Ver detalhe ${icon('arrow', 14)}</a>`;
-        chartFoot = `<div class="chart-context"><span>${icon('box', 15)} ${esc(first.produto)} · ${esc(first.unidade)}</span><span>${esc(month(points[0].periodo))} — ${esc(month(points.at(-1).periodo))}</span><span>Primeiro produto · ${points.length} meses</span></div>`;
+        chartFoot = `<div class="chart-context"><span>${icon('box', 15)} ${esc(first.produto)} · ${esc(first.unidade)}</span><span>${esc(monthRange(points[0].periodo, points.at(-1).periodo))}</span><span>Primeiro produto · ${points.length} meses</span></div>`;
       }
     }
     return `<div class="workbench admin-dashboard">` + heading('', 'Visão geral', '', newButton('Importar CSV', 'import')) +
@@ -188,7 +188,7 @@ export function createViews(ctx) {
     } else { headers = ['Produto', 'Mês', 'Tipo', 'Quantidade', 'Unidade', 'Disponível']; rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), esc(r.tipo), `<span class="num">${q(r.quantidade)}</span>`, esc(r.unidade), esc(date(r.disponivelEm))]); }
     const forecastAction = lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
     return back('importacoes', 'Importações') + heading('Lote #' + esc(id), esc(lot.nomeFicheiro), 'Origem: ' + esc(lot.origem), badge(lot.estado) + forecastAction) +
-      panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || '—')]]) + `<div class="detail-description"><small>SHA-256</small><br><code>${esc(lot.sha256)}</code></div>`) +
+      panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<div class="detail-description"><small>SHA-256</small><br><code>${esc(lot.sha256)}</code></div>`) +
       panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', rejected ? 'Corrige o ficheiro e importa um lote novo.' : 'Consulta dos dados, sem alterar o lote.', table(headers, rows) + pager(data, rejected ? 'lotRowsErrors' : 'lotRows'));
   }
 
@@ -204,13 +204,13 @@ export function createViews(ctx) {
       panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
       panel('Procura prevista' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Previsão base', values: points.map(p => p.quantidadeBase) }]) : empty('Sem previsões disponíveis'))) +
       panel('Quantidades base', 'Valores por produto e mês.', table(['Produto', 'Mês', 'Horizonte', 'Quantidade', 'Unidade'], lines.items.map(l => [esc(l.produto), esc(month(l.periodo)), esc(l.horizonte), q(l.quantidadeBase), esc(l.unidade)])) + pager(lines, 'forecastLines')) +
-      panel('Qualidade do cálculo', 'Históricos insuficientes e métodos de recurso ficam identificados.', table(['Produto', 'Estado', 'Método aplicado', 'Diagnóstico'], diagnostics.items.map(d => [esc(d.produto), badge(d.estado), esc(d.metodoAplicado || '—'), esc(d.diagnostico || 'Sem restrições assinaladas')])) + pager(diagnostics, 'diagnostics'));
+      panel('Qualidade do cálculo', 'Históricos insuficientes e métodos de recurso ficam identificados.', table(['Produto', 'Estado', 'Método aplicado', 'Diagnóstico'], diagnostics.items.map(d => [esc(d.produto), badge(d.estado), esc(d.metodoAplicado || 'Indisponível'), esc(d.diagnostico || 'Sem restrições assinaladas')])) + pager(diagnostics, 'diagnostics'));
   }
 
   async function backtests() {
     const data = await page('backtests', '/backtests');
     return heading('', 'Comparação de modelos', 'Média Móvel e ETS sobre os mesmos cortes históricos, sem confundir simulação com plano publicado.', newButton('Novo backtest', 'backtest')) +
-      panel('Simulações retrospetivas', 'Parâmetros estimados apenas com os dados anteriores a cada corte.', table(['Simulação', 'Histórico', 'Cortes', 'Horizonte', 'Células', 'Estado', ''], data.items.map(t => [`#${esc(t.id)}`, `Lote #${esc(t.loteHistoricoId)}`, `${esc(month(t.primeiroCorte))} → ${esc(month(t.ultimoCorte))}`, esc(t.horizonteMeses), esc(t.totalCelulas), badge(t.estado), `<a class="btn small" href="#/backtest/${esc(t.id)}">Comparar</a>`])) + pager(data, 'backtests'));
+      panel('Simulações retrospetivas', 'Parâmetros estimados apenas com os dados anteriores a cada corte.', table(['Simulação', 'Histórico', 'Cortes', 'Horizonte', 'Células', 'Estado', ''], data.items.map(t => [`#${esc(t.id)}`, `Lote #${esc(t.loteHistoricoId)}`, `${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, esc(t.horizonteMeses), esc(t.totalCelulas), badge(t.estado), `<a class="btn small" href="#/backtest/${esc(t.id)}">Comparar</a>`])) + pager(data, 'backtests'));
   }
   async function backtest(id) {
     const [t, comparison, cells] = await Promise.all([api.get(`/backtests/${id}`), page('backtestGroups', `/backtests/${id}/comparacao`), page('backtestCells', `/backtests/${id}/celulas`)]);
@@ -288,7 +288,7 @@ export function createViews(ctx) {
   async function monitoring() {
     const data = await page('assessments', '/avaliacoes');
     return heading('', 'Monitorização', 'Avalia o plano com realizados conhecidos num corte explícito. Precisão e operação mantêm a sua cobertura.', newButton('Nova avaliação', 'assessment')) +
-      panel('Avaliações guardadas', 'Novos lotes ou cortes criam outra avaliação e preservam as anteriores.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(month(a.periodoInicio))} → ${esc(month(a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a>`])) + pager(data, 'assessments'));
+      panel('Avaliações guardadas', 'Novos lotes ou cortes criam outra avaliação e preservam as anteriores.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a>`])) + pager(data, 'assessments'));
   }
   async function assessment(id) {
     const a = await api.get(`/avaliacoes/${id}`);

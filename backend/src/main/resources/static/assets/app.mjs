@@ -128,7 +128,7 @@ function activationView(loggedIn = false) {
     activationToken = query.get('token') || '';
     history.replaceState(null, '', '#/ativar');
   }
-  document.title = 'Ativar conta — NexoPlan';
+  document.title = 'Ativar conta • NexoPlan';
   const entry = root.querySelector('.login-entry');
   if (loggedIn) {
     entry.innerHTML = `<h1>Já tens uma sessão iniciada</h1>
@@ -171,7 +171,7 @@ function showInvitation(invite) {
 function logoutView(message = '', loggedIn = false) {
   disposeInsight();disposeInsight = () => {};
   hideChartTooltip();
-  document.title = 'Entrar — NexoPlan';
+  document.title = 'Entrar • NexoPlan';
   const { productView } = state;
   epoch++;for (const key of Object.keys(state)) delete state[key];Object.assign(state, { user: null, pages: {}, compareIds: [], comparison: null, productView });
   closeDialog();
@@ -291,7 +291,7 @@ async function render({ pagination, preserveFocus } = {}) {
   document.querySelectorAll('[data-nav]').forEach(el => { el.classList.toggle('active', el.dataset.nav === active); if (el.dataset.nav === active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
   motion.navigateSelection(previousNav, document.querySelector('.sidebar .nav-link.active'));
   document.querySelector('#breadcrumb').textContent = permission?.[1] || 'Página';
-  document.title = `${permission?.[1] || 'Página'} — NexoPlan`;
+  document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
   if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
   try {
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');

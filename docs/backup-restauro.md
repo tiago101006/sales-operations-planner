@@ -1,4 +1,4 @@
-# NexoPlan — Backup e restauro
+# NexoPlan • Backup e restauro
 
 O backup inclui a base MySQL completa (estrutura, dados e histórico Flyway), todos
 os CSV originais do volume `sop_imports`, um inventário por tabela/ficheiro e SHA-256

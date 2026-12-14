@@ -1,4 +1,4 @@
-# NexoPlan — Plano de adoção e passagem a utilização
+# NexoPlan • Plano de adoção e passagem a utilização
 
 Este é um plano proposto para experimentar o MVP numa equipa. Não documenta uma
 implantação real nem resultados organizacionais já obtidos.

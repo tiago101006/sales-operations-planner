@@ -1,4 +1,4 @@
-# NexoPlan — Manual de utilização
+# NexoPlan • Manual de utilização
 
 Este manual acompanha a interface integrada. Para instalar e iniciar a aplicação,
 seguir o [README](../README.md). As contas são atribuídas pelo administrador.

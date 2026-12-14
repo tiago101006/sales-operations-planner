@@ -1,4 +1,4 @@
-# NexoPlan — modelo de ameaças
+# NexoPlan • modelo de ameaças
 
 Revisão do código local em 18 de novembro de 2026. Contexto confirmado pelo autor: aplicação atualmente usada no próprio computador, dados **sintéticos** que simulam uma empresa e eventual publicação na Internet antes da apresentação final. Não foram consultados registos privados nem executados ataques de carga na instalação de trabalho.
 

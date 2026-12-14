@@ -124,7 +124,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   });
   let historyId, secondHistoryId, executionId, scenarioId, revisionId, planId;
   const longHistoryName = 'historico_de_vendas_da_equipa_com_um_nome_muito_comprido_para_verificar_a_apresentacao.csv';
-  const longHistoryOrigin = 'Histórico secundário da direção comercial — <b>dados de ensaio</b>';
+  const longHistoryOrigin = 'Histórico secundário da direção comercial • <b>dados de ensaio</b>';
   await test.step('recuperação de filtros inválidos sem ficar preso na página', async () => {
     await page.goto('/#/importacoes?f_lots_desde=11');
     await expect(page.getByRole('alert')).toContainText('AAAA-MM');

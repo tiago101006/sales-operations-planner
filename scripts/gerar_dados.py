@@ -39,7 +39,7 @@ def generate(folder, as_of=date(2026, 11, 11), seed=42):
     for index in range(100):
         code = f'DEMO{index + 1:03d}'
         pattern = PATTERNS[index % 5]
-        products.append({'codigo': code, 'nome': f'{NAMES[index % 20]} — embalagem {index // 20 + 1} (sintético)', 'unidade': 'un', 'padrao': pattern})
+        products.append({'codigo': code, 'nome': f'{NAMES[index % 20]} • embalagem {index // 20 + 1} (sintético)', 'unidade': 'un', 'padrao': pattern})
         base = 70 + index * 4
         for step, serial in enumerate(months):
             month = period(serial)

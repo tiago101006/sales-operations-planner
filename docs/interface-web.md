@@ -1,4 +1,4 @@
-# NexoPlan — Interface web integrada
+# NexoPlan • Interface web integrada
 
 A NexoPlan já pode ser usada no navegador em `http://localhost:8080/`.
 Usa a conta ADMIN existente ou outra conta criada para a equipa, incluindo o
@@ -20,7 +20,7 @@ Com o Docker iniciado, abrir a aplicação e entrar com email/password existente
    independente para aprovar ou devolver com motivo. A correção de uma devolução
    usa Criar nova revisão; aprovar abre o plano publicado.
 6. Descarregar o CSV do plano e consultar/criar uma avaliação em Monitorização.
-   No plano de novembro–janeiro publicado em novembro, os resultados sem pares
+   No plano de novembro a janeiro publicado em novembro, os resultados sem pares
    elegíveis continuam a mostrar Indisponível e os respetivos motivos.
 7. Terminar sessão. A conta CONSUMIDOR consulta catálogo, planos e monitorização,
    sem ferramentas de importação, preparação ou gestão de contas.

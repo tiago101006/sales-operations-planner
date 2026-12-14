@@ -14,7 +14,7 @@ python3 scripts/testar_cenarios.py
 
 Usar ADMIN ou PLANEADOR. Enter na URL usa `http://localhost:8080`; introduzir email
 e password, depois Enter seleciona a execução operacional mais recente elegível.
-O script guarda dois cenários (+10% e −10%), permite ajustar a primeira célula
+O script guarda dois cenários (+10% e -10%), permite ajustar a primeira célula
 otimista com justificação, copia essa revisão e consulta auditoria e comparação.
 Com Enter nos restantes campos, o ajuste acrescenta uma unidade. Os dados são
 identificados como ensaio manual e ficam na base local. Repetir cria novos cenários.
@@ -124,8 +124,8 @@ ascendentes; os outros estados por criação e ID descendentes. A fila abrange t
 equipa e não implica elegibilidade do utilizador para decidir: a independência
 continua a ser verificada no detalhe e no comando de aprovação/devolução.
 
-`desvioAbsoluto` = final − base (diferença com sinal); `desvioPercentual` =
-100 × (final − base) / base. Com base zero, o percentual é `null`, mesmo que
+`desvioAbsoluto` = final - base (diferença com sinal); `desvioPercentual` =
+100 × (final - base) / base. Com base zero, o percentual é `null`, mesmo que
 a quantidade final seja zero. Não se somam produtos com unidades diferentes.
 
 ## Contratos JSON

@@ -1,4 +1,4 @@
-# NexoPlan — Dados sintéticos para demonstração
+# NexoPlan • Dados sintéticos para demonstração
 
 Todos os dados desta entrega são fictícios. Não representam vendas, resultados
 operacionais ou desempenho de uma empresa real. Semente 42, referência fixa
@@ -95,7 +95,7 @@ comando. Todos os produtos acrescentados estão identificados como sintéticos.
 
 Os resultados de agosto a outubro são dados fechados, úteis para importação,
 validação e estudos retrospetivos. Um plano criado agora não passa a ser elegível
-para esses meses. O plano atual de novembro–janeiro continua sujeito à publicação
+para esses meses. O plano atual de novembro a janeiro continua sujeito à publicação
 tardia de novembro e aos meses ainda não fechados no corte.
 
 Por isso, não prometer que importar estes ficheiros preenche as métricas da
