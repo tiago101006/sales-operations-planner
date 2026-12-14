@@ -1,13 +1,14 @@
-/* A identidade fica no verde das ações e da faixa de resultados. */
+/* Petróleo e areia sobre superfícies de carvão quente. */
 :root[data-theme=dark] {
   color-scheme:dark;
-  --bg:#141d1c; --paper:#1a2625; --wash:#202e2c; --tint:#254339; --hover:#203a32;
-  --ink:#f0f5ef; --text:#dfe9e3; --muted:#aec3ba; --line:#364c47; --rule:#57726a; --edge:#708e85;
-  --green:#95e9b9; --accent:#60d4a3; --on-primary:#0d3429; --primary:#99e3b5; --primary-hover:#b6efc9;
-  --forest:#103e32; --leaf:#adf1bc; --on-forest:#f5fff7; --dim-forest:#c7e5d6; --forest-line:#52796b;
-  --good:#abe8b3; --positive:#1f412d; --warn:#ffcd86; --caution:#423620; --bad:#ffad98; --negative:#502f2b;
-  --series0:#b7c8c0; --series1:#58dfac; --series2:#ff986e; --series3:#bfacf7; --series4:#98c9ff;
+  --bg:#1e1e1b; --paper:#292a25; --wash:#30302a; --tint:#233f39; --hover:#303b34;
+  --ink:#fbf5e8; --text:#eae7dc; --muted:#c0beb0; --line:#41443b; --rule:#686d60; --edge:#909082;
+  --green:#91d6c3; --accent:#83c8b7; --on-primary:#13332d; --primary:#84cebb; --primary-hover:#a1decf;
+  --band:#143833; --leaf:#f5d09c; --on-band:#fff9ed; --dim-band:#d6e2d7; --band-line:#4a6b60;
+  --good:#9cdbbc; --positive:#203e34; --warn:#f9cd86; --caution:#45351e; --warn-mark:#e3a652;
+  --bad:#ffad8b; --negative:#4b3027; --bad-on-tint:var(--bad);
+  --series0:#84cebb; --series1:#ff9e74; --series2:#abbfdb; --series3:#edc173; --series4:#d8a4d2;
+  --shadow:10 12 10;
 }
-[data-theme=dark] .brand img,[data-theme=dark] .initial img{filter:brightness(1.7) saturate(.72)}
-[data-theme=dark] dialog::backdrop{background:rgb(2 10 8 / .7)}
-[data-theme=dark] #notice{border:1px solid var(--rule)}
+[data-theme=dark] dialog::backdrop{background:rgb(var(--shadow) / .7)}
+[data-theme=dark] #notice:not(.error){border:1px solid var(--rule)}

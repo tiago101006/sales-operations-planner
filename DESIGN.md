@@ -2,27 +2,60 @@
 name: NexoPlan · Margem
 description: Planeamento estratégico de vendas e operações
 colors:
-  primary: "#123d31"
-  primary-hover: "#075a43"
-  paper: "#f8f9f5"
+  primary: "#136b62"
+  primary-hover: "#10564f"
+  on-primary: "#fffefa"
+  paper: "#f7f6f0"
   surface: "#fffefa"
-  ink: "#18362e"
-  muted: "#52675f"
-  rule: "#cbd6cc"
-  link: "#00694f"
-  leaf: "#b4efbd"
-  selection: "#e1ede1"
-  baseline: "#657a73"
-  approved: "#008767"
-  actual: "#ba5332"
-  positive: "#dff0e1"
-  good: "#18613e"
-  bad: "#9d3524"
-  negative: "#f9e3dc"
-  on-summary: "#fffdf6"
-  dark-paper: "#141d1c"
-  dark-primary: "#99e3b5"
-  dark-ink: "#dfe9e3"
+  title: "#203935"
+  ink: "#203935"
+  muted: "#566863"
+  rule: "#e4e6dd"
+  accent: "#28665d"
+  hover: "#eef2ea"
+  link: "#136b62"
+  leaf: "#f8d59f"
+  selection: "#e0eee8"
+  baseline: "#136b62"
+  approved: "#ae5434"
+  actual: "#566b83"
+  positive: "#e4f1ea"
+  good: "#166154"
+  warning: "#8a520f"
+  caution: "#fbf0d8"
+  warning-mark: "#c78a35"
+  bad: "#ae5434"
+  negative: "#f9eadf"
+  bad-on-tint: "#a64e2f"
+  summary: "#153f3b"
+  on-summary: "#fffefa"
+  dark-primary: "#84cebb"
+  dark-primary-hover: "#a1decf"
+  dark-on-primary: "#13332d"
+  dark-paper: "#1e1e1b"
+  dark-surface: "#292a25"
+  dark-title: "#fbf5e8"
+  dark-ink: "#eae7dc"
+  dark-muted: "#c0beb0"
+  dark-rule: "#41443b"
+  dark-accent: "#83c8b7"
+  dark-hover: "#303b34"
+  dark-link: "#91d6c3"
+  dark-leaf: "#f5d09c"
+  dark-selection: "#233f39"
+  dark-baseline: "#84cebb"
+  dark-approved: "#ff9e74"
+  dark-actual: "#abbfdb"
+  dark-positive: "#203e34"
+  dark-good: "#9cdbbc"
+  dark-warning: "#f9cd86"
+  dark-caution: "#45351e"
+  dark-warning-mark: "#e3a652"
+  dark-bad: "#ffad8b"
+  dark-negative: "#4b3027"
+  dark-bad-on-tint: "#ffad8b"
+  dark-summary: "#143833"
+  dark-on-summary: "#fff9ed"
 typography:
   display:
     fontFamily: "STIX Two Text, Georgia, serif"
@@ -59,7 +92,7 @@ spacing:
 components:
   primary-button:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.surface}"
+    textColor: "{colors.on-primary}"
     rounded: "{rounded.control}"
     typography: "{typography.action}"
     padding: "9px 16px"
@@ -67,7 +100,7 @@ components:
     backgroundColor: "{colors.primary-hover}"
   secondary-button:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.primary}"
+    textColor: "{colors.title}"
     rounded: "{rounded.control}"
     padding: "9px 16px"
     typography: "{typography.action}"
@@ -80,13 +113,14 @@ components:
     padding: "9px 16px"
   danger-button-hover:
     backgroundColor: "{colors.negative}"
+    textColor: "{colors.bad-on-tint}"
   link-button:
     textColor: "{colors.link}"
     rounded: "{rounded.control}"
     typography: "{typography.action}"
     padding: "9px 6px"
   icon-button:
-    textColor: "{colors.primary}"
+    textColor: "{colors.title}"
     size: "40px"
   field:
     backgroundColor: "{colors.surface}"
@@ -94,7 +128,7 @@ components:
     rounded: "{rounded.control}"
     padding: "9px 12px"
   active-nav:
-    textColor: "{colors.link}"
+    textColor: "{colors.accent}"
     height: "48px"
   status-good:
     backgroundColor: "{colors.positive}"
@@ -102,9 +136,9 @@ components:
     rounded: "{rounded.small}"
     padding: "4px 8px"
   product-card:
-    textColor: "{colors.primary}"
+    textColor: "{colors.title}"
   summary:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.summary}"
     textColor: "{colors.on-summary}"
     typography: "{typography.display}"
   selected-month:
@@ -120,7 +154,7 @@ components:
 
 Na NexoPlan, a equipa começa pela conclusão e pode conferir os valores que a sustentam. A composição da Monitorização aproxima o gráfico e a tabela para permitir a leitura de um mês nas duas representações.
 
-O verde identifica a aplicação. A hierarquia dos títulos e o alinhamento das colunas permitem passar de uma apresentação do plano para a consulta diária dos dados.
+A hierarquia dos títulos e o alinhamento das colunas permitem passar de uma apresentação do plano para a consulta diária dos dados.
 
 **Key Characteristics:**
 
@@ -130,23 +164,23 @@ O verde identifica a aplicação. A hierarquia dos títulos e o alinhamento das 
 
 ## Colors
 
-O verde garrafa identifica as ações principais e a faixa de resultados. O fundo claro tem um tom de papel.
+A paleta Petróleo e areia combina um fundo de areia clara com verde-petróleo nas ações e terracota nos cenários. O verde mais escuro identifica o menu e serve de fundo à ilustração da entrada e às faixas de resumo da Visão geral e da Monitorização.
 
 ### Primary
 
-O verde folha destaca o valor na faixa, incluindo aumentos do erro. A frase indica a direção da mudança. Nas tabelas, o verde menta marca o mês selecionado e o verde escuro identifica o texto da seleção.
+No menu, a secção ativa distingue-se pelo tom de verde, pelo peso da letra e pelo sublinhado. Nas faixas de resumo, o tom de areia dourada destaca a conclusão e os valores principais. Ao selecionar um mês, o gráfico e a tabela realçam o mesmo período.
 
 ### Secondary
 
-O gráfico distingue a previsão base em cinzento esverdeado, o plano aprovado em verde esmeralda e a procura realizada em terracota. Uma perda de precisão surge na tabela com sinal negativo e texto vermelho.
+O gráfico usa verde-petróleo para a previsão base, terracota para o plano aprovado ou o cenário alternativo e azul ardósia para a procura realizada. Na coluna do ganho, as melhorias aparecem a verde com o sinal «+» e as perdas a terracota com o sinal «-». O zero e a ausência de dados usam uma cor neutra e distinguem-se pelo valor apresentado.
 
 **Regra da leitura sem cor.** Combinar a cor com uma forma no gráfico, um sinal nos ganhos ou uma palavra nos estados.
 
 ### Neutral
 
-O texto principal usa um verde quase preto. As legendas têm um tom mais suave. As linhas de separação são cinzento-esverdeadas.
+No modo claro, o fundo de areia distingue as áreas de trabalho das superfícies em branco marfim. Os títulos e o texto usam o mesmo verde escuro. As legendas usam um tom mais suave.
 
-No modo escuro, o fundo é grafite com um tom esverdeado. As ações principais usam verde claro e texto escuro. Os estados de erro e os botões de eliminação conservam o tom vermelho ao passar o rato.
+No modo escuro, o fundo é carvão quente e o texto é marfim. As ações principais usam verde-petróleo claro com texto escuro. Os avisos mantêm o âmbar e os erros mantêm o terracota.
 
 ## Typography
 
@@ -178,9 +212,9 @@ Os controlos têm cantos de 6 px. Os avatares pequenos são circulares. As fotog
 
 ### Botões e campos
 
-A ação principal tem fundo sólido. A ação secundária usa um contorno fino e um fundo claro no tema diurno. Os botões de eliminação usam contorno vermelho. O foco do teclado marca o controlo com uma linha de 2 px, verde clara sobre o fundo verde garrafa.
+A ação principal tem fundo sólido. A ação secundária usa um contorno fino e um fundo claro no tema diurno. Os botões de eliminação usam um contorno terracota. O foco do teclado assinala o controlo com uma linha de 2 px, em areia dourada nas faixas de fundo verde-petróleo.
 
-Os campos de texto têm uma altura mínima de 44 px e uma etiqueta acima do campo. As mensagens de erro aparecem em vermelho sobre fundo de alerta.
+Os campos de texto têm uma altura mínima de 44 px e uma etiqueta acima do campo. No modo claro, o texto dos erros usa um terracota ligeiramente mais escuro sobre fundo pêssego para garantir o contraste.
 
 ### Navegação
 

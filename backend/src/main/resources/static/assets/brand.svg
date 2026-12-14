@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <path d="M6 32V8l28 24V8" fill="none" stroke="#00775f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#00775f"><circle cx="6" cy="8" r="4.3"/><circle cx="34" cy="32" r="4.3"/></g>
-  <circle cx="34" cy="8" r="4.3" fill="#ba5332"/>
+<svg id="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <path d="M6 32V8l28 24V8" fill="none" stroke="var(--green, #136b62)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="var(--green, #136b62)"><circle cx="6" cy="8" r="4.3"/><circle cx="34" cy="32" r="4.3"/></g>
+  <circle cx="34" cy="8" r="4.3" fill="var(--series1, #ae5434)"/>
 </svg>

@@ -32,7 +32,7 @@ Preservar dados, permissões e o fluxo de aprovação. Apresentar unidades, per�
 
 ## Brand Commitments
 
-NexoPlan, português de Portugal e identidade verde. Usar «planeamento estratégico» para o objetivo global e termos específicos para a previsão e gestão operacional de cada mês.
+NexoPlan, português de Portugal e paleta Petróleo e areia. Usar verde-petróleo para as ações e a previsão base, terracota para os cenários e tons de areia nas superfícies do modo claro. Usar «planeamento estratégico» para o objetivo global e termos específicos para a previsão e gestão operacional de cada mês.
 
 ## Evidence on Hand
 

@@ -9,6 +9,7 @@ import { startBusyFeedback } from './busy.mjs';
 import { createDisclosureController } from './disclosure.mjs';
 import { mountInsightPage } from './insight.mjs';
 
+const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><use href="/assets/brand.svg#mark"/></svg>NexoPlan</a>`;
 const motion = createMotionController();
 const disclosures = createDisclosureController({ shouldAnimate: motion.allowed });
 
@@ -176,7 +177,7 @@ function logoutView(message = '', loggedIn = false) {
   closeDialog();
   root.innerHTML = `<main id="conteudo" class="login" tabindex="-1">
     <section class="login-panel" aria-labelledby="login-title">
-      <div class="login-panel-header"><a class="brand" href="#/visao" aria-label="NexoPlan"><img src="/assets/brand.svg" width="37" height="37" alt="">NexoPlan</a>${themeButton()}</div>
+      <div class="login-panel-header">${brandLink}${themeButton()}</div>
       <div class="login-entry">
         <h1 id="login-title">Entrar na aplicação</h1>
         <p class="login-welcome">Bom ter-te de volta.</p>
@@ -198,10 +199,10 @@ function logoutView(message = '', loggedIn = false) {
       <svg class="login-art" viewBox="0 0 760 340" fill="none" aria-hidden="true">
         <g stroke="currentColor" opacity=".19"><path d="M0 50h760M0 125h760M0 200h760M0 275h760"/>
         <path stroke-dasharray="3 5" d="M130 0v340M380 0v340M630 0v340"/></g>
-        <path class="trail" stroke="#92bbab" stroke-width="2.5" stroke-dasharray="8 8" d="M-5 178C120 178 140 40 263 125S451 264 542 172 703 155 765 88"/>
-        <path class="trail" stroke="#f6af87" stroke-width="4" d="M-5 265Q65 263 130 200T380 125Q448 73 519 114T630 169Q700 186 765 111"/>
-        <path class="trail" stroke="#b4efbd" stroke-width="5" d="M-5 286Q75 217 130 246T380 188C490 118 504 50 630 50H765"/>
-        <g stroke="var(--forest)" stroke-width="4"><g fill="#b4efbd"><rect x="121" y="237" width="18" height="18"/><rect x="371" y="179" width="18" height="18"/><rect x="621" y="41" width="18" height="18"/></g><g fill="#f6af87"><circle cx="130" cy="200" r="10"/><circle cx="380" cy="125" r="10"/><circle cx="630" cy="169" r="10"/></g></g>
+        <path class="trail" stroke="var(--dim-band)" opacity=".75" stroke-width="2.5" stroke-dasharray="8 8" d="M-5 178C120 178 140 40 263 125S451 264 542 172 703 155 765 88"/>
+        <path class="trail" stroke="var(--amber)" stroke-width="4" d="M-5 265Q65 263 130 200T380 125Q448 73 519 114T630 169Q700 186 765 111"/>
+        <path class="trail" stroke="var(--leaf)" stroke-width="5" d="M-5 286Q75 217 130 246T380 188C490 118 504 50 630 50H765"/>
+        <g stroke="var(--band)" stroke-width="4"><g fill="var(--leaf)"><rect x="121" y="237" width="18" height="18"/><rect x="371" y="179" width="18" height="18"/><rect x="621" y="41" width="18" height="18"/></g><g fill="var(--amber)"><circle cx="130" cy="200" r="10"/><circle cx="380" cy="125" r="10"/><circle cx="630" cy="169" r="10"/></g></g>
       </svg>
     </section>
   </main>`;
@@ -218,7 +219,7 @@ function shell() {
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
-        <a class="brand" href="#/visao" aria-label="NexoPlan"><img src="/assets/brand.svg" width="37" height="37" alt="">NexoPlan</a>
+        ${brandLink}
         <span class="workspace-label">Planeamento estratégico</span>
         <div class="account">
           ${themeButton({ compact: true })}

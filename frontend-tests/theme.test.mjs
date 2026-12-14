@@ -32,12 +32,13 @@ test('theme follows the system until a person selects an explicit preference', (
   assert.equal(f.button.attributes['aria-pressed'], 'true');
   f.media.matches = false;f.media.emit('change');
   assert.equal(f.page.documentElement.dataset.theme, 'light');
+  assert.equal(f.meta.content, '#153f3b');
   f.page.emit('click', { target: { closest: () => f.button } });
   assert.equal(f.storage.getItem(themePreferenceKey), 'dark');
   f.media.emit('change');
   assert.equal(f.page.documentElement.dataset.theme, 'dark');
   assert.equal(f.button.attributes.title, 'Ativar modo claro');
-  assert.equal(f.meta.content, '#123c35');
+  assert.equal(f.meta.content, '#143833');
   f.controller.destroy();
 });
 

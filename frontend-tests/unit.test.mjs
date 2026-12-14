@@ -193,5 +193,16 @@ test('the monthly comparison links chart bands to rows and only averages eligibl
   assert.match(html, /dez 2026 – jan 2027/);
   assert.match(html, /A &lt; B/);
   assert.equal((html.match(/data-result-month="1"/g) || []).length, 2);
-  assert.match(html, /Média elegível<\/th>\s*<td>10,0000<\/td><td>12,0000<\/td><td>14,0000<\/td><td>\+2,0000/);
+  assert.match(html, /Média elegível<\/th>\s*<td>10,0000<\/td><td>12,0000<\/td><td>14,0000<\/td><td class="gain">\+2,0000/);
+});
+
+test('monthly gains distinguish improvements and losses from zero and missing data', () => {
+  const cell = { periodo: '2026-10', quantidadeBase: 10, quantidadeAprovada: 12, elegivelPrecisao: true };
+  for (const [actual, tone, value] of [[12, 'gain', '+2,0000'], [10, 'loss', '-2,0000'], [11, 'neutral', '0,0000'], [null, 'neutral', '—']]) {
+    const point = { ...cell, quantidadeRealizada: actual, elegivelPrecisao: actual !== null };
+    const product = { produtoId: 1, unidade: 'un', produto: 'NX', metricas: { ganhoAjuste: monthGain(point) } };
+    const html = resultSummary({planoId: 4}, 3, [product], product, [point]);
+    const markup = `<td class="${tone}">${value}</td>`;
+    assert.equal(html.split(markup).length - 1, actual === null ? 1 : 2);
+  }
 });

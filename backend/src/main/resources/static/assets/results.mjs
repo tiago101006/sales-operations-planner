@@ -64,6 +64,11 @@ export function monthGain(point) {
   return Math.round((Math.abs(base - actual) - Math.abs(approved - actual)) * 10000) / 10000;
 }
 
+function gainCell(gain) {
+  const tone = gain > 0 ? 'gain' : gain < 0 ? 'loss' : 'neutral';
+  return `<td class="${tone}">${signed(gain)}</td>`;
+}
+
 function monthly(points, m) {
   if (!points.length) return empty('Sem meses disponíveis');
   // Só comparar médias calculadas com a mesma cobertura. O ganho agregado vem da avaliação.
@@ -71,17 +76,16 @@ function monthly(points, m) {
   const mean = name => comparable.length ? fixed(comparable.reduce((s,p) => s + Number(p[name]), 0) / comparable.length) : '—';
   const rows = points.map((p, i) => {
     const name = names[Number(p.periodo.slice(5,7)) - 1];
-    const gain = monthGain(p);
     return `<tr data-result-month="${i}" class="${i === 0 ? 'selected' : ''}">
       <th scope="row"><button type="button" aria-pressed="${i === 0}" aria-label="${esc(month(p.periodo))}">${name}</button></th>
       <td>${q(p.quantidadeBase)}</td><td>${q(p.quantidadeAprovada)}</td><td>${q(p.quantidadeRealizada)}</td>
-      <td class="${gain < 0 ? 'loss' : ''}">${signed(gain)}</td>
+      ${gainCell(monthGain(p))}
     </tr>`;
   }).join('');
   return `<div class="monthly-scroll"><table class="monthly">
     <thead><tr><th>Mês</th><th>Base</th><th>Aprovado</th><th>Realizado</th><th>Ganho</th></tr></thead><tbody>${rows}</tbody>
     ${comparable.length ? `<tfoot><tr><th>${comparable.length === points.length ? 'Média' : 'Média elegível'}</th>
-      <td>${mean('quantidadeBase')}</td><td>${mean('quantidadeAprovada')}</td><td>${mean('quantidadeRealizada')}</td><td>${known(m?.ganhoAjuste) ? signed(Number(m.ganhoAjuste)) : '—'}</td></tr></tfoot>` : ''}
+      <td>${mean('quantidadeBase')}</td><td>${mean('quantidadeAprovada')}</td><td>${mean('quantidadeRealizada')}</td>${gainCell(known(m?.ganhoAjuste) ? Number(m.ganhoAjuste) : null)}</tr></tfoot>` : ''}
   </table></div>`;
 }
 
