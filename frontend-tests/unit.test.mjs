@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, quantity, percent, factorValue, independent, role, lineChart, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
+import { esc, quantity, percent, factorValue, independent, role, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
+import { lineChart, monthChart } from '../backend/src/main/resources/static/assets/monthly-chart.mjs';
 import { Api, ApiError } from '../backend/src/main/resources/static/assets/api.mjs';
 import { createViews } from '../backend/src/main/resources/static/assets/views.mjs';
 import { summarize } from './performance-stats.mjs';
@@ -46,12 +47,15 @@ test('uses UTC month boundaries, including the change of year', () => {
 });
 test('chart does not turn missing values into zero or join across gaps', () => {
   const html = lineChart(['2026-11', '2026-12', '2027-01'], [{ name: '<Realizado>', values: ['1.0000', null, '3.0000'] }]);
-  assert.equal((html.match(/<circle/g) || []).length, 2);assert.ok(!html.includes('<Realizado>'));assert.ok(html.includes('&lt;Realizado&gt;'));
-  assert.match(html, /<path d="M[^L]*M/);assert.ok(!html.includes('NaN'));
-  assert.ok(lineChart(['2026-11'], [{ name: 'Realizado', values: [null] }]).includes('Sem valores para representar'));
-  const area = lineChart(['2026-11', '2026-12', '2027-01'], [{ name: 'Plano', values: ['1', null, '3'] }], 'Plano por mês', { area: true });
-  assert.equal((area.match(/opacity=".07"/g) || []).length, 2);
-  assert.ok(!area.includes('NaN'));
+  assert.equal((html.match(/data-point=/g) || []).length, 2);
+  assert.doesNotMatch(html, /<Realizado>|NaN|class="trace"/);
+  assert.match(html, /&lt;Realizado&gt;/);
+  assert.match(lineChart(['2026-11'], [{ name: 'Realizado', values: [null] }]), /Sem valores para representar/);
+  const area = lineChart(['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'],
+    [{ name: 'Plano', values: ['1', '2', null, '3', '4'] }]);
+  assert.equal((area.match(/<path fill="url/g) || []).length, 2);
+  assert.equal((area.match(/class="trace"/g) || []).length, 2);
+  assert.doesNotMatch(area, /NaN|Infinity|data-point="2"/);
 });
 test('API obtains a fresh CSRF token for each mutation and never retries a conflict', async () => {
   const calls = [];
@@ -217,5 +221,114 @@ test('monthly gains distinguish improvements and losses from zero and missing da
     const html = resultSummary({planoId: 4}, 3, [product], product, [point]);
     const markup = `<td class="${tone}">${value}</td>`;
     assert.equal(html.split(markup).length - 1, actual === null ? 1 : 2);
+  }
+});
+
+test('overview selects any product beyond the first page and keeps every published month', async () => {
+  const { rows } = planningFixture();
+  const state = { user: { papeis: ['ADMIN'] }, pages: {}, chartProducts: { 'overview/planos/3': '17' } };
+  const api = new Api(async path => {
+    const url = new URL(path, 'http://overview.test');
+    const page = Number(url.searchParams.get('page') || 0);
+    const size = Number(url.searchParams.get('size'));
+    let items = [];
+    if (url.pathname.endsWith('/planos')) items = [{ id: '3', publicadoEm: '2025-12-10', totalLinhas: rows.length }];
+    if (url.pathname.endsWith('/planos/3/linhas')) items = rows.map(r => ({ ...r, quantidade: r.quantidadeFinal }));
+    return Response.json({ items: items.slice(page * size, (page + 1) * size), page, totalElements: items.length, totalPages: Math.ceil(items.length / size) });
+  });
+  const views = createViews({ api, state, writer: () => true });
+  const html = await views.visao();
+  assert.match(html, /<option value="17" selected>Produto 17 · un<\/option>/);
+  assert.equal(chartModel(html).periods.length, 12);
+  assert.equal(chartModel(html).series[1].values.at(-1), '1614.9012');
+});
+
+test('a range never extends the original forecast or truncates a custom horizon', async () => {
+  const { chartWindow } = await import('../backend/src/main/resources/static/assets/chart-controls.mjs');
+  const months = Array.from({ length: 10 }, (_, i) => i + 1);
+  assert.deepEqual(chartWindow(months).sizes, [3, 6, 10]);
+  assert.deepEqual(chartWindow(months, { size: 12 }).points, months);
+  assert.deepEqual(chartWindow(months, { size: 3, start: 9 }).points, [8, 9, 10]);
+  assert.deepEqual(chartWindow(months.slice(0, 3)).sizes, [3]);
+  assert.deepEqual(chartWindow([]).points, []);
+});
+
+test('monthly chart, eligible averages and gain use the same selected months', async () => {
+  const { createChartControls } = await import('../backend/src/main/resources/static/assets/chart-controls.mjs');
+  const charts = createChartControls({ chartRanges: { 'assessment-4': { size: 3, start: 9 } } });
+  const product = { produtoId: 1, unidade: 'un', produto: 'A', metricas: { paresMae: 11, candidatos: 12, ganhoAjuste: 99, maeBase: 4, maeAprovado: 2 } };
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    periodo: '2025-' + String(i + 1).padStart(2, '0'), quantidadeBase: 10, quantidadeAprovada: 14,
+    quantidadeRealizada: i === 9 ? null : i === 10 ? 13 : 17, elegivelPrecisao: i !== 9,
+  }));
+  const html = resultSummary({planoId: 5, periodoInicio: '2025-01', periodoFim: '2025-12'}, 4, [product], product, rows, null, charts);
+  const model = chartModel(html);
+  assert.deepEqual(model.periods, ['2025-10', '2025-11', '2025-12']);
+  assert.deepEqual(model.series[2].values, [null, 13, 17]);
+  assert.equal((html.match(/<tr data-result-month/g) || []).length, 3);
+  assert.match(html, /Média elegível<\/th>\s*<td>10,0000<\/td><td>14,0000<\/td><td>15,0000<\/td><td class="gain">\+3,0000/);
+  assert.match(html, /11\/12 meses/);
+});
+
+test('monthly plot keeps gaps, isolated actuals and real zeros distinct', () => {
+  const points = [0, null, 2, 5, null, 7].map((quantidadeRealizada, i) => ({
+    periodo: '2025-0' + (i + 1), quantidadeBase: 8, quantidadeAprovada: 8, quantidadeRealizada,
+  }));
+  const html = monthChart(points, 'un');
+  const actual = html.match(/data-trace="2">([\s\S]*?)<\/g>/)[1];
+  assert.equal((actual.match(/data-point=/g) || []).length, 4);
+  assert.equal((actual.match(/isolated/g) || []).length, 2);
+  assert.equal((actual.match(/class="trace"/g) || []).length, 1);
+  assert.match(html, /Realizado 0"/);
+  assert.match(html, /Realizado Indisponível"/);
+  assert.match(html, /data-result-month="0"\s+aria-pressed="true" tabindex="0"/);
+  assert.match(html, /data-result-month="1"\s+aria-pressed="false" tabindex="-1"/);
+});
+
+test('monthly comparison handles one month, missing series and tiny values', () => {
+  const html = monthChart([{ periodo: '2026-03', quantidadeBase: '0.0001', quantidadeAprovada: 0 }], 'kg');
+  assert.match(html, /<strong>0,0001<\/strong>/);
+  assert.match(html, /data-key-index="2"[^>]+aria-pressed="false" disabled/);
+  assert.doesNotMatch(html, /data-step=|NaN|Infinity/);
+  assert.match(monthChart([], 'kg'), /Sem valores/);
+});
+
+test('monthly curves meet each observation and stay within the two adjacent values', () => {
+  const actuals = [0, 5, 5, 45, 2, 1, 0, 30, 30, 17, 0, 10];
+  const html = monthChart(actuals.map((quantidadeRealizada, i) => ({
+    periodo: '2025-' + String(i + 1).padStart(2, '0'), quantidadeRealizada,
+  })), 'un');
+  const path = html.match(/class="trace" d="M([^"]+)"/)[1];
+  const [start, ...curves] = path.split('C');
+  const markers = [...html.matchAll(/<svg x="([^"]+)%" y="([^"]+)%"/g)].map(m => [Number(m[1]), Number(m[2])]);
+  assert.equal(curves.length, actuals.length - 1);
+  assert.deepEqual(start.split(',').map(Number), markers[0]);
+  for (const [i, curve] of curves.entries()) {
+    const [x1, y1, x2, y2, x, y] = curve.split(/[, ]/).map(Number);
+    const [x0, y0] = markers[i];
+    assert.deepEqual([x, y], markers[i + 1]);
+    assert.ok(x0 < x1 && x1 < x2 && x2 < x);
+    for (const control of [y1, y2]) {
+      assert.ok(control >= Math.min(y0, y) && control <= Math.max(y0, y));
+    }
+    if (i + 2 < actuals.length && (actuals[i + 1] - actuals[i]) * (actuals[i + 2] - actuals[i + 1]) <= 0) {
+      assert.equal(y2, y);
+    }
+  }
+});
+
+test('one to six series use the same curves, a single shaded series and independent controls', () => {
+  const periods = ['2025-01', '2025-02', '2025-03'];
+  for (const count of [1, 2, 3, 4, 5, 6]) {
+    const series = Array.from({ length: count }, (_, i) => ({ name: 'A & B ' + i, values: [10, 30 + i, 20] }));
+    const html = lineChart(periods, series);
+    assert.equal((html.match(/data-trace=/g) || []).length, count);
+    assert.equal((html.match(/data-key-index=/g) || []).length, count);
+    assert.equal((html.match(/class="trace" d="M[^"]*C[^"]*C/g) || []).length, count);
+    assert.equal((html.match(/<path fill="url/g) || []).length, 1);
+    assert.equal((html.match(/data-chart-point/g) || []).length, periods.length);
+    assert.match(html, /A &amp; B 0/);
+    assert.doesNotMatch(html, /undefined|NaN|Infinity/);
+    assert.deepEqual(chartModel(html), { periods, series });
   }
 });

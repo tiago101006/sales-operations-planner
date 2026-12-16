@@ -65,11 +65,12 @@ neste campo; a escrita por teclado e os métodos de composição mantêm-se disp
 O painel ADMIN apresenta os totais de lotes, execuções, cenários e planos num
 percurso de planeamento, com acesso direto a cada área. Estes valores são contagens
 reais da API; não representam progresso, taxas de conclusão ou tendências.
-O gráfico mostra até 12 meses do primeiro produto do
-último plano publicado, comparando base e aprovado na mesma unidade. Sem planos,
-usa uma execução concluída com linhas entre as cinco mais recentes; sem dados,
-apresenta instruções para começar. O produto, a unidade e o plano/execução são
-identificados. Planos e revisões usam listas compactas com abertura direta do
+O gráfico compara a previsão base e o plano aprovado na mesma unidade. Abre no
+primeiro produto do último plano publicado e permite escolher outro produto
+e consultar o horizonte completo ou períodos de 3, 6 e 12 meses, conforme os
+dados disponíveis. Se ainda não houver planos, procura uma execução concluída
+com linhas entre as cinco mais recentes. Se não encontrar dados, apresenta
+instruções para começar. Planos e revisões usam listas compactas com abertura direta do
 registo; as importações recentes do ADMIN estão numa secção expansível.
 Os restantes perfis têm painéis próprios, descritos em
 [painéis por perfil](paineis-perfil.md). O PLANEADOR reúne rascunhos e devoluções;
@@ -133,8 +134,9 @@ dispensado e permanece enquanto o rato ou o foco estiverem sobre ele. Operaçõe
 que demoram mostram no próprio botão o que está a acontecer, sem simular uma
 percentagem de progresso nem atrasar respostas rápidas.
 
-Tabelas, paginação e valores dos gráficos não têm animações de entrada. O teclado
-mantém respostas imediatas e a preferência do sistema **Reduzir movimento**
+As curvas e o sombreado surgem da esquerda para a direita ao longo de 1,4 segundos,
+assim que o gráfico entra no ecrã. Os valores e os controlos ficam disponíveis
+de imediato. A preferência do sistema **Reduzir movimento**
 desativa as transições, conservando o texto e os estados. Os efeitos novos não
 usam ciclos contínuos nem bibliotecas externas, e funcionam nos dois temas.
 Nos painéis ADMIN e PLANEADOR, as quatro etapas apresentam as contagens da
@@ -184,13 +186,16 @@ de preenchimento e conserva as casas significativas até à precisão já aceite
 pela API (seis casas); a edição e os cálculos não são arredondados para duas casas.
 As quantidades continuam a conservar todas as casas devolvidas pela API.
 
-A área dos gráficos de dados seleciona o mês mais próximo da posição horizontal
-do rato ou toque. Uma linha vertical acompanha o mês e uma caixa reúne os valores
-exatos de todas as séries, incluindo valores indisponíveis. O foco de teclado
-num ponto também seleciona o respetivo mês. A caixa respeita
-os limites visíveis do gráfico e fecha ao abandonar o ponto, premir Escape ou
-escolher outra área. Valores em falta continuam sem pontos artificiais; o
-formato do tooltip conserva as casas decimais devolvidas pela API.
+Os gráficos da Visão geral, das Previsões, da comparação e revisão de cenários
+e da Monitorização usam curvas que passam pelos valores mensais sem criar picos
+entre meses. Quando faltam dados, a linha fica interrompida. A legenda permite
+ocultar séries sem mudar a escala e mantém sempre uma série visível.
+
+O rato, o toque e as setas do teclado permitem escolher o mês. Uma linha vertical
+assinala a seleção e os valores na legenda acompanham o mês. A Monitorização
+destaca a linha correspondente na tabela de detalhe e permite ampliar o gráfico.
+Nos restantes gráficos, uma caixa mostra os valores exatos do mês e fecha com
+a tecla Escape.
 
 O painel de monitorização separa precisão e operação e mantém os contadores de
 cobertura junto das métricas. O detalhe lista todos os produtos e motivos; o
@@ -211,7 +216,9 @@ destaque são decorativos e estão ocultos às tecnologias de apoio.
 - `assets/app.mjs`: sessão, navegação por hash, comandos, formulários e eventos.
 - `assets/views.mjs`: ecrãs, consultas, tabelas, paginação e relatórios.
 - `assets/api.mjs`: REST, CSRF, erros, todas as páginas dos seletores e download.
-- `assets/ui.mjs`: formatação decimal, escape, componentes e gráficos.
+- `assets/ui.mjs`: formatação decimal, escape, componentes e escalas.
+- `assets/monthly-chart.mjs`: curvas, legenda e seleção do mês.
+- `assets/chart-controls.mjs`: escolha de produto e período e início da animação.
 - `assets/app.css` e `brand.svg`: apresentação responsiva e identidade visual.
 
 Os caminhos `#/cenarios`, `#/revisao/5`, etc. ficam no navegador; a aplicação é

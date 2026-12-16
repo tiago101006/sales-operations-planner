@@ -25,7 +25,7 @@
   --band:#153f3b; --leaf:#f8d59f; --on-band:#fffefa; --dim-band:#d6e5db; --band-line:#4c7067;
   --good:#166154; --positive:#e4f1ea; --warn:#8a520f; --caution:#fbf0d8; --warn-mark:#c78a35;
   --bad:#ae5434; --negative:#f9eadf; --bad-on-tint:#a64e2f;
-  --series0:#136b62; --series1:#ae5434; --series2:#566b83; --series3:#90631b; --series4:#84567e;
+  --series0:#136b62; --series1:#ae5434; --series2:#566b83; --series3:#90631b; --series4:#84567e; --series5:#596c32;
   --amber:#f59971; --shadow:27 35 30;
   --heading:STIX, Georgia, serif; --sans:'DM Sans',system-ui,sans-serif;
   --gutter:clamp(20px,calc(50vw - 628px),6.4vw);

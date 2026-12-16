@@ -7,7 +7,7 @@
   --band:#143833; --leaf:#f5d09c; --on-band:#fff9ed; --dim-band:#d6e2d7; --band-line:#4a6b60;
   --good:#9cdbbc; --positive:#203e34; --warn:#f9cd86; --caution:#45351e; --warn-mark:#e3a652;
   --bad:#ffad8b; --negative:#4b3027; --bad-on-tint:var(--bad);
-  --series0:#84cebb; --series1:#ff9e74; --series2:#abbfdb; --series3:#edc173; --series4:#d8a4d2;
+  --series0:#84cebb; --series1:#ff9e74; --series2:#abbfdb; --series3:#edc173; --series4:#d8a4d2; --series5:#bed98d;
   --shadow:10 12 10;
 }
 [data-theme=dark] dialog::backdrop{background:rgb(var(--shadow) / .7)}

@@ -290,6 +290,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(selected).toHaveValue(secondHistoryId);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await search.fill('#' + historyId);await search.press('Enter');
+    const horizon = modal(page).getByLabel('Horizonte (meses)', { exact: true });
+    await expect(horizon).toHaveValue('12');
+    await horizon.fill('3');
     const response = postResponse(page, '/execucoes-previsao');
     await modal(page).getByRole('button', { name: 'Gerar previsão', exact: true }).click();
     const value = await (await response).json();expect(value.totalLinhas).toBe(3);expect(value.loteHistoricoId).toBe(historyId);executionId = value.id;
@@ -532,10 +535,35 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const response = await context.request.post('/api/v1/execucoes-previsao', {
       headers: { [csrf.headerName]: csrf.token }, data: { loteHistoricoId: historyId, tipoSerie: 'VENDAS',
         corteTemporal: new Date().toISOString(), ultimoPeriodoTreino: original.ultimoPeriodoTreino,
-        horizonteMeses: 3, metodo: 'MEDIA_MOVEL', parametros: { janela: 3, multiplosPassos: 'RECURSIVO' } }
+        horizonteMeses: 12, metodo: 'MEDIA_MOVEL', parametros: { janela: 3, multiplosPassos: 'RECURSIVO' } }
     });
     expect(response.status()).toBe(201);
     const otherExecution = await response.json();
+    await test.step('a previsão anual permite percorrer trimestres e semestres sem perder meses', async () => {
+      const detail = await context.newPage();
+      try {
+        await detail.setViewportSize({ width: 390, height: 844 });
+        await detail.goto('/#/previsao/' + otherExecution.id);
+        const chart = detail.locator('.chart[data-chart-model]');
+        const periods = () => chart.evaluate(el => JSON.parse(el.dataset.chartModel).periods);
+        const full = await periods();
+        expect(full).toHaveLength(12);
+        expect(await chart.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        await detail.getByRole('button', { name: '3 meses', exact: true }).click();
+        const next = detail.getByRole('button', { name: 'Período seguinte' });
+        for (const start of [0, 3, 6, 9]) {
+          if (start) await next.click();
+          expect(await periods()).toEqual(full.slice(start, start + 3));
+        }
+        await expect(next).toBeDisabled();
+        await detail.getByRole('button', { name: '6 meses', exact: true }).click();
+        expect(await periods()).toEqual(full.slice(6));
+        await detail.getByRole('button', { name: 'Período anterior' }).click();
+        expect(await periods()).toEqual(full.slice(0, 6));
+        await detail.getByRole('button', { name: '12 meses', exact: true }).click();
+        expect(await periods()).toEqual(full);
+      } finally { await detail.close(); }
+    });
     await page.reload();
     await page.locator('[data-compare]').nth(0).check();await page.locator('[data-compare]').nth(1).check();
     await page.getByRole('button', { name: 'Comparar selecionadas', exact: true }).click();
@@ -565,44 +593,60 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(dashboard).toContainText('SKU_UI_ONE · un');
     await expect(dashboard.locator('.dashboard-chart .legend')).toContainText('Plano aprovado');
     const published = await (await context.request.get(`/api/v1/planos/${planId}/linhas`)).json();
-    const chartValues = await dashboard.locator('.chart svg circle title').allTextContents();
-    for (const line of published.items) {
-      expect(chartValues).toContain(`Plano aprovado · ${line.periodo}: ${line.quantidade.replace('.', ',')}`);
-    }
     const chart = dashboard.locator('.dashboard-chart .chart');
+    const months = chart.locator('[data-chart-point]');
+    await expect(months).toHaveCount(published.items.length);
+    for (const [i, line] of published.items.entries()) {
+      // Each month's accessible name contains all the exact values, including coincident points.
+      const name = await months.nth(i).getAttribute('aria-label');
+      expect(name).toContain('Plano aprovado ' + displayQuantity(line.quantidade));
+      expect(name).toContain('Previsão base ' + displayQuantity(line.quantidadeBase));
+    }
     const tooltip = chart.getByRole('tooltip');
-    const lastApprovedPoint = chart.locator('[data-chart-point][data-series="Plano aprovado"]').last();
+    const lastMonth = months.last();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await chart.scrollIntoViewIfNeeded();
-    await lastApprovedPoint.hover();
+    const curves = chart.locator('.chart-lines');
+    await expect(curves).toHaveCSS('animation-name', 'reveal');
+    await expect(curves).toHaveCSS('animation-duration', '1.4s');
+    const baseKey = chart.locator('[data-key-index="0"]');
+    await baseKey.click();
+    await expect(chart.locator('[data-trace="0"]')).toHaveClass(/hidden-trace/);
+    await lastMonth.hover();
+    await expect(tooltip.locator('.chart-tooltip-series')).toHaveText(['Plano aprovado']);
+    await baseKey.click();
+    await expect(chart.locator('[data-trace="0"]')).not.toHaveClass(/hidden-trace/);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(curves).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: null });
+    await lastMonth.hover();
     await expect(tooltip).toBeVisible();
     await expect(tooltip.locator('.chart-tooltip-series')).toHaveText(['Previsão base', 'Plano aprovado']);
     await expect(tooltip.locator('.chart-tooltip-period')).toHaveText(displayMonth(published.items.at(-1).periodo));
     await expect(tooltip.locator('[data-series="Plano aprovado"] .chart-tooltip-value')).toHaveText(displayQuantity(published.items.at(-1).quantidade));
-    await expect(lastApprovedPoint).toHaveAttribute('aria-describedby', await tooltip.getAttribute('id'));
+    await expect(lastMonth).toHaveAttribute('aria-describedby', await tooltip.getAttribute('id'));
     const boundedTooltip = async chartLocator => chartLocator.evaluate(el => {
       const box = el.getBoundingClientRect(), tip = el.querySelector('.chart-tooltip').getBoundingClientRect();
       return tip.left >= box.left - 1 && tip.right <= box.right + 1 && tip.top >= box.top - 1 && tip.bottom <= box.bottom + 1;
     });
     expect(await boundedTooltip(chart)).toBe(true);
     // The empty plot area selects the nearest month horizontally, regardless of Y.
-    const svg = chart.locator('svg');
-    const positions = await svg.evaluate(el => {
-      const matrix = el.getScreenCTM();
-      return [70 + 708 * .4, 70 + 708 * .8].map(x => { const p = el.createSVGPoint();p.x = x;p.y = 170;const q = p.matrixTransform(matrix);return { x: q.x, y: q.y }; });
-    });
+    const canvas = await chart.locator('.month-canvas').boundingBox();
+    const positions = [.4, .8].map(x => ({ x: canvas.x + canvas.width * x, y: canvas.y + 12 }));
     await page.mouse.move(positions[0].x, positions[0].y);
     await expect(tooltip.locator('.chart-tooltip-period')).toHaveText(displayMonth(published.items[1].periodo));
     await expect(tooltip.locator('[data-series="Previsão base"] .chart-tooltip-value')).toHaveText(displayQuantity(published.items[1].quantidadeBase));
     await expect(tooltip.locator('[data-series="Plano aprovado"] .chart-tooltip-value')).toHaveText(displayQuantity(published.items[1].quantidade));
-    await expect(chart.locator('.chart-guide')).toHaveAttribute('visibility', 'visible');
+    await expect(months.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(chart.locator('.trace-point.current')).toHaveCount(2);
     await page.mouse.move(positions[1].x, positions[1].y);
     await expect(tooltip.locator('.chart-tooltip-period')).toHaveText(displayMonth(published.items.at(-1).periodo));
     await chart.screenshot({ path: '../tmp/ui-preview/grafico-tooltip.png' });
     await expect(tooltip).toBeVisible();
     await page.mouse.move(1400, 80);
     await expect(tooltip).toBeHidden();
-    await expect(lastApprovedPoint.locator('title')).toHaveText(`Plano aprovado · ${published.items.at(-1).periodo}: ${published.items.at(-1).quantidade.replace('.', ',')}`);
-    const firstBasePoint = chart.locator('[data-chart-point][data-series="Previsão base"]').first();
+    await expect(lastMonth).not.toHaveAttribute('aria-describedby', /.+/);
+    const firstBasePoint = months.first();
     await firstBasePoint.focus();
     await expect(tooltip).toBeVisible();
     await expect(tooltip.locator('.chart-tooltip-series')).toHaveText(['Previsão base', 'Plano aprovado']);
@@ -616,7 +660,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
       const touchPage = await touchContext.newPage();
       await touchPage.goto(page.url());
       const touchChart = touchPage.locator('.admin-dashboard .dashboard-chart .chart');
-      await touchChart.locator('[data-chart-point][data-series="Previsão base"]').first().tap();
+      await touchChart.locator('[data-chart-point]').first().tap();
       await expect(touchChart.getByRole('tooltip')).toBeVisible();
       await expect(touchChart.locator('[data-series="Previsão base"] .chart-tooltip-value')).toHaveText(displayQuantity(published.items[0].quantidadeBase));
       expect(await boundedTooltip(touchChart)).toBe(true);

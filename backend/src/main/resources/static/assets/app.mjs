@@ -1,6 +1,6 @@
-import { selectResultMonth } from './results.mjs';
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
+import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
 import { accountAvatar, accountPage, mountAccountPage, closePasswordEditor, requireCurrentPassword } from './profile.mjs';
 import { themeButton } from './theme.mjs';
@@ -25,57 +25,40 @@ try {
 const writer = () => role(state.user, 'ADMIN', 'PLANEADOR');
 const internal = () => role(state.user, 'ADMIN', 'PLANEADOR', 'COMERCIAL', 'APROVADOR');
 const approver = () => role(state.user, 'APROVADOR');
-const views = createViews({ api, state, writer, internal, approver });
 let epoch = 0, dialogContext = null, noticeTimer;
 let disposeInsight = () => {};
-let activeChartPoint = null, activeChartTitle = '', touchedChartPoint = null, activeChartIndex = 0;
+let disposeCharts = () => {};
+let activeChartPoint = null, touchedChartPoint = null;
 function hideChartTooltip() {
-  if (activeChartPoint) {
-    const tooltip = activeChartPoint.closest('.chart')?.querySelector('.chart-tooltip');
-    if (tooltip) tooltip.hidden = true;
-    const chart = activeChartPoint.closest('.chart');
-    chart?.querySelector('.chart-guide')?.setAttribute('visibility', 'hidden');
-    chart?.querySelectorAll('.chart-point title').forEach(title => { if (title.dataset.nativeTitle !== undefined) title.textContent = title.dataset.nativeTitle; });
-    chart?.querySelectorAll('.chart-point.is-active').forEach(p => p.classList.remove('is-active'));
-    activeChartPoint.classList.remove('is-active');activeChartPoint.removeAttribute('aria-describedby');
-    const title = activeChartPoint.querySelector('title');if (title) title.textContent = activeChartTitle;
-  }
-  activeChartPoint = null;activeChartTitle = '';touchedChartPoint = null;
+  if (!activeChartPoint) return;
+  const tip = activeChartPoint.closest('.chart')?.querySelector('.chart-tooltip');
+  if (tip) tip.hidden = true;
+  activeChartPoint.removeAttribute('aria-describedby');
+  activeChartPoint = touchedChartPoint = null;
 }
-function showChartTooltip(point, selectedIndex = Number(point?.dataset.index)) {
-  if (!point?.isConnected) return;
-  const chart = point.closest('.chart'), tooltip = chart?.querySelector('.chart-tooltip');
-  if (!tooltip) return;
-  if (activeChartPoint !== point) {
-    hideChartTooltip();activeChartPoint = point;
-    // Keep the native SVG title as a no-script fallback, without a second delayed popup.
-    const title = point.querySelector('title');activeChartTitle = title?.textContent || '';
-    if (title) title.textContent = '';
-  }
-  chart.querySelectorAll('.chart-point title').forEach(title => { if (title.textContent) title.dataset.nativeTitle = title.textContent;title.textContent = ''; });
-  activeChartIndex = selectedIndex;
+function showChartTooltip(point) {
+  if (!point?.isConnected || activeChartPoint === point) return;
+  hideChartTooltip();
+  const chart = point.closest('.chart'), tooltip = chart.querySelector('.chart-tooltip');
   const model = JSON.parse(chart.dataset.chartModel);
-  selectResultMonth(chart, selectedIndex);
-  const index = selectedIndex, plotX = model.left + index * model.span / Math.max(1, model.periods.length - 1);
+  const index = Number(point.dataset.resultMonth);
   tooltip.querySelector('.chart-tooltip-period').textContent = month(model.periods[index]);
-  tooltip.querySelector('.chart-tooltip-rows').innerHTML = model.series.map((series, i) => `<div class="chart-tooltip-row" data-series="${esc(series.name)}"><span class="chart-tooltip-series"><i class="line-${i % 5}"></i>${esc(series.name)}</span><strong class="chart-tooltip-value">${esc(q(series.values[index]))}</strong></div>`).join('');
-  const guide = chart.querySelector('.chart-guide');
-  guide.setAttribute('x1', plotX);guide.setAttribute('x2', plotX);guide.setAttribute('visibility', 'visible');
-  chart.querySelectorAll('.chart-point').forEach(p => p.classList.toggle('is-active', Number(p.dataset.index) === index));
-  tooltip.hidden = false;point.setAttribute('aria-describedby', tooltip.id);
-  const box = chart.getBoundingClientRect(), svg = chart.querySelector('svg');
-  const position = svg.createSVGPoint();position.x = plotX;position.y = 20;
-  const screen = position.matrixTransform(svg.getScreenCTM());
-  const anchor = { left: screen.x, width: 0, top: screen.y, bottom: screen.y };
-  const inset = 8, scrollLeft = chart.scrollLeft, scrollTop = chart.scrollTop;
-  const minLeft = scrollLeft + inset, maxLeft = Math.max(minLeft, scrollLeft + chart.clientWidth - tooltip.offsetWidth - inset);
-  const center = anchor.left + anchor.width / 2 - box.left + scrollLeft;
-  const above = anchor.top - box.top + scrollTop - tooltip.offsetHeight - 12;
-  const below = anchor.bottom - box.top + scrollTop + 12;
-  const maxTop = Math.max(scrollTop + inset, scrollTop + chart.clientHeight - tooltip.offsetHeight - inset);
-  tooltip.style.left = Math.max(minLeft, Math.min(maxLeft, center - tooltip.offsetWidth / 2)) + 'px';
-  tooltip.style.top = Math.max(scrollTop + inset, Math.min(maxTop, above >= scrollTop + inset ? above : below)) + 'px';
+  const traces = chart.querySelectorAll('[data-key-index]');
+  tooltip.querySelector('.chart-tooltip-rows').innerHTML = model.series.map((series, i) =>
+    traces[i].getAttribute('aria-pressed') === 'false' && !traces[i].disabled ? '' :
+    `<div class="chart-tooltip-row" data-series="${esc(series.name)}"><span class="chart-tooltip-series"><i class="line-${i}"></i><span>${esc(series.name)}</span></span><strong class="chart-tooltip-value">${esc(q(series.values[index]))}</strong></div>`
+  ).join('');
+  activeChartPoint = point;
+  tooltip.hidden = false;
+  point.setAttribute('aria-describedby', tooltip.id);
+  // Place exact values beside the selected month, keeping its markers visible.
+  const box = chart.getBoundingClientRect(), band = point.getBoundingClientRect();
+  const x = band.left + band.width / 2 - box.left;
+  const left = x < box.width / 2 ? x + 14 : x - tooltip.offsetWidth - 14;
+  tooltip.style.left = Math.max(6, Math.min(box.width - tooltip.offsetWidth - 6, left)) + 'px';
+  tooltip.style.top = Math.max(6, Math.min(band.top - box.top, box.height - tooltip.offsetHeight - 6)) + 'px';
 }
+
 const routes = [
   ['visao', 'Visão geral', 'home', () => true], ['produtos', 'Produtos', 'box', () => true],
   ['importacoes', 'Importações', 'upload', internal], ['previsoes', 'Previsões', 'trend', internal],
@@ -170,6 +153,7 @@ function showInvitation(invite) {
 }
 function logoutView(message = '', loggedIn = false) {
   disposeInsight();disposeInsight = () => {};
+  disposeCharts();disposeCharts = () => {};
   hideChartTooltip();
   document.title = 'Entrar • NexoPlan';
   const { productView } = state;
@@ -275,6 +259,7 @@ function setNavigation(open) {
 }
 async function render({ pagination, preserveFocus } = {}) {
   disposeInsight();disposeInsight = () => {};
+  disposeCharts();disposeCharts = () => {};
   if (!state.user) return;
   if (!document.querySelector('.shell')) shell();
   const current = route(), active = aliases[current.name] || current.name;
@@ -294,6 +279,8 @@ async function render({ pagination, preserveFocus } = {}) {
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
   if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
   try {
+    const charts = createChartControls(state);
+    const views = createViews({ api, state, writer, internal, approver, charts });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
     const html = active === 'conta'
@@ -309,6 +296,7 @@ async function render({ pagination, preserveFocus } = {}) {
       Object.assign(state, html.context);
       main.innerHTML = html.html;
     }
+    disposeCharts = charts.mount(main, hideChartTooltip);
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
     if (current.name === 'analise') {
       const start = state.insightStartId === current.id;
@@ -448,7 +436,7 @@ async function dialog(kind, data = {}) {
       if (!lots.length) throw new Error('Importa primeiro um histórico validado.');
       const selectedLot = data.history ? lots.find(l => l.id === data.history) : null;
       if (data.history && !selectedLot) throw new Error('Este lote já não está disponível como histórico validado. Escolhe outro na página de previsões.');
-      let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', '3', 'required min="1" max="12"'));
+      let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', kind === 'forecast' ? '12' : '3', 'required min="1" max="12"'));
       if (kind === 'forecast') content += field('Último mês de treino', input('ultimoPeriodoTreino', 'month', lastMonth(), 'required')) + field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.') + field('Método', select('metodo', [['ETS', 'ETS com tendência aditiva'], ['MEDIA_MOVEL', 'Média Móvel recursiva']], 'ETS')) + `<div data-method="MEDIA_MOVEL">${field('Janela da média móvel', input('janela', 'number', '3', 'required min="1" max="36"'))}</div><div data-method="ETS">${field('Máximo de meses de treino ETS', input('historicoMeses', 'number', '24', 'required min="6" max="120"'))}</div><div data-method="ETS">${field('Recurso para séries curtas', select('recurso', [['SEM_RECURSO', 'Assinalar como insuficiente'], ['MEDIA_MOVEL', 'Usar Média Móvel (janela 3)']], 'SEM_RECURSO'))}</div>`;
       else content += field('Primeiro corte de treino', input('primeiroCorte', 'month', '', 'required')) + field('Último corte de treino', input('ultimoCorte', 'month', '', 'required')) + field('Janela da Média Móvel', input('janelaMediaMovel', 'number', '3', 'required min="1" max="36"')) + field('Máximo de meses ETS', input('historicoEtsMeses', 'number', '24', 'required min="6" max="120"')) + '<div class="info">Os cortes são sugeridos a partir do histórico e do horizonte selecionados. Cada corte identifica o último mês de treino.</div>';
       formHtml(kind, kind === 'forecast' ? 'Gerar previsão' : 'Comparar os modelos', content, kind === 'forecast' ? 'Gerar previsão' : 'Executar backtest', { historyLots: lots });
@@ -815,41 +803,21 @@ document.addEventListener('click', async event => {
   } catch (error) { notify(error.message, 'error'); }
   finally { if (target.isConnected) target.disabled = false; }
 });
-for (const eventName of ['pointerover', 'focusin', 'click']) {
-  document.addEventListener(eventName, event => {
-    const row = event.target.closest('tr[data-result-month]');
-    if (row) selectResultMonth(row, Number(row.dataset.resultMonth));
-  });
-}
-function chartPointer(event) {
-  const chart = event.target.closest('.chart[data-chart-model]');
-  if (!chart) return null;
-  const svg = chart.querySelector('svg'), point = svg.createSVGPoint();
-  point.x = event.clientX;point.y = event.clientY;
-  const local = point.matrixTransform(svg.getScreenCTM().inverse());
-
-  const model = JSON.parse(chart.dataset.chartModel);
-  const margin = chart.closest('.result-plot') ? 54 : .5;
-  if (local.x < model.left - margin || local.x > model.left + model.span + margin || local.y < model.top - .5 || local.y > model.end + .5) return null;
-  const index = Math.max(0, Math.min(model.periods.length - 1, Math.round((local.x - model.left) / model.span * (model.periods.length - 1))));
-  const anchor = event.target.closest('[data-chart-point]') || chart.querySelector(`[data-chart-point][data-index="${index}"]`) || chart.querySelector('[data-chart-point]');
-  return anchor ? { anchor, index } : null;
-}
 document.addEventListener('pointermove', event => {
   if (event.pointerType === 'touch') return;
-  const hit = chartPointer(event);
-  if (hit) showChartTooltip(hit.anchor, hit.index);
+  const point = event.target.closest('[data-chart-point]');
+  if (point) showChartTooltip(point);
   else if (!document.activeElement?.matches('[data-chart-point]')) hideChartTooltip();
 });
 document.addEventListener('pointerout', event => {
-  const chart = event.target.closest('.chart');
-  if (chart && !chart.contains(event.relatedTarget) && !touchedChartPoint && !document.activeElement?.matches('[data-chart-point]')) hideChartTooltip();
+  if (!activeChartPoint || touchedChartPoint || document.activeElement === activeChartPoint) return;
+  if (!activeChartPoint.contains(event.relatedTarget)) hideChartTooltip();
 });
 document.addEventListener('pointerdown', event => {
-  const hit = chartPointer(event);
-  if (!hit) { hideChartTooltip();return; }
-  showChartTooltip(hit.anchor, hit.index);
-  if (event.pointerType === 'touch') touchedChartPoint = hit.anchor;
+  const point = event.target.closest('[data-chart-point]');
+  if (!point) { hideChartTooltip();return; }
+  showChartTooltip(point);
+  if (event.pointerType === 'touch') touchedChartPoint = point;
 });
 document.addEventListener('focusin', event => {
   const point = event.target.closest('[data-chart-point]');
@@ -862,8 +830,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && activeChartPoint) hideChartTooltip();
 });
 document.addEventListener('scroll', () => {
-  if (activeChartPoint && (document.activeElement === activeChartPoint || activeChartPoint.closest('.chart').matches(':hover'))) showChartTooltip(activeChartPoint, activeChartIndex);
-  else hideChartTooltip();
+  if (activeChartPoint && document.activeElement !== activeChartPoint) hideChartTooltip();
 }, true);
 window.addEventListener('resize', hideChartTooltip);
 modal.addEventListener('focusin', event => {
@@ -914,10 +881,6 @@ document.addEventListener('change', async event => {
       if (target.checked && state.compareIds.length >= 5) { target.checked = false;notify('A comparação aceita no máximo cinco revisões.');return; }
       state.compareIds = target.checked ? [...new Set([...state.compareIds, id])] : state.compareIds.filter(i => i !== id);
       state.comparison = null;await render({ preserveFocus: { trigger: target, selector: `[data-compare="${CSS.escape(id)}"]` } });return;
-    }
-    if (target.dataset.chartSelection) {
-      state.chartProducts ||= {};state.chartProducts[target.dataset.chartSelection] = target.value;
-      await render({ preserveFocus: { trigger: target, selector: `[data-chart-selection="${CSS.escape(target.dataset.chartSelection)}"]` } });return;
     }
     if (target.name === 'scenarioExecution') { state.pages.scenarios = 0;navigate('cenarios?execucaoId=' + encodeURIComponent(target.value));return; }
     if (target.name === 'productStatus') {

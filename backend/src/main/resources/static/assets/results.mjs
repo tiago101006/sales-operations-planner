@@ -1,4 +1,6 @@
-import { esc, quantity as q, percent, month, monthName, monthRange, lineChart, button, icon, empty } from './ui.mjs';
+import { monthChart } from './monthly-chart.mjs';
+import { createChartControls } from './chart-controls.mjs';
+import { esc, quantity as q, percent, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
 
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
 const fixed = n => q(n?.toFixed(4));
@@ -61,11 +63,14 @@ function gainCell(gain) {
   return `<td class="${tone}">${signed(gain)}</td>`;
 }
 
-function monthly(points, m) {
+function monthly(points, m, partial) {
   if (!points.length) return empty('Sem meses disponíveis');
-  // Só comparar médias calculadas com a mesma cobertura. O ganho agregado vem da avaliação.
+  // Na vista completa usamos o ganho oficial. Para um intervalo usamos apenas os pares visíveis.
   const comparable = points.filter(p => monthGain(p) != null);
   const mean = name => comparable.length ? fixed(comparable.reduce((s,p) => s + Number(p[name]), 0) / comparable.length) : 'Indisponível';
+  const gain = partial && comparable.length
+    ? comparable.reduce((sum, p) => sum + monthGain(p), 0) / comparable.length
+    : m?.ganhoAjuste;
   const rows = points.map((p, i) => {
     const name = monthName(p.periodo);
     return `<tr data-result-month="${i}" class="${i === 0 ? 'selected' : ''}">
@@ -77,45 +82,31 @@ function monthly(points, m) {
   return `<div class="monthly-scroll"><table class="monthly">
     <thead><tr><th>Mês</th><th>Base</th><th>Aprovado</th><th>Realizado</th><th>Ganho</th></tr></thead><tbody>${rows}</tbody>
     ${comparable.length ? `<tfoot><tr><th>${comparable.length === points.length ? 'Média' : 'Média elegível'}</th>
-      <td>${mean('quantidadeBase')}</td><td>${mean('quantidadeAprovada')}</td><td>${mean('quantidadeRealizada')}</td>${gainCell(known(m?.ganhoAjuste) ? Number(m.ganhoAjuste) : null)}</tr></tfoot>` : ''}
+      <td>${mean('quantidadeBase')}</td><td>${mean('quantidadeAprovada')}</td><td>${mean('quantidadeRealizada')}</td>${gainCell(known(gain) ? Number(gain) : null)}</tr></tfoot>` : ''}
   </table></div>`;
 }
 
-export function resultSummary(a, id, groups, selected, points, op) {
+export function resultSummary(a, id, groups, selected, rows, op, charts = createChartControls()) {
   const m = selected?.metricas;
-  const plot = lineChart(points.map(p => p.periodo), [
-    { name: 'Base', values: points.map(p => p.quantidadeBase) },
-    { name: 'Aprovado', values: points.map(p => p.quantidadeAprovada) },
-    { name: 'Realizado', values: points.map(p => p.quantidadeRealizada) },
-  ], 'Procura e plano por mês', { monthly: true });
   const ai = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6m-2 13v4m-2-2h4"/></svg>';
   const statistic = (name, value, units = false) => `<div><dt>${name}</dt><dd>${value}${units && value !== 'Indisponível' ? ` <small>${esc(selected?.unidade)}</small>` : ''}</dd></div>`;
   const lost = op?.unidadesPerdidasTotal;
   return `${resultsHeader(a, id, groups, selected)}
     ${!Number(m?.paresMae) ? '<div class="info warn">Sem pares elegíveis para medir a precisão. Consulta o detalhe para ver se o mês já fechou, se o plano foi publicado a tempo e se há dados realizados.</div>' : ''}
-    <div class="result-pair">
-      <section class="result-plot"><h2>Procura e plano</h2>${plot}</section>
-      <section class="month-detail">
-        <div class="month-title"><h2>Detalhe mensal <small>em ${selected?.unidade === 'un' ? 'unidades' : esc(selected?.unidade)}</small></h2>
-          ${button(ai + 'Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')}</div>
-        ${monthly(points, m)}
-      </section>
-    </div>
+    ${charts.render('assessment-' + id, rows, ({ points, control, count, size }) => `
+      ${count > 3 ? `<div class="result-period">${control}${size < count ? '<p>O gráfico e o detalhe mensal mostram o período escolhido. Os indicadores de precisão e de operação abrangem toda a avaliação.</p>' : ''}</div>` : ''}
+      <div class="result-pair">
+        <section class="result-plot">${monthChart(points, selected?.unidade)}</section>
+        <section class="month-detail">
+          <div class="month-title"><h2>Detalhe mensal <small>em ${selected?.unidade === 'un' ? 'unidades' : esc(selected?.unidade)}</small></h2>
+            ${button(ai + 'Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')}</div>
+          ${monthly(points, m, size < count)}
+        </section>
+      </div>`, { chooseProduct: false })}
     <section class="operation"><h2>Operação</h2><dl>
       ${statistic('Nível de serviço', percent(op?.nivelServicoPercentagem))}
       ${statistic('Rutura', percent(op?.ruturaPercentagem))}
       ${statistic('Excesso médio', q(op?.excessoStockMedio), true)}
       ${statistic('Perdas', q(lost == null ? null : String(lost).replace(/\.0+$/, '')), true)}
     </dl></section>`;
-}
-
-export function selectResultMonth(target, index) {
-  const pair = target.closest('.result-pair');
-  if (!pair || pair.dataset.month === String(index)) return;
-  pair.dataset.month = index;
-  pair.querySelectorAll('[data-result-month]').forEach(node => {
-    const active = Number(node.dataset.resultMonth) === index;
-    node.classList.toggle('selected', active);
-    node.querySelector('button')?.setAttribute('aria-pressed', String(active));
-  });
 }

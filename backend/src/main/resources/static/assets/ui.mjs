@@ -50,6 +50,9 @@ const paths = {
   check: '<path d="M9 3H5v18h14V3h-4M9 2h6v4H9zM8 13l3 3 5-6"/>',
   chart: '<path d="M3 3v18h18M8 16V9m5 7V5m5 11v-5"/>',
   people: '<circle cx="9" cy="7" r="4"/><path d="M1 21v-3a8 8 0 0 1 16 0v3m0-18a4 4 0 0 1 0 8m4 10v-3a8 8 0 0 0-3-6"/>',
+  expand: '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+  collapse: '<path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/>',
+  chevron: '<path d="m9 6 6 6-6 6"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   logout: '<path d="M9 3H3v18h6m5-4 5-5-5-5M8 12h12"/>',
   plus: '<path d="M12 4v16M4 12h16"/>',
@@ -109,61 +112,20 @@ const tableSearch = search => {
   return `<form class="table-search" data-search-key="${esc(key)}">${field('Pesquisar nesta tabela', input('busca', 'search', values.busca || '', `maxlength="160" placeholder="${esc(hint)}"`))}${months ? field('Mês inicial', input('desde', 'month', values.desde || '')) + field('Mês final', input('ate', 'month', values.ate || '')) : ''}<button type="submit" class="btn">Pesquisar</button>${button('Limpar filtros', 'clear-table-search', `data-key="${esc(key)}"`)}<span class="search-scope">Pesquisa em todas as páginas</span></form>`;
 };
 export const pager = (data, key) => `${tableSearch(data.search)}<div class="pagination"><span>${esc(data.totalElements)} registos · Página ${data.page + 1} de ${Math.max(1, data.totalPages)}</span><div>${button('Anterior', 'page', `data-key="${key}" data-page="${data.page - 1}" ${data.page <= 0 ? 'disabled' : ''}`)}${button('Seguinte', 'page', `data-key="${key}" data-page="${data.page + 1}" ${data.page + 1 >= data.totalPages ? 'disabled' : ''}`)}</div></div>`;
-let chartId = 0;
-export function chartScale(numbers) {
+export function chartScale(numbers, { intervals = 4, padding = .15 } = {}) {
   const low = Math.min(...numbers), high = Math.max(...numbers);
   const span = high - low || Math.max(Math.abs(high) * .02, 1);
-  let min = low - span * .15, max = high + span * .15;
+  const margin = span * padding;
+  let min = low - margin, max = high + margin;
   if (low >= 0) min = Math.max(0, min);
-  const raw = (max - min) / 4, power = 10 ** Math.floor(Math.log10(raw));
+  const raw = (max - min) / intervals, power = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].find(n => n * power >= raw) * power;
   min = Math.floor(min / step) * step;max = Math.ceil(max / step) * step;
   return { min, max, step, ticks: Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step) };
 }
-export function lineChart(periods, series, description = 'Quantidades por mês', { area = false, monthly = false } = {}) {
-  const numbers = series.flatMap(s => s.values).filter(v => v !== null && v !== undefined).map(Number).filter(Number.isFinite);
-  if (!numbers.length) return empty('Sem valores para representar', 'Consulta a cobertura e os motivos de exclusão.');
-  const tooltipId = 'chart-tooltip-' + (++chartId);
-  const width = monthly ? Math.max(660, periods.length * 82 + 68) : 800;
-  const height = monthly ? 280 : 250, top = 20, bottom = 45;
-  const left = monthly ? (periods.length === 1 ? width / 2 : 113) : 70;
-  const right = monthly ? 61 : 22;
-  const span = width - left - right;
-  const { min, max, step, ticks } = chartScale(numbers);
-  const x = i => left + i * (width - left - right) / Math.max(1, periods.length - 1);
-  const y = v => height - bottom - (Number(v) - min) * (height - top - bottom) / (max - min);
-  const axisStart = monthly ? 55 : left, axisEnd = monthly ? width : width - right;
-  const grid = ticks.map(v => {
-    return `<line x1="${axisStart}" x2="${axisEnd}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${axisStart - 12}" y="${y(v) + 4}" text-anchor="end">${esc(new Intl.NumberFormat('pt-PT', { maximumFractionDigits: Math.min(10, Math.max(0, 1 - Math.floor(Math.log10(step)))) }).format(v))}</text>`;
-  }).join('');
-  const colors = Array.from({ length: 5 }, (_, i) => `var(--series${i})`);
-  const band = Math.min(116, span / Math.max(1, periods.length - 1));
-  const periodLabel = p => {
-    if (!monthly) return month(p);
-    const date = new Date(p + '-01T00:00:00Z');
-    const name = date.toLocaleString('pt-PT', {month:'short', timeZone:'UTC'}).slice(0, 3);
-    return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + date.getUTCFullYear();
-  };
-  const highlights = monthly ? periods.map((_, i) => `<g class="month-band${i === 0 ? ' selected' : ''}" data-result-month="${i}"><rect x="${x(i)-band/2}" width="${band}" height="${height}"/><path d="M${x(i)} 0V${height-bottom}" stroke-dasharray="3 4"/></g>`).join('') : '';
-  const paths = series.map((s, index) => {
-    let path = '', gap = true;
-    const color = colors[index % colors.length];
-    s.values.forEach((v, i) => { if (v == null || !Number.isFinite(Number(v))) { gap = true; return; } path += `${gap ? 'M' : 'L'}${x(i)} ${y(v)} `; gap = false; });
-    const fills = area && index === 0 ? path.trim().split('M').filter(Boolean).map(segment => {
-      const coords = segment.trim().split(/[ L]+/).map(Number);
-      return `<path d="M${segment}L${coords.at(-2)} ${height - bottom}L${coords[0]} ${height - bottom}Z" fill="${color}" opacity=".07"/>`;
-    }).join('') : '';
-    return fills + `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" ${index === 0 ? 'stroke-dasharray="5 4"' : ''}/>` + s.values.map((v, i) => {
-      if (v == null || !Number.isFinite(Number(v))) return '';
-      const period = month(periods[i]), value = quantity(v);
-      const square = monthly && index < 2;
-      const shape = square ? 'rect' : 'circle';
-      const position = square
-        ? `x="${x(i)-5}" y="${y(v)-5}" width="10" height="10"`
-        : `cx="${x(i)}" cy="${y(v)}" r="${monthly ? 5 : 4}"`;
-      const solid = monthly && index > 0;
-      return `<${shape} class="chart-point line-${index % 5}" data-chart-point data-index="${i}" data-period="${esc(period)}" data-series="${esc(s.name)}" data-value="${esc(value)}" data-color="${color}" ${position} fill="${solid ? color : 'var(--bg)'}" stroke="${solid ? 'var(--bg)' : color}" stroke-width="${solid ? 1.5 : 2}" tabindex="0" role="img" aria-label="${esc(s.name)} · ${esc(period)}: ${esc(value)}"><title>${esc(s.name)} · ${esc(periods[i])}: ${esc(value)}</title></${shape}>`;
-    }).join('');
-  }).join('');
-  return `<div class="chart" data-chart-model="${esc(JSON.stringify({ periods, series, left, span, top, end: height - bottom }))}"><div class="chart-scale-note">Escala vertical ajustada aos valores</div><div class="legend">${series.map((s, i) => `<span><i class="line-${i % colors.length}"></i>${esc(s.name)}</span>`).join('')}</div><svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(description)}"><rect class="chart-hit-area" x="${left}" y="${top}" width="${span}" height="${height-top-bottom}" fill="transparent"/>${highlights}${grid}${periods.map((p, i) => `<text x="${x(i)}" y="${height - 12}" text-anchor="middle">${esc(periodLabel(p))}</text>`).join('')}${paths}<line class="chart-guide" x1="70" x2="70" y1="20" y2="${height-bottom}" visibility="hidden" pointer-events="none"/></svg><div class="chart-tooltip" id="${tooltipId}" role="tooltip" hidden><span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div></div></div>`;
+export function tickFormatter(step) {
+  return new Intl.NumberFormat('pt-PT', {
+    useGrouping: 'always',
+    maximumFractionDigits: Math.min(10, Math.max(0, 1 - Math.floor(Math.log10(step)))),
+  });
 }
