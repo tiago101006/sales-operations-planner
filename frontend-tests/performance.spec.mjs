@@ -16,7 +16,7 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
   try {
     await page.goto(`/#/revisao/${revision}`);
     await page.getByLabel('Email', { exact: true }).fill('admin@ui.test');
-    await page.getByLabel('Password', { exact: true }).fill(process.env.SOP_UI_PASSWORD);
+    await page.getByLabel('Palavra-passe', { exact: true }).fill(process.env.SOP_UI_PASSWORD);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page).toHaveURL(/#\/visao$/);
     await page.goto(`/#/revisao/${revision}`);
@@ -29,7 +29,7 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
     const baseline = cell.quantidadeBase;
     for (let index = 0; index < 35; index++) {
       const value = `200.${String(index + 1).padStart(4, '0')}`, version = index + 1;
-      await page.getByRole('button', { name: 'Ajustar', exact: true }).first().click();
+      await page.getByRole('button', { name: /^Ajustar .+/ }).first().click();
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Nova quantidade final', { exact: true }).fill(value);
       await dialog.getByLabel('Justificação', { exact: true }).fill(`Ensaio de desempenho: substituição sequencial ${version}.`);

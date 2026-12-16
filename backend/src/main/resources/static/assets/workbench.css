@@ -61,6 +61,11 @@
 .subheading{margin-bottom:10px}.timeline{display:grid;gap:10px}
 .event{padding:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .event p{margin-top:6px}.compare-control{padding:13px 0}.comparison{min-width:0}
+.scenario-source{display:grid;grid-template-columns:minmax(0,400px) max-content;align-items:end;gap:12px;margin-bottom:18px}
+.scenario-source .btn{min-height:44px;padding-inline:16px}
+@media(max-width:480px){
+  .scenario-source{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:16px}
+}
 @media(min-width:801px){
   .nav-stage{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
   #main-navigation{display:grid;grid-auto-flow:column;grid-auto-columns:max-content}
@@ -165,6 +170,21 @@
 .result-period{margin-top:24px}
 .result-period .chart-toolbar{margin-bottom:0}
 .result-period p{margin-top:8px}
+.result-period .full-period{line-height:1.55;border-left:2px solid var(--rule);padding-left:12px;margin-block:14px 0}
+.full-period strong,.full-period em{color:var(--ink);font-weight:620;font-style:normal}
+.result-scope,.comparison-tip{font-size:14px;margin-bottom:14px;color:var(--muted)}
+.panel:has(.comparison) h2{scroll-margin-top:28px}
+.chart-view:has(.result-ribbon)>.secondary-details{margin-block:18px}
+.chart-view:has(.result-ribbon)+.panel{margin-top:26px}
+.plan-picker{width:auto;min-height:36px;font-size:14px;padding-block:6px}
+@media(min-width:901px){
+ .admin-dashboard .planning-hero{padding-block:22px}
+ .admin-dashboard .hero-copy h2{font-size:clamp(38px,3.55vw,56px)}
+ .admin-dashboard .hero-copy p{margin-top:9px}
+ .admin-dashboard .hero-copy .actions{margin-top:15px}
+ .admin-dashboard .hero-signal strong{font-size:clamp(54px,5.25vw,80px);margin-top:5px}
+ .admin-dashboard .planning-route{padding-block:16px}
+}
 @container(max-width:680px){
   .chart-toolbar{gap:8px}
   .chart-toolbar .field{flex-basis:100%;max-width:none}
@@ -352,6 +372,8 @@
  .month-keys{font-size:12px}
 }
 .month-title button{white-space:nowrap}
+.month-detail .scroll-guide{margin-top:12px;padding-bottom:0}
+.month-detail .scroll-guide:not([hidden])+.monthly-scroll{margin-top:6px}
 .monthly-scroll{overflow:auto;max-height:394px;margin-top:18px}
 .monthly thead th{position:sticky;top:0;background:var(--bg);z-index:1}
 .monthly{font-size:15px;white-space:nowrap}

@@ -72,7 +72,7 @@ public final class GroundedInsightReport {
         int ops=products.stream().mapToInt(p->p.operacao().registosConhecidos()).sum();
         var sections=new ArrayList<Secao>();
         var summary=new ArrayList<String>();
-        summary.add("Plano #"+c.planoId()+" · "+c.periodoInicio()+" a "+c.periodoFim()+" · "+products.size()+" produto(s). Cobertura da precisão: "+percent(mae,cells.size())+" ("+mae+"/"+cells.size()+" pares elegíveis). Cobertura mede dados comparáveis, não acerto.");
+        summary.add("Plano #"+c.planoId()+" · "+c.periodoInicio()+" a "+c.periodoFim()+" · "+products.size()+(products.size()==1?" produto.":" produtos.")+" A cobertura da precisão é de "+percent(mae,cells.size())+" ("+mae+"/"+cells.size()+" pares elegíveis). Indica a proporção de dados comparáveis, não o acerto da previsão.");
         if(mae<cells.size())summary.add("Exclusões: "+reasonCounts(cells,false)+". Indisponível não significa zero nem plano vazio.");
         sections.add(section(0,summary));
 
@@ -88,7 +88,9 @@ public final class GroundedInsightReport {
             var m=p.precisao().metricas();
             precision.add(product(p)+": MAE base "+value(m.maeBase(),p.precisao().unidade())+", aprovado "+value(m.maeAprovado(),p.precisao().unidade())+"; MAPE base "+value(m.mapeBase(),"%")+", aprovado "+value(m.mapeAprovado(),"%")+".");
         }
-        if(zero>0)precision.add(zero+" realizado(s) zero excluído(s) apenas do MAPE; continuam no MAE.");
+        if(zero>0)precision.add(zero==1
+                ? "O único valor realizado igual a zero entra no MAE, mas fica de fora do MAPE."
+                : "Os "+zero+" valores realizados iguais a zero entram no MAE, mas ficam de fora do MAPE.");
         sections.add(section(1,precision));
 
         var operation=new ArrayList<String>();
@@ -122,7 +124,13 @@ public final class GroundedInsightReport {
         case "PRESERVAR_RASTREABILIDADE"->"Conserva o plano, a avaliação, os lotes e o corte. Confere os dados antes de decidir.";
         default->throw new IllegalArgumentException("Recomendação desconhecida.");};}
     private static boolean negative(String n){return n!=null&&new BigDecimal(n).signum()<0;}
-    private static String value(String n,String unit){return n==null?"indisponível":n.replace('.',',')+(unit.equals("%")?"%":" "+unit);}
+    private static String value(String n,String unit) {
+        if(n==null)return "indisponível";
+        BigDecimal exact=new BigDecimal(n);
+        BigDecimal rounded=exact.setScale(2,java.math.RoundingMode.HALF_UP);
+        String display=(rounded.signum()==0 ? exact : rounded).stripTrailingZeros().toPlainString();
+        return display.replace('.',',')+(unit.equals("%")?"%":" "+unit);
+    }
     private static String product(Produto p){return p.precisao().produto()+" ("+p.precisao().unidade()+")";}
     private static String codes(List<Produto> p){return p.stream().map(GroundedInsightReport::product).collect(Collectors.joining(", "));}
     private static String percent(int n,int total){return value(MonitoringMetrics.ratio(BigDecimal.valueOf(n),BigDecimal.valueOf(total)),"%");}

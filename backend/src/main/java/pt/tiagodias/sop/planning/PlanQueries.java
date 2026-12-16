@@ -47,12 +47,12 @@ public class PlanQueries {
     }
     public Pagina<PlanoDto> list(int page,int size) {
 
-        var result=SearchPage.page(jdbc,HEADER,"id DESC",this::mapPlan,page,size,"id,revisao_id,cenario_id,autor_id","publicado_em");
+        var result=SearchPage.page(jdbc,HEADER,SearchPage.order("publicado_em DESC,id DESC", "id", "cenario_id", "publicado_em", "total_linhas"),this::mapPlan,page,size,"id,revisao_id,cenario_id,autor_id","publicado_em");
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     public Pagina<LinhaPlanoDto> lines(long id,int page,int size) {
         get(id);
-        var result=SearchPage.page(jdbc,"SELECT l.*,p.nome nome_produto FROM linha_plano l JOIN produto p ON p.id=l.produto_id WHERE l.plano_id=?","codigo_produto,periodo,produto_id",this::mapLine,page,size,"codigo_produto,nome_produto","periodo",id);
+        var result=SearchPage.page(jdbc,"SELECT l.*,p.nome nome_produto FROM linha_plano l JOIN produto p ON p.id=l.produto_id WHERE l.plano_id=?",SearchPage.order("codigo_produto,periodo,produto_id", "codigo_produto", "periodo", "unidade", "quantidade_base", "quantidade_aprovada"),this::mapLine,page,size,"codigo_produto,nome_produto","periodo",id);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     public void export(long id,Writer writer)throws IOException {

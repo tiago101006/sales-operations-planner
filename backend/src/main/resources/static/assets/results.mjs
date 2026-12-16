@@ -1,6 +1,7 @@
 import { monthChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
-import { esc, quantity as q, percent, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
+import { periodMetrics } from './period-metrics.mjs';
+import { summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
 
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
 const fixed = n => q(n?.toFixed(4));
@@ -12,7 +13,7 @@ export function conclusion(m) {
     return 'Ainda não há dados para comparar a precisão.';
   const base = Number(m.maeBase), delta = base - Number(m.maeAprovado);
   if (!delta) return 'O erro médio absoluto <em>manteve-se.</em>';
-  if (!base) return `O erro médio absoluto passou de zero para <em>${q(m.maeAprovado)}.</em>`;
+  if (!base) return `O erro médio absoluto passou de zero para <em>${summaryNumber(m.maeAprovado)}.</em>`;
   const rate = 100 * Math.abs(delta) / base;
   const amount = rate < .005 ? 'menos de 0,01%' : formatPct(rate);
   return `O ajuste ${delta > 0 ? 'reduziu' : 'aumentou'} o erro médio absoluto em <em>${amount}.</em>`;
@@ -27,26 +28,24 @@ function precisionRow(name, base, approved, fmt, unit = null) {
   return `<tr class="metric"><th scope="row">${name}<span class="visually-hidden"> base / aprovado</span>${unit ? ` <small>(${esc(unit)})</small>` : ''}</th>${cell(base)}${cell(approved)}</tr>`;
 }
 
-function resultsHeader(a, id, groups, selected) {
-  const m = selected?.metricas;
+function resultsHeader(a, id, groups, selected, m, range) {
   const options = groups.map(g => `<option value="${esc(g.produtoId)}" ${selected === g ? 'selected' : ''}>${esc(g.produto)} · ${esc(g.unidade)}</option>`).join('');
   const coverage = m && known(m.coberturaPercentagem) ? formatPct(Number(m.coberturaPercentagem)) : 'Indisponível';
   return `<header class="result-ribbon">
-    <div><h1>${conclusion(m)}</h1>
+    <div><h1 aria-live="polite">${conclusion(m)}</h1>
       <div class="result-controls">
-        <a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>
+        <a data-chart-detail="planLines" href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>
         <a href="#/monitorizacao" title="Voltar à monitorização">Avaliação #${esc(id)}</a>
-        <span>${icon('calendar', 17)} ${esc(monthRange(a.periodoInicio, a.periodoFim))}</span>
+        <span>${icon('calendar', 17)} ${esc(range)}</span>
         ${options ? `<label>${icon('box',17)}<select name="monitorProduct" aria-label="Produto / unidade">${options}</select></label>` : ''}
       </div>
     </div>
     ${m ? `<div class="precision">
       <table><thead><tr><th>Precisão</th><th>Base</th><th>Aprovado</th></tr></thead>
-      <tbody>${precisionRow('MAE', m.maeBase, m.maeAprovado, q, selected.unidade)}
-      ${precisionRow('MAPE', m.mapeBase, m.mapeAprovado, percent)}</tbody></table>
+      <tbody>${precisionRow('MAE', m.maeBase, m.maeAprovado, summaryNumber, selected.unidade)}
+      ${precisionRow('MAPE', m.mapeBase, m.mapeAprovado, summaryPercent)}</tbody></table>
       <div class="coverage metric">${icon('check',17)} <span>Cobertura<span class="visually-hidden"> da precisão</span></span>
         <b>${coverage} · ${esc(m.paresMae)}/${esc(m.candidatos)} meses</b>
-        <span class="visually-hidden">${percent(m.coberturaPercentagem)}</span>
       </div>
     </div>` : ''}
   </header>`;
@@ -63,14 +62,11 @@ function gainCell(gain) {
   return `<td class="${tone}">${signed(gain)}</td>`;
 }
 
-function monthly(points, m, partial) {
+function monthly(points, m) {
   if (!points.length) return empty('Sem meses disponíveis');
-  // Na vista completa usamos o ganho oficial. Para um intervalo usamos apenas os pares visíveis.
   const comparable = points.filter(p => monthGain(p) != null);
   const mean = name => comparable.length ? fixed(comparable.reduce((s,p) => s + Number(p[name]), 0) / comparable.length) : 'Indisponível';
-  const gain = partial && comparable.length
-    ? comparable.reduce((sum, p) => sum + monthGain(p), 0) / comparable.length
-    : m?.ganhoAjuste;
+  const gain = m?.ganhoAjuste;
   const rows = points.map((p, i) => {
     const name = monthName(p.periodo);
     return `<tr data-result-month="${i}" class="${i === 0 ? 'selected' : ''}">
@@ -86,15 +82,20 @@ function monthly(points, m, partial) {
   </table></div>`;
 }
 
-export function resultSummary(a, id, groups, selected, rows, op, charts = createChartControls()) {
-  const m = selected?.metricas;
+export function resultSummary(a, id, groups, initial, rows, operations, charts = createChartControls(), context = () => '', horizon = () => '') {
   const ai = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6m-2 13v4m-2-2h4"/></svg>';
-  const statistic = (name, value, units = false) => `<div><dt>${name}</dt><dd>${value}${units && value !== 'Indisponível' ? ` <small>${esc(selected?.unidade)}</small>` : ''}</dd></div>`;
-  const lost = op?.unidadesPerdidasTotal;
-  return `${resultsHeader(a, id, groups, selected)}
-    ${!Number(m?.paresMae) ? '<div class="info warn">Sem pares elegíveis para medir a precisão. Consulta o detalhe para ver se o mês já fechou, se o plano foi publicado a tempo e se há dados realizados.</div>' : ''}
-    ${charts.render('assessment-' + id, rows, ({ points, control, count, size }) => `
-      ${count > 3 ? `<div class="result-period">${control}${size < count ? '<p>O gráfico e o detalhe mensal mostram o período escolhido. Os indicadores de precisão e de operação abrangem toda a avaliação.</p>' : ''}</div>` : ''}
+  const statistic = (selected, name, value, units = false) => `<div><dt>${name}</dt><dd>${value}${units && value !== 'Indisponível' ? ` <small>${esc(selected?.unidade)}</small>` : ''}</dd></div>`;
+  const fullRange = monthRange(a.periodoInicio, a.periodoFim);
+  return charts.render('assessment-' + id, rows, ({ first, points, control, count, size }) => {
+    const selected = groups.find(g => String(g.produtoId) === String(first?.produtoId)) || initial;
+    const operation = Array.isArray(operations) ? operations.find(o => o.produtoId === selected?.produtoId) : operations;
+    const full = selected?.metricas;
+    const partial = size < count;
+    const { metrics: m, operation: op } = partial ? periodMetrics(points) : { metrics: full, operation };
+    const range = partial ? monthRange(points[0].periodo, points.at(-1).periodo) : fullRange;
+    return `${resultsHeader(a, id, groups, selected, m, range)}
+      ${!Number(m?.paresMae) ? '<div class="info warn">Sem pares elegíveis para medir a precisão. Consulta o detalhe para ver se o mês já fechou, se o plano foi publicado a tempo e se há dados realizados.</div>' : ''}
+      ${count > 3 ? `<div class="result-period">${control}${partial && full ? `<p class="full-period"><strong>Avaliação completa · ${esc(fullRange)}</strong> · ${esc(full.paresMae)}/${esc(full.candidatos)} meses elegíveis. ${conclusion(full)}</p>` : ''}</div>` : ''}
       <div class="result-pair">
         <section class="result-plot">${monthChart(points, selected?.unidade)}</section>
         <section class="month-detail">
@@ -102,11 +103,14 @@ export function resultSummary(a, id, groups, selected, rows, op, charts = create
             ${button(ai + 'Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')}</div>
           ${monthly(points, m, size < count)}
         </section>
-      </div>`, { chooseProduct: false })}
+      </div>
     <section class="operation"><h2>Operação</h2><dl>
-      ${statistic('Nível de serviço', percent(op?.nivelServicoPercentagem))}
-      ${statistic('Rutura', percent(op?.ruturaPercentagem))}
-      ${statistic('Excesso médio', q(op?.excessoStockMedio), true)}
-      ${statistic('Perdas', q(lost == null ? null : String(lost).replace(/\.0+$/, '')), true)}
-    </dl></section>`;
+      ${statistic(selected, 'Nível de serviço', summaryPercent(op?.nivelServicoPercentagem))}
+      ${statistic(selected, 'Rutura', summaryPercent(op?.ruturaPercentagem))}
+      ${statistic(selected, 'Excesso médio', summaryNumber(op?.excessoStockMedio), true)}
+      ${statistic(selected, 'Perdas', summaryNumber(op?.unidadesPerdidasTotal), true)}
+    </dl></section>
+    ${context(m, op)}
+    ${horizon(selected)}`;
+  }, { chooseProduct: 'monitor', defaultProduct: initial?.produtoId });
 }

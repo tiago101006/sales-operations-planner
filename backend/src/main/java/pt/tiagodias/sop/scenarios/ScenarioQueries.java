@@ -48,7 +48,7 @@ public class ScenarioQueries {
     public RevisaoDto revisao(long id) { return jdbc.query(REVISAO+"WHERE r.id=?",this::mapRevisao,id).stream().findFirst().orElseThrow(()->missing("Revisão")); }
     public Pagina<CenarioDto> cenarios(Long execution,int page,int size) {
         String where=execution==null?"":"WHERE c.execucao_id=? ";Object[] args=execution==null?new Object[0]:new Object[]{execution};
-        var result=SearchPage.page(jdbc,CENARIO+where,"id DESC",this::mapCenario,page,size,"id,nome,tipo","criado_em",args);
+        var result=SearchPage.page(jdbc,CENARIO+where,SearchPage.order("id DESC", "nome", "tipo", "revisoes", "criado_em"),this::mapCenario,page,size,"id,nome,tipo","criado_em",args);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     public Pagina<RevisaoDto> revisoes(long scenario,int page,int size) {

@@ -107,6 +107,22 @@ class PlanWorkflowTests {
     private long count(String table,String revision) { return jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE revisao_id=?",Long.class,Long.valueOf(revision)); }
 
     @Test
+    void publicationOrderUsesDatesAndProductSelectionIsExact() throws Exception {
+        String first=rev(create()), second=rev(create());
+        submit(first,0);submit(second,0);
+        String recent=approve(first,1).get("planoId").asText();
+        String older=approve(second,1).get("planoId").asText();
+        jdbc.update("UPDATE plano_publicado SET publicado_em='2010-01-01' WHERE id=?",older);
+        assertThat(consumer.get("/api/v1/planos?size=1").get("items").get(0).get("id").asText()).isEqualTo(recent);
+        assertThat(consumer.get("/api/v1/planos?size=1&ordem=-id").get("items").get(0).get("id").asText()).isEqualTo(older);
+        String path="/api/v1/planos/"+recent+"/linhas?exato=true&busca=";
+        assertThat(consumer.get(path+"PLAN").get("totalElements").asInt()).isZero();
+        var rows=consumer.get(path+"PLAN_A&ordem=-periodo&size=1&page=1");
+        assertThat(rows.get("totalElements").asInt()).isEqualTo(3);
+        assertThat(rows.get("items").get(0).get("periodo").asText()).isEqualTo("2026-12");
+    }
+
+    @Test
     void submitsFreezesAndPublishesExactSnapshotOnce()throws Exception {
         var scenario=create();String r=rev(scenario);
         assertThat(revision(r).get("submetidoEm").isNull()).isTrue();

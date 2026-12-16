@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, quantity, percent, factorValue, independent, role, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
+import { periodMetrics } from '../backend/src/main/resources/static/assets/period-metrics.mjs';
+import { esc, quantity, percent, summaryNumber, summaryPercent, factorValue, independent, role, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
 import { lineChart, monthChart } from '../backend/src/main/resources/static/assets/monthly-chart.mjs';
 import { Api, ApiError } from '../backend/src/main/resources/static/assets/api.mjs';
 import { createViews } from '../backend/src/main/resources/static/assets/views.mjs';
@@ -331,4 +332,47 @@ test('one to six series use the same curves, a single shaded series and independ
     assert.doesNotMatch(html, /undefined|NaN|Infinity/);
     assert.deepEqual(chartModel(html), { periods, series });
   }
+});
+
+test('a quarter can reverse the conclusion for the year without changing the annual figures', async () => {
+  const { createChartControls } = await import('../backend/src/main/resources/static/assets/chart-controls.mjs');
+  const chart = createChartControls({}, new URLSearchParams('produto=1&inicio=2025-01&meses=3'));
+  const product = { produtoId: '1', unidade: 'un', produto: 'NX-001',
+    metricas: { candidatos: 12, paresMae: 12, maeBase: '34.8376', maeAprovado: '37.4526' } };
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    ...product, periodo: '2025-' + String(i + 1).padStart(2, '0'),
+    quantidadeBase: '135.6064', quantidadeAprovada: '116.4483', quantidadeRealizada: '100', elegivelPrecisao: true,
+  }));
+  const html = resultSummary({planoId: 5, periodoInicio: '2025-01', periodoFim: '2025-12'}, 4, [product], product, rows, [], chart);
+  assert.match(html, /<h1[^>]*>O ajuste reduziu .*53,81%/);
+  assert.match(html, /100% · 3\/3 meses/);
+  assert.match(html, /Avaliação completa .*12\/12 meses elegíveis.*aumentou .*7,51%/);
+  assert.equal(product.metricas.maeBase, '34.8376');
+});
+
+test('coverage and operational ratios only count eligible pairs, preserving zeros and unknowns', () => {
+  const rows = [
+    { elegivelPrecisao: true, quantidadeBase: '10', quantidadeAprovada: '8', quantidadeRealizada: '0',
+      operacional: { unidadesSolicitadas: '100', unidadesSatisfeitasNoPrazo: '90', diasObservadosComProcura: 15, diasComProcuraSemStock: 3, excessoStock: '0', unidadesPerdidas: '1' } },
+    { elegivelPrecisao: true, quantidadeBase: '10', quantidadeAprovada: '15', quantidadeRealizada: '20',
+      operacional: { unidadesSolicitadas: '20', unidadesSatisfeitasNoPrazo: '0', diasObservadosComProcura: 5, diasComProcuraSemStock: 0, excessoStock: '12', unidadesPerdidas: '0' } },
+    { elegivelPrecisao: false, quantidadeBase: '10', quantidadeAprovada: '15', quantidadeRealizada: '1',
+      operacional: { unidadesSolicitadas: '300', diasComProcuraSemStock: 2 } },
+  ];
+  const { metrics: m, operation: o } = periodMetrics(rows);
+  assert.equal(m.paresMae, 2);assert.equal(m.paresMape, 1);assert.equal(m.zerosExcluidosMape, 1);
+  assert.equal(summaryPercent(m.coberturaPercentagem), '66,67%');
+  assert.equal(m.maeBase, 10);assert.equal(m.maeAprovado, 6.5);assert.equal(m.mapeAprovado, 25);
+  assert.equal(o.nivelServicoPercentagem, 75);assert.equal(o.ruturaPercentagem, 15);
+  assert.equal(o.excessoStockMedio, 6);assert.equal(o.unidadesPerdidasTotal, 1);
+  const empty = periodMetrics([{}]);
+  assert.equal(empty.metrics.maeAprovado, null);assert.equal(empty.operation.unidadesPerdidasTotal, null);
+  assert.equal(summaryNumber('0.0001'), '0,0001');assert.equal(summaryNumber('0.0000'), '0');
+  assert.equal(summaryPercent(null), 'Indisponível');
+});
+
+test('symmetric errors in a filtered period have an exact zero gain', () => {
+  const { metrics } = periodMetrics([{ elegivelPrecisao: true, quantidadeBase: '0.1000', quantidadeAprovada: '0.3000', quantidadeRealizada: '0.2000' }]);
+  assert.equal(metrics.ganhoAjuste, 0);
+  assert.match(conclusion(metrics), /manteve-se/);
 });

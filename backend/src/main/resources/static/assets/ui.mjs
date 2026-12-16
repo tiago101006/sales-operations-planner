@@ -4,6 +4,13 @@ export const quantity = value => {
   const [integer, decimal] = String(value).split('.');
   return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (decimal ? ',' + decimal : '');
 };
+const brief = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
+const precise = new Intl.NumberFormat('pt-PT', { maximumSignificantDigits: 2 });
+export const summaryNumber = value => {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return 'Indisponível';
+  return (Math.abs(value) < .005 ? precise : brief).format(Number(value));
+};
+export const summaryPercent = value => value == null ? 'Indisponível' : summaryNumber(value) + '%';
 export const percent = value => value == null ? 'Indisponível' : quantity(value) + '%';
 // Only remove padding: a precise factor must never be rounded for display/editing.
 export const factorValue = value => {
@@ -28,7 +35,7 @@ export const role = (user, ...roles) => !!user && roles.some(r => user.papeis.in
 export const independent = (user, revision, adjustments) => revision.criadoPor !== user.id && !adjustments.some(a => a.autorId === user.id);
 export const label = value => ({ RASCUNHO: 'Rascunho', EM_REVISAO: 'A aguardar aprovação', DEVOLVIDA: 'Devolvida', APROVADA: 'Aprovada',
   ATIVO: 'Ativo', INATIVO: 'Inativo', POR_ATIVAR: 'Por ativar',
-  VALIDADO: 'Validado', REJEITADO: 'Rejeitado', CONCLUIDA: 'Concluída', EM_EXECUCAO: 'Em execução',
+  VALIDADO: 'Validado', REJEITADO: 'Rejeitado', CONCLUIDA: 'Concluída', CONCLUIDO: 'Concluído', EM_EXECUCAO: 'Em execução',
   HISTORICO: 'Histórico', REALIZADOS: 'Realizados', OPERACIONAL: 'Operacional', MEDIA_MOVEL: 'Média Móvel', ETS: 'ETS',
   BASE: 'Base', OTIMISTA: 'Otimista', CONSERVADOR: 'Conservador', PERSONALIZADO: 'Personalizado',
   CRIACAO: 'Criação', AJUSTE: 'Ajuste', SUBMISSAO: 'Submissão', APROVACAO: 'Aprovação', DEVOLUCAO: 'Devolução',
@@ -37,7 +44,7 @@ export const label = value => ({ RASCUNHO: 'Rascunho', EM_REVISAO: 'A aguardar a
   OPERACIONAL_APOS_CORTE: 'Operacional conhecido após o corte', PREVISTO: 'Previsto', RECURSO: 'Método de recurso', INSUFICIENTE: 'Histórico insuficiente', ERRO: 'Erro',
   ADMIN: 'Administrador', PLANEADOR: 'Planeador', COMERCIAL: 'Comercial', APROVADOR: 'Aprovador', CONSUMIDOR: 'Consumidor' }[value] || value || 'Indisponível');
 export function badge(value) {
-  const tone = ['ATIVO', 'VALIDADO', 'CONCLUIDA', 'APROVADA', 'PREVISTO'].includes(value) ? 'good' : ['INATIVO', 'REJEITADO', 'DEVOLVIDA', 'ERRO', 'FALHOU'].includes(value) ? 'bad' : ['POR_ATIVAR', 'EM_REVISAO', 'INSUFICIENTE', 'RECURSO'].includes(value) ? 'warn' : 'neutral';
+  const tone = ['ATIVO', 'VALIDADO', 'CONCLUIDA', 'CONCLUIDO', 'APROVADA', 'PREVISTO'].includes(value) ? 'good' : ['INATIVO', 'REJEITADO', 'DEVOLVIDA', 'ERRO', 'FALHOU'].includes(value) ? 'bad' : ['POR_ATIVAR', 'EM_REVISAO', 'INSUFICIENTE', 'RECURSO'].includes(value) ? 'warn' : 'neutral';
   return `<span class="badge ${tone}"><span></span>${esc(label(value))}</span>`;
 }
 const paths = {
@@ -93,7 +100,7 @@ export const input = (name, type = 'text', value = '', attrs = '') => `<input na
 export const select = (name, items, selected = '', required = true) => `<select name="${name}" ${required ? 'required' : ''}><option value="">${required ? 'Selecionar…' : 'Nenhum'}</option>${items.map(([id, text]) => `<option value="${esc(id)}" ${String(id) === String(selected) ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select>`;
 export const empty = (title, detail = '') => `<div class="empty">${icon('layers', 30)}<h3>${esc(title)}</h3><p>${esc(detail)}</p></div>`;
 const numericHeaders = new Set(['Registos', 'Linhas', 'Células', 'Horizonte', 'Produtos previstos', 'Revisões guardadas', 'Ajustes locais', 'Fator', 'Quantidade', 'Quantidade aprovada', 'Previsão base', 'Base', 'Calculada', 'Final', 'Desvio', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAE base', 'MAE aprovado', 'MAPE base', 'MAPE aprovado', 'MAPE MM', 'MAPE ETS', 'Solicitadas / satisfeitas', 'Dias observados / sem stock', 'Stock / limite', 'Perdas', 'Realizado', 'Média Móvel', 'ETS', 'Base / aprovado', 'Serviço / rutura', 'Excesso / perdas']);
-export const table = (headers, rows, title = 'Ainda não há registos', detail = 'Os registos aparecem aqui depois de serem criados.') => rows.length ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col"${numericHeaders.has(h) ? ' class="numeric"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<td${numericHeaders.has(headers[i]) ? ' class="numeric"' : ''}>${cell ?? 'Indisponível'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty(title, detail);
+export const table = (headers, rows, title = 'Ainda não há registos', detail = 'Os registos aparecem aqui depois de serem criados.') => rows.length ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col"${numericHeaders.has(h) ? ' class="numeric"' : ''}>${h || '<span class="visually-hidden">Ações</span>'}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<td${numericHeaders.has(headers[i]) ? ' class="numeric"' : ''}>${cell ?? 'Indisponível'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty(title, detail);
 export const panel = (title, subtitle, content, actions = '', beforeFilters = '') => {
   const context = subtitle && subtitle.length <= 80 && !/[.!?]$/.test(subtitle);
   const help = subtitle && !context;
@@ -108,10 +115,21 @@ export const metric = (name, value, note, tone = '') => `<article class="metric 
 const tableSearch = search => {
   if (!search) return '';
   const { key, values, months } = search;
-  const hint = key === 'lots' ? 'N.º do lote (ex.: #1), ficheiro ou origem' : key === 'team' ? 'Nome, email, perfil ou ID (ex.: #1)' : ['forecastLines', 'lotRows', 'revisionLines', 'planLines', 'comparison', 'backtestCells', 'backtestGroups', 'assessmentCells', 'diagnostics', 'audit'].includes(key) ? 'Código de produto (ex.: SKU001 ou DEMO100), nome ou texto' : 'Número (ex.: #1), nome ou texto';
-  return `<form class="table-search" data-search-key="${esc(key)}">${field('Pesquisar nesta tabela', input('busca', 'search', values.busca || '', `maxlength="160" placeholder="${esc(hint)}"`))}${months ? field('Mês inicial', input('desde', 'month', values.desde || '')) + field('Mês final', input('ate', 'month', values.ate || '')) : ''}<button type="submit" class="btn">Pesquisar</button>${button('Limpar filtros', 'clear-table-search', `data-key="${esc(key)}"`)}<span class="search-scope">Pesquisa em todas as páginas</span></form>`;
+  const hint = key === 'lots' ? 'N.º do lote, ficheiro ou origem' : key === 'team' ? 'Nome, email, perfil ou ID' : ['forecastLines', 'lotRows', 'revisionLines', 'planLines', 'comparison', 'backtestCells', 'backtestGroups', 'assessmentCells', 'diagnostics', 'audit'].includes(key) ? 'Código, produto ou texto' : 'Número, nome ou texto';
+  const range = months ? `<button type="button" class="btn date-toggle" aria-expanded="${!!(values.desde || values.ate)}" aria-controls="dates-${esc(key)}">${icon('calendar', 16)} Período</button>
+    <div id="dates-${esc(key)}" class="date-fields">
+      ${field('Mês inicial', input('desde', 'month', values.desde || ''))}
+      ${field('Mês final', input('ate', 'month', values.ate || ''))}
+    </div>` : '';
+  return `<form class="table-search" data-search-key="${esc(key)}">
+    ${field('Pesquisar nesta tabela', input('busca', 'search', values.busca || '', `maxlength="160" placeholder="${esc(hint)}"`))}
+    ${range}
+    <button type="submit" class="btn">Pesquisar</button>
+    ${button('Limpar filtros', 'clear-table-search', `data-key="${esc(key)}"`, 'link')}
+    <span class="visually-hidden">Pesquisa em todas as páginas</span>
+  </form>`;
 };
-export const pager = (data, key) => `${tableSearch(data.search)}<div class="pagination"><span>${esc(data.totalElements)} registos · Página ${data.page + 1} de ${Math.max(1, data.totalPages)}</span><div>${button('Anterior', 'page', `data-key="${key}" data-page="${data.page - 1}" ${data.page <= 0 ? 'disabled' : ''}`)}${button('Seguinte', 'page', `data-key="${key}" data-page="${data.page + 1}" ${data.page + 1 >= data.totalPages ? 'disabled' : ''}`)}</div></div>`;
+export const pager = (data, key) => `${tableSearch(data.search)}<div class="pagination"><span>${esc(data.totalElements)} ${data.totalElements === 1 ? 'registo' : 'registos'} · Página ${data.page + 1} de ${Math.max(1, data.totalPages)}</span><div>${button('Anterior', 'page', `data-key="${key}" data-page="${data.page - 1}" ${data.page <= 0 ? 'disabled' : ''}`)}${button('Seguinte', 'page', `data-key="${key}" data-page="${data.page + 1}" ${data.page + 1 >= data.totalPages ? 'disabled' : ''}`)}</div></div>`;
 export function chartScale(numbers, { intervals = 4, padding = .15 } = {}) {
   const low = Math.min(...numbers), high = Math.max(...numbers);
   const span = high - low || Math.max(Math.abs(high) * .02, 1);

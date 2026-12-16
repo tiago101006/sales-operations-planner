@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.*;
+import pt.tiagodias.sop.shared.SearchPage;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -57,7 +58,10 @@ public class ProdutoService {
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
-        var result = repository.findAll(spec, PageRequest.of(page, size, Sort.by("codigo").and(Sort.by("id"))));
+        var order = SearchPage.requestedOrder("codigo", "nome", "unidade", "ativo")
+                .map(o -> Sort.by(o.descending() ? Sort.Direction.DESC : Sort.Direction.ASC, o.column()))
+                .orElse(Sort.by("codigo"));
+        var result = repository.findAll(spec, PageRequest.of(page, size, order.and(Sort.by("id"))));
         return new PaginaProdutos(result.getContent().stream().map(ProdutoService::dto).toList(),
                 page, size, result.getTotalElements(), result.getTotalPages());
     }

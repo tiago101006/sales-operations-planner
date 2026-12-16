@@ -42,7 +42,7 @@ public class ForecastQueries {
 
     public Pagina<ExecucaoDto> list(int page, int size) {
 
-        var result=SearchPage.page(jdbc,HEADER,"id DESC",this::map,page,size,"id,metodo_pedido,estado,tipo_serie,lote_historico_id","criado_em");
+        var result=SearchPage.page(jdbc,HEADER,SearchPage.order("id DESC", "id", "metodo_pedido", "ultimo_periodo_treino", "horizonte_meses", "previstos", "estado"),this::map,page,size,"id,metodo_pedido,estado,tipo_serie,lote_historico_id","criado_em");
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
 

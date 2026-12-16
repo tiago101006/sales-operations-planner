@@ -153,6 +153,7 @@ export function mountMonthChart(root, view) {
     if (index === current || !bands[index]) return;
     current = index;
     view.period = periods[index];
+    view.onSelect?.();
     cursor.textContent = dateLabel(periods[index]);
     if (prev) {
       prev.setAttribute('aria-disabled', String(index === 0));

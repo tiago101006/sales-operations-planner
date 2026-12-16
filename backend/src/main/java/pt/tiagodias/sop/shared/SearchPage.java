@@ -22,7 +22,11 @@ public final class SearchPage {
             var request=web.getRequest();
             String q=Optional.ofNullable(request.getParameter("busca")).orElse("").strip();
             if(q.length()>160) throw invalid("A pesquisa aceita até 160 caracteres.");
-            if(q.matches("#[0-9]+") && Arrays.stream(columns.split(",")).anyMatch(c -> c.strip().equals("id"))) {
+            // A chart selection refers to a single product, never to substring matches.
+            var code=Arrays.stream(columns.split(",")).filter(c -> c.equals("codigo_produto") || c.equals("codigo")).findFirst();
+            if("true".equals(request.getParameter("exato")) && code.isPresent() && !q.isEmpty()) {
+                where.append(" AND ").append(code.get()).append("=?");values.add(q);
+            } else if(q.matches("#[0-9]+") && Arrays.stream(columns.split(",")).anyMatch(c -> c.strip().equals("id"))) {
                 where.append(" AND CAST(id AS CHAR)=?");values.add(q.substring(1));
             } else if(!q.isEmpty()) {
                 // Column names are constants supplied by repositories, never request input.
@@ -47,6 +51,24 @@ public final class SearchPage {
         var values=new ArrayList<Object>(Arrays.asList(query.args()));values.add(size);values.add(offset);
         return new Result<>(jdbc.query(query.sql()+" ORDER BY "+order+" LIMIT ? OFFSET ?",mapper,values.toArray()),count,(int)((count+size-1)/size));
     }
+    /** Only repository constants can become column names. Sort before applying pagination. */
+    public record Order(String column, boolean descending) {}
+    public static Optional<Order> requestedOrder(String... allowed) {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes web))
+            return Optional.empty();
+        String key = web.getRequest().getParameter("ordem");
+        if (key == null || key.isBlank()) return Optional.empty();
+        boolean descending = key.startsWith("-");
+        String name = descending ? key.substring(1) : key;
+        return Arrays.stream(allowed).filter(name::equals).findFirst().map(column -> new Order(column, descending));
+    }
+
+    public static String order(String fallback, String... allowed) {
+        return requestedOrder(allowed)
+                .map(o -> o.column() + (o.descending() ? " DESC" : " ASC") + "," + fallback)
+                .orElse(fallback);
+    }
+
     public static boolean monthMatches(String month) {
         var attrs=RequestContextHolder.getRequestAttributes();
         if(!(attrs instanceof ServletRequestAttributes web)) return true;

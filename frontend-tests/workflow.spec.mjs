@@ -5,7 +5,7 @@ import { month as displayMonth, quantity as displayQuantity } from '../backend/s
 const password = process.env.SOP_UI_PASSWORD;
 const login = async (page, email, credential = password) => {
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(credential);
+  await page.getByLabel('Palavra-passe', { exact: true }).fill(credential);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.locator('.shell')).toBeVisible();
   await expect(page).toHaveURL(/#\/visao$/);
@@ -23,10 +23,10 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   await expect(page).toHaveTitle(/NexoPlan/);
   await test.step('login inválido e sessão correta', async () => {
     await page.getByLabel('Email', { exact: true }).fill('admin@ui.test');
-    await page.getByLabel('Password', { exact: true }).fill('password-errada');
+    await page.getByLabel('Palavra-passe', { exact: true }).fill('password-errada');
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
     await expect(page.locator('#login-form .form-error')).toContainText('Credenciais inválidas');
-    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+    await expect(page.getByLabel('Palavra-passe', { exact: true })).toHaveValue('');
     await login(page, 'admin@ui.test');
     await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'O teu planeamento começa aqui', exact: true })).toBeVisible();
@@ -53,7 +53,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.getByRole('button', { name: 'Criar utilizador', exact: true }).click();
     await modal(page).getByLabel('Nome', { exact: true }).fill('Planeador de ensaio');
     await modal(page).getByLabel('Email', { exact: true }).fill('planner@ui.test');
-    await expect(modal(page).getByLabel('Password inicial', { exact: true })).toHaveCount(0);
+    await expect(modal(page).getByLabel('Palavra-passe inicial', { exact: true })).toHaveCount(0);
     const created = postResponse(page, '/utilizadores');
     await modal(page).getByRole('button', { name: 'Criar conta', exact: true }).click();
     const value = await (await created).json();
@@ -71,15 +71,15 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const employeeContext = await context.browser().newContext();
     const employeePage = await employeeContext.newPage();
     await employeePage.goto(invitationLink);
-    await expect(employeePage.getByRole('heading', { name: 'Escolhe a tua password' })).toBeVisible();
+    await expect(employeePage.getByRole('heading', { name: 'Escolhe a tua palavra-passe' })).toBeVisible();
     expect(employeePage.url()).not.toContain(value.token);
-    await employeePage.getByLabel('Nova password', { exact: true }).fill(password);
-    await employeePage.getByLabel('Confirmar password', { exact: true }).fill(password);
+    await employeePage.getByLabel('Nova palavra-passe', { exact: true }).fill(password);
+    await employeePage.getByLabel('Confirmar palavra-passe', { exact: true }).fill(password);
     await employeePage.getByRole('button', { name: 'Ativar conta', exact: true }).click();
     await expect(employeePage.getByRole('heading', { name: 'Entrar na aplicação' })).toBeVisible();
     await employeeContext.close();
     await page.reload();
-    const consult = page.getByRole('row').filter({ hasText: 'planner@ui.test' }).getByRole('button', { name: 'Consultar', exact: true });
+    const consult = page.getByRole('row').filter({ hasText: 'planner@ui.test' }).getByRole('button', { name: /^Consultar .+/ });
     await expect(modal(page)).toBeHidden();
     await consult.click();
     await expect(modal(page).getByRole('heading', { name: 'Planeador de ensaio' })).toBeVisible();
@@ -94,17 +94,17 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(members.locator('tbody tr')).toHaveCount(1);
     await expect(members).toContainText('Planeador de ensaio');
     await page.screenshot({ path: '../tmp/ui-preview/equipa-pesquisa.png', fullPage: true });
-    await members.getByRole('button', { name: 'Consultar', exact: true }).click();
+    await members.getByRole('button', { name: /^Consultar .+/ }).click();
     await modal(page).getByRole('button', { name: 'Desativar utilizador', exact: true }).click();
     await expect(modal(page).getByRole('heading', { name: 'Desativar utilizador', exact: true })).toBeVisible();
     await modal(page).getByRole('button', { name: 'Cancelar', exact: true }).click();
     await expect(members.getByText('Ativo', { exact: true })).toBeVisible();
-    await members.getByRole('button', { name: 'Consultar', exact: true }).click();
+    await members.getByRole('button', { name: /^Consultar .+/ }).click();
     await modal(page).getByRole('button', { name: 'Desativar utilizador', exact: true }).click();
     await modal(page).getByRole('button', { name: 'Desativar utilizador', exact: true }).click();
     await expect(modal(page)).toBeHidden();
     await expect(members.getByText('Inativo', { exact: true })).toBeVisible();
-    await members.getByRole('button', { name: 'Consultar', exact: true }).click();
+    await members.getByRole('button', { name: /^Consultar .+/ }).click();
     await expect(modal(page).getByText('Inativo', { exact: true })).toBeVisible();
     await modal(page).getByRole('button', { name: 'Reativar utilizador', exact: true }).click();
     await modal(page).getByRole('button', { name: 'Reativar utilizador', exact: true }).click();
@@ -237,6 +237,11 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(results.locator('[aria-selected=true]')).toHaveCount(0);
     await expect(results.getByRole('option').first()).toContainText(longHistoryName);
     await expect(results.getByRole('option').first()).toContainText('Mais recente');
+    await modal(page).getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await expect(modal(page)).toBeHidden();
+    const reopen = page.getByRole('button', { name: 'Gerar previsão', exact: true });
+    await expect(reopen).toBeFocused();
+    await reopen.press('Enter');
     await expect(results).toContainText(longHistoryName);
     await expect(results).toContainText(longHistoryOrigin);
     expect(await results.locator('b').count()).toBe(0);
@@ -377,7 +382,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(modal(page).getByLabel('Novo fator', { exact: true })).toHaveValue('1.123456');
     await modal(page).getByRole('button', { name: 'Cancelar', exact: true }).click();
     await page.goto('/#/revisao/' + revisionId);
-    await page.getByRole('button', { name: 'Ajustar', exact: true }).first().click();
+    await page.getByRole('button', { name: /^Ajustar .+/ }).first().click();
     await modal(page).getByLabel('Nova quantidade final').fill('120,5');
     await modal(page).getByLabel('Justificação').fill(' ');
     await modal(page).getByRole('button', { name: 'Guardar ajuste', exact: true }).click();
@@ -438,7 +443,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.setViewportSize({ width: 1440, height: 1000 });
     await modal(page).getByRole('button', { name: 'Enviar para aprovação', exact: true }).click();
     await expect(page.getByText('A aguardar aprovação', { exact: true })).toBeVisible();
-    expect(await page.getByRole('button', { name: 'Ajustar', exact: true }).count()).toBe(0);
+    expect(await page.getByRole('button', { name: /^Ajustar .+/ }).count()).toBe(0);
     expect(await page.getByRole('button', { name: 'Aprovar e publicar', exact: true }).count()).toBe(0);
   });
   await test.step('devolução independente e correção numa revisão nova', async () => {
@@ -495,7 +500,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page).toHaveURL(/#\/avaliacao\/\d+$/);
     await expect(page.getByText(/Sem pares elegíveis para medir a precisão/)).toBeVisible();
     await expect(page.locator('.metric').filter({ hasText: 'MAE base / aprovado' })).toContainText('Indisponível');
-    await expect(page.locator('.metric').filter({ hasText: 'Cobertura da precisão' })).toContainText('0,0000%');
+    await expect(page.locator('.metric').filter({ hasText: 'Cobertura da precisão' })).toContainText('0%');
     await expect(page.locator('td:nth-child(4) .reason').filter({ hasText: 'Mês ainda não fechado' })).toHaveCount(2);
     await mkdir('../tmp/ui-preview', { recursive: true });
     await page.screenshot({ path: '../tmp/ui-preview/monitorizacao.png', fullPage: true });
@@ -509,7 +514,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const created = postResponse(page, '/cenarios');await modal(page).getByRole('button', { name: 'Criar cenário', exact: true }).click();
     const conservative = (await (await created).json()).revisao;
     await expect(page).toHaveURL(new RegExp('#/revisao/' + conservative.id + '$'));
-    await page.getByRole('button', { name: 'Ajustar', exact: true }).first().click();
+    await page.getByRole('button', { name: /^Ajustar .+/ }).first().click();
     await modal(page).getByLabel('Nova quantidade final').fill('40');await modal(page).getByLabel('Justificação').fill('Texto antigo, não deve sobrescrever o pedido concorrente.');
     const csrf = await (await context.request.get('/api/v1/auth/csrf')).json();
     const lines = await (await context.request.get(`/api/v1/revisoes/${conservative.id}/linhas`)).json();
@@ -522,6 +527,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const checks = page.locator('[data-compare]');await checks.nth(0).check();await checks.nth(1).check();
     await page.getByRole('button', { name: 'Comparar selecionadas', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Comparação de cenários', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Comparação de cenários', exact: true })).toBeFocused();
     await expect(page.locator('.comparison th').filter({ hasText: 'Conservador do navegador' })).toHaveCount(1);
     await expect(page.locator('.comparison th').filter({ hasText: 'Alternativa da mesma previsão' })).toHaveCount(1);
     await expect(page.locator('.legend')).toContainText('Conservador do navegador');
@@ -974,7 +980,7 @@ test('fotos opcionais no catálogo e avatares de perfil na equipa', async ({ pag
     await loaded(productImage);
     const original = await (await context.request.get(picturePath)).body();
 
-    const edit = row(product.codigo).getByRole('button', { name: 'Editar', exact: true });
+    const edit = row(product.codigo).getByRole('button', { name: /^Editar .+/ });
     await edit.click();
     await loaded(productForm.locator('img[src^="' + picturePath + '"]'));
     await photoField.setInputFiles(replacement);
@@ -1026,13 +1032,13 @@ test('fotos opcionais no catálogo e avatares de perfil na equipa', async ({ pag
     await expect(initials).toBeVisible();
     await expect(initials).toHaveText('C');
     await expect(initials.locator('img')).toHaveCount(0);
-    await page.getByRole('row').filter({ hasText: 'approver@ui.test' }).getByRole('button', { name: 'Consultar', exact: true }).click();
+    await page.getByRole('row').filter({ hasText: 'approver@ui.test' }).getByRole('button', { name: /^Consultar .+/ }).click();
     const portrait = modal(page).locator('.member-portrait img');
     await loaded(portrait);
     expect((await portrait.boundingBox()).width).toBeGreaterThanOrEqual(104);
     await expect(modal(page).getByRole('heading', { name: profile.nome, exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
-    await page.getByRole('row').filter({ hasText: 'commercial@ui.test' }).getByRole('button', { name: 'Consultar', exact: true }).click();
+    await page.getByRole('row').filter({ hasText: 'commercial@ui.test' }).getByRole('button', { name: /^Consultar .+/ }).click();
     await expect(modal(page).locator('.member-portrait')).toHaveText('C');
     await expect(modal(page).locator('.member-portrait img')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -1173,7 +1179,7 @@ test('administrador elimina produtos sem histórico e arquiva os que já foram u
   await expect(status).toHaveValue('ativo');
   await query.fill('UI_DELETE_ONLY');
   await search.click();
-  await page.getByRole('row').filter({ hasText: 'UI_DELETE_ONLY' }).getByRole('button', { name: 'Editar', exact: true }).click();
+  await page.getByRole('row').filter({ hasText: 'UI_DELETE_ONLY' }).getByRole('button', { name: /^Editar .+/ }).click();
   await modal(page).getByRole('button', { name: 'Eliminar produto', exact: true }).click();
   await expect(modal(page).getByRole('heading', { name: 'Eliminar produto', exact: true })).toBeVisible();
   await expect(modal(page)).toContainText(unused.nome);
@@ -1186,7 +1192,7 @@ test('administrador elimina produtos sem histórico e arquiva os que já foram u
 
   await query.fill('SKU_UI_ONE');
   await search.click();
-  await page.getByRole('row').filter({ hasText: 'SKU_UI_ONE' }).getByRole('button', { name: 'Editar', exact: true }).click();
+  await page.getByRole('row').filter({ hasText: 'SKU_UI_ONE' }).getByRole('button', { name: /^Editar .+/ }).click();
   await modal(page).getByRole('button', { name: 'Eliminar produto', exact: true }).click();
   const refusal = page.waitForResponse(response => response.request().method() === 'DELETE');
   await modal(page).getByRole('button', { name: 'Eliminar definitivamente', exact: true }).click();

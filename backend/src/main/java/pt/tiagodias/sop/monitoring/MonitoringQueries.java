@@ -42,7 +42,7 @@ public class MonitoringQueries {
     public Avaliacao get(long id) { return jdbc.query(HEADER+"WHERE a.id=?",this::mapHeader,id).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Avaliação não encontrada.")); }
     public Pagina<Avaliacao> list(Long plan,int page,int size) {
         String filter=plan==null?"":"WHERE a.plano_id=? ";Object[] args=plan==null?new Object[0]:new Object[]{plan};
-        var result=SearchPage.page(jdbc,HEADER+filter,"id DESC",this::mapHeader,page,size,"id,plano_id,lote_realizados_id","criado_em",args);
+        var result=SearchPage.page(jdbc,HEADER+filter,SearchPage.order("id DESC", "id", "plano_id", "periodo_inicio", "corte_realizados", "celulas"),this::mapHeader,page,size,"id,plano_id,lote_realizados_id","criado_em",args);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     private Celula mapCell(ResultSet rs,int n)throws SQLException {

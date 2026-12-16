@@ -26,27 +26,46 @@ function toolbar(view, products, key) {
 }
 
 // Each rendered page owns its data. A change redraws just this chart and any linked rows.
-export function createChartControls(state = {}) {
+export function createChartControls(state = {}, params = new URLSearchParams()) {
   const charts = [];
-  function render(key, rows, draw, { chooseProduct = true } = {}) {
+  function render(key, rows, draw, { chooseProduct = true, defaultProduct } = {}) {
     const groups = new Map();
     for (const row of rows) {
       const id = chooseProduct ? String(row.produtoId) : '';
       if (!groups.has(id)) groups.set(id, []);
       groups.get(id).push(row);
     }
-    const products = chooseProduct ? [...groups.values()].map(group => group[0]) : [];
-    const chart = { key };
+    const monitor = chooseProduct === 'monitor';
+    const linked = monitor || key.startsWith('overview/') || key.startsWith('forecast-');
+    const products = chooseProduct && !monitor ? [...groups.values()].map(group => group[0]) : [];
+    const chart = { key, linked, plan: key.startsWith('overview/planos/') ? key.split('/').at(-1) : null };
+    let product = linked && params.has('produto') ? params.get('produto') : state.chartProducts?.[key] ?? defaultProduct;
+    let range = linked && params.has('meses') ? null : state.chartRanges?.[key];
     chart.redraw = () => {
-      const series = groups.get(String(state.chartProducts?.[key])) || groups.values().next().value || [];
-      const view = chartWindow(series, state.chartRanges?.[key]);
+      const series = groups.get(String(product)) || groups.values().next().value || [];
+      if (!range) range = {
+        size: Number(params.get('meses')),
+        start: Math.max(0, series.findIndex(p => p.periodo === params.get('inicio'))),
+      };
+      const view = chartWindow(series, range);
       chart.view = view;
-      return draw({ ...view, first: series[0], control: toolbar(view, products, key) });
+      const invalid = linked && params.has('produto') && product && !groups.has(String(product));
+      return (invalid ? '<p class="info warn">Este produto não está disponível. A mostrar o primeiro da lista.</p>' : '') +
+        draw({ ...view, first: series[0], control: toolbar(view, products, key) });
+    };
+    chart.changeProduct = value => {
+      product = value;
+      if (!linked) (state.chartProducts ||= {})[key] = value;
+    };
+    chart.changeRange = value => {
+      range = value;
+      if (!linked) (state.chartRanges ||= {})[key] = value;
     };
     const index = charts.push(chart) - 1;
     return `<div class="chart-view" data-chart-view="${index}">${chart.redraw()}</div>`;
   }
-  function mount(container, beforeChange) {
+  function mount(container, beforeChange, mountContent) {
+    const cleanups = [];
     // Defer the reveal for charts below the fold. Each plot animates only once.
     const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -58,9 +77,39 @@ export function createChartControls(state = {}) {
     for (const root of container.querySelectorAll('[data-chart-view]')) {
       const chart = charts[root.dataset.chartView];
       const { key, redraw } = chart;
-      const selection = { hidden: new Set() };
-      const mountPlot = () => {
+      const selection = { hidden: new Set(), period: chart.linked ? params.get('mes') : null };
+      const sync = persist => {
+        const { points, size } = chart.view;
+        const first = points[0];
+        if (!chart.linked || !first) return;
+        const query = new URLSearchParams({ produto: first.produtoId, meses: size, inicio: first.periodo, mes: selection.period || first.periodo });
+        const link = (root.closest('.dashboard-chart') || root).querySelector('[data-chart-detail]');
+        if (link) {
+          const prefix = 'f_' + link.dataset.chartDetail + '_';
+          const filters = new URLSearchParams(query);
+          filters.set(prefix + 'busca', first.produto);
+          filters.set('exato', '1');
+          filters.set(prefix + 'desde', first.periodo);
+          filters.set(prefix + 'ate', points.at(-1).periodo);
+          link.hash = link.hash.split('?')[0] + '?' + filters;
+        }
+        const analysis = root.querySelector('[data-action="intelligent-analysis"]');
+        if (analysis) analysis.dataset.selection = query;
+        if (!persist) return;
+        if (chart.plan) query.set('plano', chart.plan);
+        const [route, search] = location.hash.split('?');
+        const next = new URLSearchParams(search);
+        for (const [name, value] of query) next.set(name, value);
+        history.replaceState(history.state, '', (route || '#/visao') + '?' + next);
+      };
+      let disposeContent;
+      cleanups.push(() => disposeContent?.());
+      const mountPlot = (changed = false) => {
+        disposeContent = mountContent?.(root);
+        selection.onSelect = null;
         mountMonthChart(root, selection);
+        sync(changed);
+        selection.onSelect = () => sync(true);
         const plot = root.querySelector('.month-canvas');
         if (!plot) return;
         if (observer) observer.observe(plot);
@@ -71,15 +120,17 @@ export function createChartControls(state = {}) {
         beforeChange();
         const previous = root.querySelector('.month-canvas');
         if (previous) observer?.unobserve(previous);
+        disposeContent?.();
         root.innerHTML = redraw();
-        mountPlot();
+        mountPlot(true);
         const focus = root.querySelector(selector);
         (focus?.disabled ? root.querySelector('[data-shift]:enabled') : focus)?.focus({ preventScroll: true });
       };
       root.addEventListener('change', event => {
-        if (!event.target.matches('[data-chart-selection]')) return;
-        (state.chartProducts ||= {})[key] = event.target.value;
-        refresh('[data-chart-selection]');
+        const selector = '[data-chart-selection], [name=monitorProduct]';
+        if (!event.target.matches(selector)) return;
+        chart.changeProduct(event.target.value);
+        refresh(selector);
       });
       root.addEventListener('click', event => {
         const button = event.target.closest('button[data-months], button[data-shift]');
@@ -88,11 +139,14 @@ export function createChartControls(state = {}) {
         const size = Number(button.dataset.months || chart.view.size);
         const shift = Number(button.dataset.shift || 0);
         const offset = shift ? start + size * shift : Math.floor(start / size) * size;
-        (state.chartRanges ||= {})[key] = { size, start: Math.max(0, Math.min(offset, count - size)) };
+        chart.changeRange({ size, start: Math.max(0, Math.min(offset, count - size)) });
         refresh(shift ? `[data-shift="${shift}"]` : '[data-months][aria-pressed=true]');
       });
     }
-    return () => observer?.disconnect();
+    return () => {
+      observer?.disconnect();
+      cleanups.forEach(cleanup => cleanup());
+    };
   }
   return { render, mount };
 }

@@ -49,7 +49,7 @@ class GroundedInsightReportTests {
         var snapshot=snapshot(products.toArray(Produto[]::new));
         var report=compose(snapshot);
         assertThat(reportText(report).split("\\s+")).hasSizeLessThanOrEqualTo(300);
-        assertThat(sectionText(report,0)).contains("100 produto(s)","100/100 pares elegíveis");
+        assertThat(sectionText(report,0)).contains("100 produtos","100/100 pares elegíveis");
         assertThat(report.secoes().get(1).paragrafos()).hasSize(3);
         assertThat(sectionText(report,3)).contains("todos os produtos, meses e indicadores permanecem em Conferir os dados");
         assertThat(snapshot.produtos()).hasSize(100).allSatisfy(value->assertThat(value.celulas()).hasSize(1));
@@ -57,7 +57,7 @@ class GroundedInsightReportTests {
 
     @Test void temporalExclusionsDoNotBecomeMissingDataOrZeroErrors() {
         var snapshot=temporalSnapshot();var report=compose(snapshot);
-        assertThat(sectionText(report,0)).contains("1 produto(s)","0/3 pares elegíveis","publicação tardia = 1",
+        assertThat(sectionText(report,0)).contains("1 produto.","0/3 pares elegíveis","publicação tardia = 1",
                 "mês ainda não fechado no corte = 2","Indisponível não significa zero nem plano vazio")
                 .doesNotContain("realizado em falta =");
         assertThat(sectionText(report,1)).contains("MAE, MAPE e ganho indisponíveis","não existem pares elegíveis");
@@ -75,15 +75,15 @@ class GroundedInsightReportTests {
     @Test void actualZeroContributesToMaeButDoesNotAcquireAnInventedMape() {
         var snapshot=snapshot(product(cell("1","SKU-ZERO","un","2026-10","10.0000","0.0000","0.0000",null,null,"SEM_LOTE_OPERACIONAL")));
         var report=compose(snapshot);
-        assertThat(sectionText(report,1)).contains("MAE base 10,0000 un, aprovado 0,0000 un",
-                "MAPE base indisponível, aprovado indisponível","1 realizado(s) zero excluído(s) apenas do MAPE; continuam no MAE",
+        assertThat(sectionText(report,1)).contains("MAE base 10 un, aprovado 0 un",
+                "MAPE base indisponível, aprovado indisponível","O único valor realizado igual a zero entra no MAE, mas fica de fora do MAPE",
                 "reduziu o MAE em 1, aumentou em 0");
     }
 
     @Test void precisionRemainsAvailableWhenOperationalRecordsAreAbsent() {
         var report=compose(snapshot(product(cell("1","SKU-PRECISION","un","2026-10","100.0000","58.0000","27.0000",null,null,"SEM_LOTE_OPERACIONAL"))));
-        assertThat(sectionText(report,1)).contains("SKU-PRECISION (un): MAE base 73,0000 un, aprovado 31,0000 un",
-                "MAPE base 270,3704%, aprovado 114,8148%");
+        assertThat(sectionText(report,1)).contains("SKU-PRECISION (un): MAE base 73 un, aprovado 31 un",
+                "MAPE base 270,37%, aprovado 114,81%");
         assertThat(sectionText(report,2)).contains("nenhum registo elegível conhecido", "não impede calcular a precisão");
     }
 
@@ -92,16 +92,16 @@ class GroundedInsightReportTests {
                 "25.0000","20.0000","3.0000","2.0000","90.0000","20.0000","5.0000");
         var report=compose(snapshot(product(cell("2","SKU-OPERATION","kg","2026-10","30.0000","35.0000",null,"SEM_REALIZADO",operation,null))));
         assertThat(sectionText(report,1)).contains("MAE, MAPE e ganho indisponíveis");
-        assertThat(sectionText(report,2)).contains("1/1 registos operacionais conhecidos","serviço 90,0000%", "rutura 20,0000%",
-                "excesso médio 5,0000 kg", "perdas 3,0000 kg");
+        assertThat(sectionText(report,2)).contains("1/1 registos operacionais conhecidos","serviço 90%", "rutura 20%",
+                "excesso médio 5 kg", "perdas 3 kg");
     }
 
     @Test void mixedUnitsKeepErrorsAttachedToTheirProductsWithoutInventedGlobalMae() {
         var report=compose(snapshot(
                 product(cell("1","SKU-UNIT","un","2026-10","12.0000","11.0000","10.0000",null,null,"SEM_LOTE_OPERACIONAL")),
                 product(cell("2","SKU-KG","kg","2026-10","80.0000","50.0000","20.0000",null,null,"SEM_LOTE_OPERACIONAL"))));
-        assertThat(sectionText(report,1)).contains("SKU-UNIT (un): MAE base 2,0000 un, aprovado 1,0000 un",
-                "SKU-KG (kg): MAE base 60,0000 kg, aprovado 30,0000 kg")
+        assertThat(sectionText(report,1)).contains("SKU-UNIT (un): MAE base 2 un, aprovado 1 un",
+                "SKU-KG (kg): MAE base 60 kg, aprovado 30 kg")
                 .doesNotContain("MAE base 31,0000", "aprovado 15,5000");
         assertThat(reportText(report)).doesNotContain("ganho total", "MAE global de");
     }

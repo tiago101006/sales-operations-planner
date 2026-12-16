@@ -10,5 +10,7 @@
   --series0:#84cebb; --series1:#ff9e74; --series2:#abbfdb; --series3:#edc173; --series4:#d8a4d2; --series5:#bed98d;
   --shadow:10 12 10;
 }
+/* Dim the image and the matching margins together, including opaque photos. */
+[data-theme=dark] .product-card-image .product-thumbnail:has(img){filter:brightness(.86)}
 [data-theme=dark] dialog::backdrop{background:rgb(var(--shadow) / .7)}
 [data-theme=dark] #notice:not(.error){border:1px solid var(--rule)}

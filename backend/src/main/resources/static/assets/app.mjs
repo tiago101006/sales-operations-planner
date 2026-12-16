@@ -1,5 +1,6 @@
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
+import { mountTables } from './table-controls.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
 import { accountAvatar, accountPage, mountAccountPage, closePasswordEditor, requireCurrentPassword } from './profile.mjs';
@@ -126,11 +127,11 @@ function activationView(loggedIn = false) {
     return;
   }
   entry.innerHTML = `
-    <h1>Escolhe a tua password</h1>
-    <p class="login-welcome">A tua password é pessoal. Não a partilhes com o administrador.</p>
+    <h1>Escolhe a tua palavra-passe</h1>
+    <p class="login-welcome">A tua palavra-passe é pessoal. Não a partilhes com o administrador.</p>
     ${activationToken ? `<form id="activation-form">
-      ${field('Nova password', input('password', 'password', '', 'required minlength="12" maxlength="72" autocomplete="new-password"'), 'Pelo menos 12 caracteres e até 72 bytes UTF-8.')}
-      ${field('Confirmar password', input('confirmacao', 'password', '', 'required minlength="12" maxlength="72" autocomplete="new-password"'))}
+      ${field('Nova palavra-passe', input('password', 'password', '', 'required minlength="12" maxlength="72" autocomplete="new-password"'), 'Pelo menos 12 caracteres e até 72 bytes UTF-8.')}
+      ${field('Confirmar palavra-passe', input('confirmacao', 'password', '', 'required minlength="12" maxlength="72" autocomplete="new-password"'))}
       <div class="form-error" role="alert"></div>
       <button type="submit" class="btn primary">Ativar conta ${icon('arrow', 19)}</button>
     </form>` : '<p class="login-help">Abre o link recebido do administrador. Se já não o tiveres, pede um novo convite.</p>'}
@@ -139,7 +140,7 @@ function activationView(loggedIn = false) {
 function showInvitation(invite) {
   const url = new URL('/', location.origin);url.hash = '/ativar?token=' + encodeURIComponent(invite.token);
   modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">Convite preparado</h2><button type="button" class="close" data-action="close-dialog" aria-label="Fechar">×</button></div>
-    <div class="invitation-content"><p>Entrega este link a <strong>${esc(invite.utilizador.nome)}</strong>, através de um canal privado. O funcionário escolhe a sua password.</p>
+    <div class="invitation-content"><p>Entrega este link a <strong>${esc(invite.utilizador.nome)}</strong>, através de um canal privado. O funcionário escolhe a sua palavra-passe.</p>
       ${field('Link de ativação', `<textarea name="invitationLink" rows="3" readonly spellcheck="false">${esc(url.href)}</textarea>`)}
       ${b('Copiar link', 'copy-invitation')}
       <div class="invitation-meta">
@@ -152,6 +153,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  disposeTables();
   disposeInsight();disposeInsight = () => {};
   disposeCharts();disposeCharts = () => {};
   hideChartTooltip();
@@ -167,7 +169,7 @@ function logoutView(message = '', loggedIn = false) {
         <p class="login-welcome">Bom ter-te de volta.</p>
         <form id="login-form">
           ${field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="username" placeholder="nome@empresa.pt"'))}
-          ${field('Password', input('password', 'password', '', 'required maxlength="200" autocomplete="current-password" placeholder="A tua password"'))}
+          ${field('Palavra-passe', input('password', 'password', '', 'required maxlength="200" autocomplete="current-password" placeholder="A tua palavra-passe"'))}
           <div class="form-error" role="alert">${esc(message)}</div>
           <button class="btn primary" type="submit">Entrar ${icon('arrow', 19)}</button>
         </form>
@@ -224,7 +226,7 @@ function shell() {
       </nav></div>
     </header>
     <div class="workspace">
-      <div class="location-bar"><strong id="breadcrumb">Visão geral</strong></div>
+      <div class="location-bar" role="navigation" aria-label="Localização"><strong id="breadcrumb">Visão geral</strong></div>
       <main id="conteudo" class="content" tabindex="-1"></main>
       <footer class="app-footer"><span>NexoPlan</span><span>Planeamento estratégico de vendas e operações</span></footer>
     </div>
@@ -257,13 +259,17 @@ function setNavigation(open) {
     disclosures.change(document.querySelector('.app-header'), change);
   } else change();
 }
+let disposeTables = () => {};
 async function render({ pagination, preserveFocus } = {}) {
+  disposeTables();disposeTables = () => {};
   disposeInsight();disposeInsight = () => {};
   disposeCharts();disposeCharts = () => {};
   if (!state.user) return;
   if (!document.querySelector('.shell')) shell();
   const current = route(), active = aliases[current.name] || current.name;
   if (current.name !== 'analise') delete state.insightStartId;
+  if (current.name !== 'avaliacao') delete state.assessmentCache;
+  state.overviewPlan = current.params.get('plano');
   const permission = routes.find(r => r[0] === active);
   state.tableFilters = {};
   for (const [name, value] of current.params) {
@@ -279,7 +285,8 @@ async function render({ pagination, preserveFocus } = {}) {
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
   if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
   try {
-    const charts = createChartControls(state);
+    const chartLink = current.params.has('exato');
+    const charts = createChartControls(state, current.params);
     const views = createViews({ api, state, writer, internal, approver, charts });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
@@ -287,6 +294,7 @@ async function render({ pagination, preserveFocus } = {}) {
       ? accountPage(state.user, photoRevision)
       : await views[current.name](current.name === 'cenarios' ? current.params : current.id, current.params);
     if (version !== epoch || !state.user) return;
+    if (chartLink && !current.params.has('exato')) history.replaceState(history.state, '', '#/' + current.name + '/' + current.id + (current.params.size ? '?' + current.params : ''));
     const scrollTop = window.scrollY;
     const interaction = pagination || preserveFocus;
     const restoreFocus = interaction && document.activeElement === interaction.trigger;
@@ -296,12 +304,14 @@ async function render({ pagination, preserveFocus } = {}) {
       Object.assign(state, html.context);
       main.innerHTML = html.html;
     }
-    disposeCharts = charts.mount(main, hideChartTooltip);
+    const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
+    disposeTables = initTables(main);
+    disposeCharts = charts.mount(main, hideChartTooltip, initTables);
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
     if (current.name === 'analise') {
       const start = state.insightStartId === current.id;
       delete state.insightStartId;
-      disposeInsight = mountInsightPage(main, { api, assessment: state.insightAssessment, initial: state.insightReport, start, settleLayout: disclosures.finish });
+      disposeInsight = mountInsightPage(main, { api, assessment: state.insightAssessment, initial: state.insightReport, ...state.insightOptions, start, settleLayout: disclosures.finish });
     }
     if (interaction) {
       window.scrollTo({ top: scrollTop, behavior: 'instant' });
@@ -319,10 +329,12 @@ async function render({ pagination, preserveFocus } = {}) {
   }
 }
 api.onUnauthorized = () => { if (state.user) logoutView('A sessão terminou. Volta a entrar para continuar.'); };
+let dialogTrigger;
 function openDialog() {
   if (modal.open) return;
   // Freeze the input method for this opening; clicks while editing must not replay it.
   modal.toggleAttribute('data-motion-open', motion.allowed());
+  dialogTrigger = document.activeElement;
   modal.showModal();
 }
 function closeDialog() {
@@ -429,7 +441,7 @@ async function dialog(kind, data = {}) {
     }
     case 'import': {
       const lots = (await api.all('/lotes')).filter(l => l.estado === 'VALIDADO');
-      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Novo snapshot completo do mesmo tipo, sem alterar o anterior.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Exemplos ilustrativos: usa códigos do catálogo, meses AAAA-MM, ponto nas casas decimais e datas de disponibilidade em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
+      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Nova cópia completa do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Exemplos ilustrativos: usa códigos do catálogo, meses AAAA-MM, ponto nas casas decimais e datas de disponibilidade em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
     }
     case 'forecast': case 'backtest': {
       const lots = (await api.all('/lotes')).filter(l => l.tipo === 'HISTORICO' && l.estado === 'VALIDADO').sort((a, b) => Date.parse(b.importadoEm) - Date.parse(a.importadoEm));
@@ -471,14 +483,14 @@ async function dialog(kind, data = {}) {
       const member = await api.get('/utilizadores/' + encodeURIComponent(data.id));
       if (member.id === user.id && member.ativo) throw new Error('Não podes desativar a tua própria conta.');
       const title = member.ativo ? 'Desativar utilizador' : 'Reativar utilizador';
-      formHtml(kind, title, `<div class="info form-span"><strong>${esc(member.nome)}</strong><br>${esc(member.email)}<br><br>${member.ativo ? 'Esta conta deixa de poder entrar. As sessões existentes perdem o acesso no pedido seguinte. O histórico de ajustes e aprovações fica preservado.' : 'Esta conta volta a poder entrar com a password e os perfis existentes. As sessões antigas continuam inválidas.'}</div>`, title, { member }, member.ativo ? 'danger' : 'primary');
+      formHtml(kind, title, `<div class="info form-span"><strong>${esc(member.nome)}</strong><br>${esc(member.email)}<br><br>${member.ativo ? 'Esta conta deixa de poder entrar. As sessões existentes perdem o acesso no pedido seguinte. O histórico de ajustes e aprovações fica preservado.' : 'Esta conta volta a poder entrar com a palavra-passe e os perfis existentes. As sessões antigas continuam inválidas.'}</div>`, title, { member }, member.ativo ? 'danger' : 'primary');
       break;
     }
     case 'user-invite': {
       const member = await api.get('/utilizadores/' + encodeURIComponent(data.id));
       formHtml(kind, 'Gerar novo convite', `<div class="info form-span">Vais preparar um novo link para <strong>${esc(member.nome)}</strong>. Os links anteriores deixam de funcionar. O novo convite é válido durante 24 horas.</div>`, 'Gerar convite', { member });break;
     }
-    case 'user': formHtml(kind, 'Criar utilizador', field('Nome', input('nome', 'text', '', 'required maxlength="120" autocomplete="name"')) + field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="off"')) + `<div><label>Papéis atribuídos</label><div class="check-group">${['PLANEADOR', 'COMERCIAL', 'APROVADOR', 'CONSUMIDOR', 'ADMIN'].map(p => `<label><input name="papeis" type="checkbox" value="${p}" ${p === 'PLANEADOR' ? 'checked' : ''}>${label(p)}</label>`).join('')}</div></div><p class="info form-span">Será gerado um convite para o funcionário escolher a própria password.</p>`, 'Criar conta');break;
+    case 'user': formHtml(kind, 'Criar utilizador', field('Nome', input('nome', 'text', '', 'required maxlength="120" autocomplete="name"')) + field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="off"')) + `<div><label>Papéis atribuídos</label><div class="check-group">${['PLANEADOR', 'COMERCIAL', 'APROVADOR', 'CONSUMIDOR', 'ADMIN'].map(p => `<label><input name="papeis" type="checkbox" value="${p}" ${p === 'PLANEADOR' ? 'checked' : ''}>${label(p)}</label>`).join('')}</div></div><p class="info form-span">Será gerado um convite para o funcionário escolher a própria palavra-passe.</p>`, 'Criar conta');break;
     default: throw new Error('Operação desconhecida.');
   }
 }
@@ -631,6 +643,7 @@ document.addEventListener('submit', async event => {
   event.preventDefault();if (form.dataset.busy || !form.reportValidity()) return;
   if (form.dataset.searchKey) {
     const key = form.dataset.searchKey, values = new FormData(form), current = route();
+    if (['planLines', 'forecastLines'].includes(key)) current.params.delete('exato');
     const from = String(values.get('desde') || ''), to = String(values.get('ate') || '');
     if ([from, to].some(value => value && (!/^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/.test(value) || value === '9999-12'))) { notify('Indica um mês completo no formato AAAA-MM.');return; }
     if (from && to && from > to) { notify('O mês inicial não pode ser posterior ao final.');return; }
@@ -657,11 +670,11 @@ document.addEventListener('submit', async event => {
   try {
     if (form.id === 'activation-form') {
       const values = new FormData(form), password = String(values.get('password') || ''), confirmation = String(values.get('confirmacao') || '');
-      if (password !== confirmation) throw new Error('As passwords não coincidem.');
-      if (new TextEncoder().encode(password).length > 72) throw new Error('A password não pode exceder 72 bytes UTF-8.');
+      if (password !== confirmation) throw new Error('As palavras-passe não coincidem.');
+      if (new TextEncoder().encode(password).length > 72) throw new Error('A palavra-passe não pode exceder 72 bytes UTF-8.');
       await api.send('/auth/ativacao', { token: activationToken, password, confirmacao: confirmation });
       activationToken = '';form.reset();history.replaceState(null, '', '#/visao');logoutView();
-      notify('Conta ativada. Já podes entrar com o teu email e a password que escolheste.', 'success');
+      notify('Conta ativada. Já podes entrar com o teu email e a palavra-passe que escolheste.', 'success');
     } else if (form.id === 'login-form') {
       const user = await api.send('/auth/login', { email: String(submission.get('email') || '').trim(), password: submission.get('password') });
       form.reset();state.user = user;
@@ -716,14 +729,26 @@ document.addEventListener('submit', async event => {
 });
 document.addEventListener('click', async event => {
   if (event.target.closest('.skip')) { event.preventDefault();revealContent(document.querySelector('#conteudo'), { focus: true, animate: event.detail !== 0 });return; }
-  const target = event.target.closest('[data-action]');if (!target || target.disabled) return;
+  const target = event.target.closest('[data-action]');if (!target || target.disabled || target.hasAttribute('aria-busy')) return;
   const action = target.dataset.action;
   try {
     switch (action) {
       case 'toggle-nav': setNavigation(target.getAttribute('aria-expanded') !== 'true');break;
       case 'close-dialog': if (!modal.querySelector('[data-busy]')) closeDialog();break;
       case 'refresh': await render();break;
-      case 'intelligent-analysis': state.insightStartId = target.dataset.id;navigate('analise/' + encodeURIComponent(target.dataset.id));break;
+      case 'intelligent-analysis': {
+        state.insightStartId = target.dataset.id;
+        navigate('analise/' + encodeURIComponent(target.dataset.id) + (target.dataset.selection ? '?' + target.dataset.selection : ''));
+        break;
+      }
+      case 'sort': {
+        const { key, column } = target.dataset;
+        const orders = state.orders ||= {};
+        orders[key] = orders[key] === column ? '-' + column : orders[key] === '-' + column ? '' : column;
+        state.pages[key] = 0;
+        await render({ preserveFocus: { trigger: target, selector: `[data-action=sort][data-key="${key}"][data-column="${column}"]` } });
+        break;
+      }
       case 'refresh-stale': closeDialog();await render();break;
       case 'lot-errors': closeDialog();break;
       case 'logout': target.disabled = true;await api.send('/auth/logout', {});logoutView();break;
@@ -735,7 +760,13 @@ document.addEventListener('click', async event => {
         await render({ pagination: { key, trigger: target, nextTarget: nextPage + (nextPage - currentPage) } });
         break;
       }
-      case 'dialog': target.disabled = true;await dialog(target.dataset.kind, { execution: target.dataset.execution, plan: target.dataset.plan, history: target.dataset.history });break;
+      case 'dialog':
+        target.setAttribute('aria-busy', 'true');
+        try {
+          await dialog(target.dataset.kind, { execution: target.dataset.execution, plan: target.dataset.plan, history: target.dataset.history });
+          if (modal.open) dialogTrigger = target;
+        } finally { target.removeAttribute('aria-busy'); }
+        break;
       case 'edit-product': await dialog('product', { id: target.dataset.id });break;
       case 'delete-product': case 'archive-product': await dialog(action, { id: target.dataset.id });break;
       case 'product-view': {
@@ -758,6 +789,7 @@ document.addEventListener('click', async event => {
       }
       case 'clear-table-search': {
         const current = route(), key = target.dataset.key;
+        if (['planLines', 'forecastLines'].includes(key)) current.params.delete('exato');
         for (const field of ['busca', 'desde', 'ate']) current.params.delete(`f_${key}_${field}`);
         state.pages[key] = 0;navigate(current.name + (current.id ? '/' + current.id : '') + (current.params.toString() ? '?' + current.params : ''));break;
       }
@@ -798,7 +830,17 @@ document.addEventListener('click', async event => {
       }
       case 'clear-search': state.search = '';state.pages.products = 0;await render();break;
       case 'remove-compare': state.compareIds = state.compareIds.filter(id => id !== target.dataset.id);if (state.compareIds.length < 2) state.comparison = null;await render();break;
-      case 'compare': if (state.compareIds.length < 2) throw new Error('Seleciona pelo menos duas revisões.');state.comparison = true;state.pages.comparison = 0;await render();break;
+      case 'compare': {
+        if (state.compareIds.length < 2) throw new Error('Seleciona pelo menos duas revisões.');
+        state.comparison = true;state.pages.comparison = 0;
+        await render();
+        const title = document.querySelector('#conteudo .comparison')?.closest('.panel').querySelector('h2');
+        if (title) {
+          title.tabIndex = -1;
+          revealContent(title, { focus: true, animate: motion.allowed() });
+        }
+        break;
+      }
     }
   } catch (error) { notify(error.message, 'error'); }
   finally { if (target.isConnected) target.disabled = false; }
@@ -840,7 +882,9 @@ modal.addEventListener('focusout', event => {
   if (event.target.name === 'historySearch') closeHistoryPicker();
 });
 modal.addEventListener('mousedown', event => {
-  if (event.target.closest('[data-history-id]')) event.preventDefault();
+  // Blurring the history picker collapses the list and moves Cancel before click.
+  const closingPicker = document.activeElement?.name === 'historySearch' && event.target.closest('[data-action="close-dialog"]');
+  if (closingPicker || event.target.closest('[data-history-id]')) event.preventDefault();
 });
 modal.addEventListener('click', event => {
   const option = event.target.closest('[data-history-id]');
@@ -889,8 +933,16 @@ document.addEventListener('change', async event => {
       state.pages.products = 0;
       await render({ preserveFocus: { trigger: target, selector: '[name="productStatus"]' } });return;
     }
-    if (target.name === 'monitorProduct') { state.monitorProduct = target.value;
-      await render({ preserveFocus: { trigger: target, selector: '[name=monitorProduct]' } });return; }
+    if (target.name === 'overviewPlan') {
+      history.replaceState(history.state, '', '#/visao?plano=' + encodeURIComponent(target.value));
+      await render({ preserveFocus: { trigger: target, selector: '[name=overviewPlan]' } });return;
+    }
+    if (target.name === 'sortOrder') {
+      const key = target.dataset.key;
+      (state.orders ||= {})[key] = target.value;
+      state.pages[key] = 0;
+      await render({ preserveFocus: { trigger: target, selector: `[name=sortOrder][data-key="${key}"]` } });return;
+    }
     if (!modal.contains(target)) return;
     if (dialogContext?.kind === 'product') {
       const { foto, removerFoto } = target.form?.elements || {};
@@ -906,7 +958,12 @@ document.addEventListener('change', async event => {
   } catch (error) { const form = modal.querySelector('form');if (form) formError(form, error);else notify(error.message, 'error'); }
 });
 modal.addEventListener('cancel', event => { if (modal.querySelector('[data-busy]')) event.preventDefault(); });
-modal.addEventListener('close', () => { if (!modal.open) { modal.innerHTML = '';dialogContext = null; } });
+modal.addEventListener('close', () => {
+  if (modal.open) return;
+  modal.innerHTML = '';dialogContext = null;
+  if (dialogTrigger?.isConnected) dialogTrigger.focus({ preventScroll: true });
+  dialogTrigger = null;
+});
 window.addEventListener('pagehide', () => { closePasswordEditor();disposeInsight(); });
 window.addEventListener('pageshow', event => { closePasswordEditor();if (event.persisted && state.user && route().name === 'analise') render(); });
 window.addEventListener('hashchange', () => { if (modal.querySelector('[data-busy]')) return;closeDialog();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });

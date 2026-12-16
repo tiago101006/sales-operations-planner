@@ -43,7 +43,7 @@ public class ImportQueries {
 
     public Pagina<LoteDto> list(int page, int size) {
 
-        var result=SearchPage.page(jdbc,SELECT_LOTE,"id DESC",this::map,page,size,"id,nome_ficheiro,origem,tipo,estado","importado_em");
+        var result=SearchPage.page(jdbc,SELECT_LOTE,SearchPage.order("id DESC", "nome_ficheiro", "tipo", "total_linhas", "estado", "importado_em"),this::map,page,size,"id,nome_ficheiro,origem,tipo,estado","importado_em");
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
 

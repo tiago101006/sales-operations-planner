@@ -39,7 +39,7 @@ public class IdentityService {
                        EXISTS (SELECT 1 FROM foto_perfil WHERE utilizador_id=u.id) tem_foto
                 FROM utilizador u
                 """,
-                "nome,id", (rs, row) -> new UtilizadorDto(
+                SearchPage.order("nome,id", "id", "nome", "email", "papeis", "ativo"), (rs, row) -> new UtilizadorDto(
                         rs.getString("id"), rs.getString("nome"), rs.getString("email"),
                         Arrays.stream(rs.getString("papeis").split(",")).map(Papel::valueOf).collect(Collectors.toSet()),
                         rs.getBoolean("ativo"), rs.getLong("versao_acesso"), rs.getBoolean("password_definida"),

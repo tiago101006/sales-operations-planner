@@ -33,7 +33,7 @@ public class BacktestQueries {
     }
     public Pagina<BacktestDto> list(int page,int size) {
 
-        var result=SearchPage.page(jdbc,HEADER,"id DESC",this::header,page,size,"id,lote_id,estado,tipo_serie","criado_em");
+        var result=SearchPage.page(jdbc,HEADER,SearchPage.order("id DESC", "id", "lote_id", "primeiro_corte", "horizonte_meses", "total", "estado"),this::header,page,size,"id,lote_id,estado,tipo_serie","criado_em");
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     private CelulaDto cell(ResultSet rs,int n)throws SQLException {
