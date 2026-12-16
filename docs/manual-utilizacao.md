@@ -107,9 +107,21 @@ Em **Comparar modelos**, criar um backtest e confirmar histórico,
 horizonte e cortes sugeridos. Cada corte identifica o último mês de treino.
 A comparação usa os mesmos pares elegíveis para Média Móvel e ETS.
 
-Consultar MAE, MAPE e cobertura por produto/horizonte. Valores menores de erro
-favorecem o modelo apenas no conjunto e período avaliados. O backtest é uma simulação
-retrospetiva; não publica um plano nem garante o mesmo resultado no futuro.
+Escolher **Analisar** na linha do produto e horizonte pretendidos. O gráfico
+compara o erro médio absoluto (MAE) dos modelos. A barra mais curta identifica
+o menor erro. A percentagem indica quanto o erro diminuiu em relação ao outro
+modelo nos meses comparáveis. Consultar também o MAPE e a cobertura na tabela.
+
+Com menos de três meses comparáveis ou em caso de empate, a aplicação não
+recomenda um modelo. Quando a cobertura é parcial, verificar os meses em falta
+nas células da simulação. Os resultados históricos não garantem o desempenho futuro.
+
+Para iniciar uma previsão como administrador ou planeador, escolher **Prever com ETS**
+ou **Prever com Média Móvel**. Confirmar o produto, o lote, o método, o horizonte
+e as datas antes de selecionar **Gerar previsão**. Por exemplo, a recomendação
+para o terceiro mês usa o erro observado nesse horizonte. A nova previsão usa o
+mesmo método para os três meses e abrange apenas o produto escolhido. Para prever
+o lote inteiro, usar **Previsões** e **Gerar previsão**.
 
 ## 5. Criar cenários e ajustar quantidades
 

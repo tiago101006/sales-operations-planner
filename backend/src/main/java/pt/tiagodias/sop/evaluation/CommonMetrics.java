@@ -31,6 +31,25 @@ public final class CommonMetrics {
                 mean(BigDecimal.valueOf(valid).multiply(BigDecimal.valueOf(100)),pairs.size()),
                 mean(absMoving,valid),mean(absEts,valid),mean(percentMoving.multiply(BigDecimal.valueOf(100)),mape),mean(percentEts.multiply(BigDecimal.valueOf(100)),mape));
     }
+    // A recommendation describes the published MAEs for one product and lead time only.
+    private static final int MIN_PAIRS = 3;
+
+    public static Recomendacao recommend(Metricas metrics) {
+        if (metrics.paresComparaveis() < MIN_PAIRS || metrics.maeMediaMovel() == null || metrics.maeEts() == null) {
+            return new Recomendacao("INSUFICIENTE", null, null, MIN_PAIRS);
+        }
+        var moving = new BigDecimal(metrics.maeMediaMovel());
+        var ets = new BigDecimal(metrics.maeEts());
+        int comparison = moving.compareTo(ets);
+        if (comparison == 0) {
+            return new Recomendacao("EMPATE", null, null, MIN_PAIRS);
+        }
+        var reduction = moving.subtract(ets).abs().movePointRight(2)
+                .divide(moving.max(ets), 4, RoundingMode.HALF_UP);
+        return new Recomendacao("RECOMENDADO", comparison < 0 ? "MEDIA_MOVEL" : "ETS",
+                reduction.toPlainString(), MIN_PAIRS);
+    }
+
     private static String mean(BigDecimal sum,int count) {
         return count==0 ? null : sum.divide(BigDecimal.valueOf(count),4,RoundingMode.HALF_UP).toPlainString();
     }

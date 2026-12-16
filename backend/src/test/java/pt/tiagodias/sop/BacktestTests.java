@@ -90,6 +90,9 @@ class BacktestTests {
         assertThat(first.get("criadoPor").asText()).isEqualTo(adminId);
         assertThat(cells(first)).isEqualTo(cells(second));assertThat(groups(first)).isEqualTo(groups(second));
         var groups=groups(first);assertThat(groups.size()).isEqualTo(3);
+        assertThat(groups.get(0).get("recomendacao").get("metodo").asText()).isEqualTo("ETS");
+        assertThat(groups.get(0).get("recomendacao").get("reducaoMaePercentagem").asText()).isEqualTo("100.0000");
+        assertThat(groups.get(0).get("ultimoMesDisponivel").asText()).isEqualTo("2025-12");
         var h1=groups.get(0).get("metricas");
         assertThat(h1.get("paresComparaveis").asInt()).isEqualTo(3);
         assertThat(h1.get("maeMediaMovel").asText()).isEqualTo("20.0000");assertThat(h1.get("maeEts").asText()).isEqualTo("0.0000");

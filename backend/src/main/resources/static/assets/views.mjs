@@ -1,3 +1,4 @@
+import { modelPanel } from './model-comparison.mjs';
 import { lineChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { resultSummary } from './results.mjs';
@@ -216,7 +217,7 @@ export function createViews(ctx) {
     const [e, lines, diagnostics] = await Promise.all([api.get(`/execucoes-previsao/${id}`), detailLines('forecastLines', `/execucoes-previsao/${id}/linhas`, params), page('diagnostics', `/execucoes-previsao/${id}/diagnosticos`)]);
     const chartRows = await api.all(`/execucoes-previsao/${id}/linhas`);
     return back('previsoes', 'Previsões') + heading('Previsão #' + esc(id), esc(label(e.metodo)) + ' · ' + e.horizonteMeses + ' meses', 'Histórico e parâmetros fixos para esta execução.', badge(e.estado) + `<a class="btn primary" href="#/cenarios?execucaoId=${esc(id)}">Explorar cenários ${icon('arrow', 16)}</a>`) +
-      panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
+      panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ...(e.parametros?.produtoId ? [['Produto', esc(chartRows[0]?.produto || diagnostics.items[0]?.produto || '#' + e.parametros.produtoId)]] : []), ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
       charts.render('forecast-' + id, chartRows, ({ first, points, control }) =>
         panel('Procura prevista' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Previsão base', values: points.map(p => p.quantidadeBase) }]) : empty('Sem previsões disponíveis')))) +
       selectionNotice(lines) + panel('Quantidades base', 'Valores por produto e mês.', table(['Produto', 'Mês', 'Horizonte', 'Quantidade', 'Unidade'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.horizonte), q(l.quantidadeBase), esc(l.unidade)])) + pager(lines, 'forecastLines')) +
@@ -230,10 +231,15 @@ export function createViews(ctx) {
   }
   async function backtest(id) {
     const [t, comparison, cells] = await Promise.all([api.get(`/backtests/${id}`), page('backtestGroups', `/backtests/${id}/comparacao`), page('backtestCells', `/backtests/${id}/celulas`)]);
-    return back('backtests', 'Comparação de modelos') + heading('Backtest #' + esc(id), 'Precisão dos modelos', 'Cada linha compara os mesmos pares de produto, mês e horizonte.', badge(t.estado)) +
-      panel('Cortes e configuração', '', meta([['Histórico', 'Lote #' + esc(t.loteHistoricoId)], ['Primeiro corte', esc(month(t.primeiroCorte))], ['Último corte', esc(month(t.ultimoCorte))], ['Horizonte', t.horizonteMeses + ' meses']])) +
-      panel('Média Móvel vs. ETS', 'MAE inclui zeros. MAPE exclui realizados iguais a zero.', table(['Produto / horizonte', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAPE MM', 'MAPE ETS'], comparison.items.map(g => [`<strong>${esc(g.produto)}</strong><small>Horizonte ${esc(g.horizonte)} · ${esc(g.unidade)}</small>`, `${g.metricas.paresComparaveis} / ${g.metricas.candidatos}`, percent(g.metricas.coberturaPercentagem), q(g.metricas.maeMediaMovel), q(g.metricas.maeEts), percent(g.metricas.mapeMediaMovel), percent(g.metricas.mapeEts)])) + pager(comparison, 'backtestGroups')) +
+    const previous = state.modelComparison;
+    const selected = (previous?.test.id === t.id && comparison.items.find(g =>
+      g.produtoId === previous.selected?.produtoId && g.horizonte === previous.selected.horizonte)) || comparison.items[0];
+    const html = back('backtests', 'Comparação de modelos') +
+      heading(`Simulação #${esc(id)} · Lote #${esc(t.loteHistoricoId)} · ${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, 'Precisão dos modelos',
+        `Cortes de treino de ${esc(month(t.primeiroCorte))} a ${esc(month(t.ultimoCorte))}. Horizonte até ${t.horizonteMeses} ${t.horizonteMeses === 1 ? 'mês' : 'meses'}. A Média Móvel usa uma janela de ${t.parametros.janelaMediaMovel} ${t.parametros.janelaMediaMovel === 1 ? 'mês' : 'meses'} e o ETS usa até ${t.parametros.historicoEtsMeses} meses.`, badge(t.estado)) +
+      modelPanel(comparison, selected, writer()) +
       panel('Células da simulação', 'Detalhe do realizado e das previsões por corte.', table(['Produto', 'Corte', 'Mês previsto', 'Realizado', 'Média Móvel', 'ETS', 'Comparável'], cells.items.map(c => [esc(c.produto), esc(month(c.corte)), esc(month(c.periodo)), q(c.realizado), q(c.previsaoMediaMovel), q(c.previsaoEts), c.comparavel ? 'Sim' : 'Não'])) + pager(cells, 'backtestCells'));
+    return { html, context: { modelComparison: { test: t, groups: comparison.items, selected } } };
   }
 
   async function scenarios(params) {

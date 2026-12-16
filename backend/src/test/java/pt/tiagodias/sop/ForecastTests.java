@@ -92,6 +92,22 @@ class ForecastTests {
     }
 
     @Test
+    void forecastCanTargetJustOneProductInTheChosenSeries() throws Exception {
+        var body = request();
+        var id = jdbc.queryForObject("SELECT id FROM produto WHERE codigo='MAIN'", String.class);
+        body.put("produtoId", id);
+        var execution = execute(body);
+        assertThat(execution.get("produtosPrevistos").asInt()).isEqualTo(1);
+        assertThat(execution.get("totalLinhas").asInt()).isEqualTo(3);
+        assertThat(execution.get("parametros").get("produtoId").asText()).isEqualTo(id);
+        assertThat(quantities(execution, "MAIN")).hasSize(3);
+        assertThat(quantities(execution, "ZERO")).isEmpty();
+        body.put("tipoSerie", "CONSUMO");
+        body.put("produtoId", jdbc.queryForObject("SELECT id FROM produto WHERE codigo='ZERO'", String.class));
+        assertThat(admin.request("POST", "/api/v1/execucoes-previsao", body, true).statusCode()).isEqualTo(422);
+    }
+
+    @Test
     void reproducesForecastAndPreservesVersionsAndSource() throws Exception {
         var first = execute(request()); var second = execute(request());
         assertThat(first.get("id").asText()).isNotEqualTo(second.get("id").asText());

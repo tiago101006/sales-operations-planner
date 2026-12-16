@@ -327,6 +327,19 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await modal(page).getByRole('button', { name: 'Executar backtest', exact: true }).click();
     const value = await (await response).json();expect(value.totalCelulas).toBeGreaterThan(0);
     await expect(page.getByRole('heading', { name: 'Média Móvel vs. ETS', exact: true })).toBeVisible();
+    const groups = await (await context.request.get(`/api/v1/backtests/${value.id}/comparacao`)).json();
+    const selected = groups.items[1];
+    expect(selected.recomendacao.estado).toBe('RECOMENDADO');
+    await expect(page.locator('#model-detail .model-fill')).toHaveCount(2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-action=model-detail]').nth(1).click();
+    await expect(page.locator('#model-detail')).toContainText('Horizonte de 2 meses');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator('[data-kind=model-forecast]').click();
+    await expect(modal(page)).toContainText(selected.produto);
+    await expect(modal(page).getByLabel('Último mês de treino')).toHaveValue(selected.ultimoMesDisponivel);
+    await modal(page).getByRole('button', { name: 'Cancelar' }).click();
+    await page.setViewportSize({ width: 1440, height: 1000 });
     const cellsBefore = await (await context.request.get(`/api/v1/backtests/${value.id}/celulas?size=200`)).json();
     const selectedMonth = cellsBefore.items[0].periodo;
     const cellSearch = page.locator('[data-search-key="backtestCells"]');
@@ -337,6 +350,15 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const simulationPanel = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Células da simulação', exact: true }) });
     await expect(simulationPanel.locator('tbody tr')).toHaveCount(cellsBefore.items.filter(row => row.periodo === selectedMonth).length);
     await page.screenshot({ path: '../tmp/ui-preview/simulacao-pesquisa.png', fullPage: true });
+    await expect(page.locator('#model-detail')).toContainText('Horizonte de 2 meses');
+    await page.locator('[data-kind=model-forecast]').click();
+    const created = postResponse(page, '/execucoes-previsao');
+    await modal(page).getByRole('button', { name: 'Gerar previsão', exact: true }).click();
+    const forecast = await (await created).json();
+    expect(forecast).toMatchObject({ loteHistoricoId: historyId, tipoSerie: value.tipoSerie,
+      horizonteMeses: selected.horizonte, metodo: selected.recomendacao.metodo, totalLinhas: 2,
+      parametros: { produtoId: selected.produtoId } });
+    await expect(page).toHaveURL(new RegExp('#/previsao/' + forecast.id + '$'));
     await page.goto(`/#/previsao/${executionId}`);
   });
   await test.step('cenário otimista, ajuste justificado e cópia com auditoria', async () => {

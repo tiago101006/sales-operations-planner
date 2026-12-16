@@ -53,7 +53,8 @@ public class BacktestQueries {
     private record Key(String id,String code,String unit,int horizon) {}
     public Pagina<GrupoDto> comparison(long id,int page,int size) {
         int offset=ImportQueries.offset(page,size);
-        if(!get(id).versaoCalculo().equals(CommonMetrics.VERSION)) { throw new ResponseStatusException(HttpStatus.CONFLICT,"Versão de cálculo não suportada."); }
+        var test=get(id);
+        if(!test.versaoCalculo().equals(CommonMetrics.VERSION)) { throw new ResponseStatusException(HttpStatus.CONFLICT,"Versão de cálculo não suportada."); }
         var filter=SearchPage.filter(CELLS,"codigo,nome_produto",null,id);
         var data=jdbc.query(filter.sql()+" ORDER BY codigo,horizonte,corte",this::cell,filter.args());
         var grouped=new LinkedHashMap<Key,List<CommonMetrics.Pair>>();
@@ -61,9 +62,22 @@ public class BacktestQueries {
             var key=new Key(row.produtoId(),row.produto(),row.unidade(),row.horizonte());
             grouped.computeIfAbsent(key,k->new ArrayList<>()).add(new CommonMetrics.Pair(number(row.previsaoMediaMovel()),number(row.previsaoEts()),number(row.realizado())));
         }
-        var groups=new ArrayList<GrupoDto>();
-        grouped.forEach((key,pairs)->groups.add(new GrupoDto(key.id(),key.code(),key.unit(),key.horizon(),CommonMetrics.calculate(pairs))));
-        return new Pagina<>(offset>=groups.size()?List.of():List.copyOf(groups.subList(offset,Math.min(offset+size,groups.size()))),page,size,groups.size(),pages(groups.size(),size));
+        // The next operational forecast may train on months after the simulation.
+        // Keep this suggestion separate from the historical scores.
+        var latest = new HashMap<String, String>();
+        jdbc.query("""
+                SELECT produto_id, MAX(periodo) ultimo FROM observacao
+                WHERE lote_id=? AND tipo=? AND periodo < ? AND disponivel_em <= UTC_TIMESTAMP(6)
+                GROUP BY produto_id
+                """, rs -> { latest.put(rs.getString("produto_id"), month(rs,"ultimo")); },
+                test.loteHistoricoId(), test.tipoSerie(), YearMonth.now(ZoneOffset.UTC).atDay(1));
+        var groups = grouped.entrySet().stream().skip(offset).limit(size).map(entry -> {
+            var key = entry.getKey();
+            var metrics = CommonMetrics.calculate(entry.getValue());
+            return new GrupoDto(key.id(), key.code(), key.unit(), key.horizon(), metrics,
+                    CommonMetrics.recommend(metrics), latest.get(key.id()));
+        }).toList();
+        return new Pagina<>(groups,page,size,grouped.size(),pages(grouped.size(),size));
     }
     public record Suggestion(String loteHistoricoId,String tipoSerie,String primeiroCorte,String ultimoCorte,int horizonteMeses,int janelaMediaMovel,int historicoEtsMeses,int numeroCortes,int produtos,long totalCelulas) {}
     public Suggestion suggestion(long lotId,String type,int horizon) {

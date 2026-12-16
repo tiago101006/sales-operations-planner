@@ -53,9 +53,27 @@ um método não entra no MAE de nenhum dos dois nessa comparação.
 
 As métricas são calculadas com BigDecimal, quocientes percentuais com 18 casas e
 publicação com 4 casas/HALF_UP. A versão é `common-pairs-v1`. Não se misturam MAE de
-produtos ou unidades diferentes, nem horizontes diferentes. Não há média global ou
-escolha automática de um modelo vencedor. MAPE pode exceder 100% e é sensível a
-realizados próximos de zero.
+produtos ou unidades diferentes, nem horizontes diferentes. O MAPE pode exceder
+100% e é sensível a valores observados próximos de zero.
+
+## Recomendação por produto e horizonte
+
+A recomendação usa o menor MAE publicado nos meses comuns. Exige pelo menos três
+pares comparáveis. Este mínimo é uma regra de apresentação e não garante que a
+diferença seja estatisticamente significativa. Com cobertura parcial, a aplicação
+assinala a limitação. O MAPE é apresentado para consulta e não desempata os modelos.
+
+A redução percentual é calculada por `100 × (MAE maior - MAE menor) / MAE maior`.
+Em caso de empate, incluindo dois erros nulos, ou de dados insuficientes, o método
+e a redução ficam sem valor. Cada grupo inclui `recomendacao` com `estado`,
+`metodo`, `reducaoMaePercentagem` e `minimoPares`. O campo `ultimoMesDisponivel`
+sugere o último mês fechado com observações disponíveis no lote para uma nova
+previsão. É independente dos cortes usados na simulação.
+
+Apenas um pedido confirmado de criação de previsão gera uma execução. O campo
+opcional `produtoId` de `POST /api/v1/execucoes-previsao` restringe a execução a
+esse produto da série e do lote, ficando registado nos parâmetros. Sem esse campo,
+a execução continua a abranger os produtos da série inteira.
 
 ## API
 

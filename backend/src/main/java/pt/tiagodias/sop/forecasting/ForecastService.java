@@ -90,14 +90,20 @@ public class ForecastService {
         if (lot.disponivelEm().isAfter(cutoff) || lot.validadoEm().isAfter(cutoff)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O lote ainda não estava disponível e validado no corte indicado.");
         }
-        var products = jdbc.query("SELECT DISTINCT p.id,p.codigo FROM produto p JOIN observacao o ON o.produto_id=p.id WHERE o.lote_id=? AND o.tipo=? ORDER BY p.id LIMIT 1001",
-                (rs, n) -> new Product(rs.getLong("id"), rs.getString("codigo")), request.loteHistoricoId(), request.tipoSerie().name());
+        var productId = request.produtoId();
+        if (productId != null) config.put("produtoId", productId.toString());
+        var products = jdbc.query("""
+                SELECT DISTINCT p.id,p.codigo FROM produto p JOIN observacao o ON o.produto_id=p.id
+                WHERE o.lote_id=? AND o.tipo=? AND (? IS NULL OR p.id=?) ORDER BY p.id LIMIT 1001
+                """, (rs, n) -> new Product(rs.getLong("id"), rs.getString("codigo")),
+                request.loteHistoricoId(), request.tipoSerie().name(), productId, productId);
+        if (productId != null && products.isEmpty()) throw invalid("O produto não pertence à série deste histórico.");
         if (products.isEmpty() || products.size() > 1000) { throw invalid("A execução exige entre 1 e 1000 produtos na série selecionada."); }
         YearMonth first = last.minusMonths(Math.max(historyMonths, fallbackWindow) - 1L);
         if (first.getYear() < 1000) { throw invalid("A janela de treino começa antes do ano 1000."); }
-        var observations = jdbc.query("SELECT produto_id,periodo,quantidade FROM observacao WHERE lote_id=? AND tipo=? AND periodo BETWEEN ? AND ? AND disponivel_em<=? ORDER BY produto_id,periodo",
+        var observations = jdbc.query("SELECT produto_id,periodo,quantidade FROM observacao WHERE lote_id=? AND tipo=? AND periodo BETWEEN ? AND ? AND disponivel_em<=? AND (? IS NULL OR produto_id=?) ORDER BY produto_id,periodo",
                 (rs, n) -> new Observation(rs.getLong("produto_id"), YearMonth.from(rs.getDate("periodo").toLocalDate()), rs.getBigDecimal("quantidade")),
-                request.loteHistoricoId(), request.tipoSerie().name(), first.atDay(1), last.atDay(1), utc(cutoff));
+                request.loteHistoricoId(), request.tipoSerie().name(), first.atDay(1), last.atDay(1), utc(cutoff), productId, productId);
         var series = new HashMap<Long, NavigableMap<YearMonth, BigDecimal>>();
         for (var row : observations) { series.computeIfAbsent(row.product(), id -> new TreeMap<>()).put(row.month(), row.quantity()); }
         long author = users.findByEmail(email).orElseThrow().getId();

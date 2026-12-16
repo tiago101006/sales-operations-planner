@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { modelDetail, forecastPreset } from '../backend/src/main/resources/static/assets/model-comparison.mjs';
 import assert from 'node:assert/strict';
 import { periodMetrics } from '../backend/src/main/resources/static/assets/period-metrics.mjs';
 import { esc, quantity, percent, summaryNumber, summaryPercent, factorValue, independent, role, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
@@ -375,4 +376,37 @@ test('symmetric errors in a filtered period have an exact zero gain', () => {
   const { metrics } = periodMetrics([{ elegivelPrecisao: true, quantidadeBase: '0.1000', quantidadeAprovada: '0.3000', quantidadeRealizada: '0.2000' }]);
   assert.equal(metrics.ganhoAjuste, 0);
   assert.match(conclusion(metrics), /manteve-se/);
+});
+
+test('model recommendation keeps the simulated settings and limits the forecast to one product', () => {
+  const simulation = { loteHistoricoId: '4', tipoSerie: 'CONSUMO', parametros: { janelaMediaMovel: 5, historicoEtsMeses: 18 } };
+  const group = { produtoId: '2', horizonte: 4, ultimoMesDisponivel: '2025-03', recomendacao: { metodo: 'ETS' } };
+  const settings = { loteHistoricoId: '4', tipoSerie: 'CONSUMO', produtoId: '2', horizonteMeses: 4 };
+  assert.deepEqual(forecastPreset(simulation, group), { ...settings, metodo: 'ETS', parametros: {
+    historicoMeses: 18, variante: 'AAN', recurso: 'SEM_RECURSO' } });
+  group.recomendacao.metodo = 'MEDIA_MOVEL';
+  assert.deepEqual(forecastPreset(simulation, group), { ...settings, metodo: 'MEDIA_MOVEL',
+    parametros: { janela: 5, multiplosPassos: 'RECURSIVO' } });
+  assert.equal(forecastPreset(simulation, { ...group, ultimoMesDisponivel: null }), null);
+});
+
+test('comparison distinguishes a tie, partial coverage and missing data, including zero errors', () => {
+  const group = { produto: '<test>', unidade: 'un', horizonte: 1, ultimoMesDisponivel: '2025-01',
+    recomendacao: { estado: 'EMPATE', metodo: null, minimoPares: 3 },
+    metricas: { candidatos: 4, paresComparaveis: 3, coberturaPercentagem: '75.0000', maeEts: '0.0000', maeMediaMovel: '0.0000' } };
+  const tie = modelDetail(group, true);
+  assert.match(tie, /Empate/);
+  assert.match(tie, /Cobertura parcial/);
+  assert.doesNotMatch(tie, /NaN|Infinity|model-forecast|<test>/);
+  assert.equal(forecastPreset({}, group), null);
+  group.recomendacao.estado = 'INSUFICIENTE';
+  group.metricas = { candidatos: 4, paresComparaveis: 0, semPrevisaoEts: 4, coberturaPercentagem: '0.0000' };
+  const missing = modelDetail(group, true);
+  assert.match(missing, /Dados insuficientes/);
+  assert.match(missing, /pelo menos 3/);
+  assert.doesNotMatch(missing, /model-forecast|model-fill/);
+  group.recomendacao = { estado: 'RECOMENDADO', metodo: 'ETS', reducaoMaePercentagem: '100.0000' };
+  group.metricas = { candidatos: 4, paresComparaveis: 4, coberturaPercentagem: '100.0000', maeEts: '0.0000', maeMediaMovel: '3.0000' };
+  assert.match(modelDetail(group, true), /Prever com ETS/);
+  assert.doesNotMatch(modelDetail(group, false), /model-forecast/);
 });

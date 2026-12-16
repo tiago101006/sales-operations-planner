@@ -504,3 +504,34 @@ th .member-name{padding-left:46px}
  .catalogue-view .btn{padding-inline:9px}
  .catalogue-controls .pagination{gap:6px;font-size:12px}.catalogue-controls .pagination .btn{padding-inline:9px}
 }
+
+/* Comparação de modelos por produto e horizonte */
+#model-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));scroll-margin-top:24px;margin-bottom:20px;font-variant-numeric:tabular-nums}
+.model-verdict,.model-bars{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,2.4vw,40px);gap:14px;min-width:0}
+.model-verdict{background:var(--band);color:var(--dim-band);border-radius:8px 0 0 8px;overflow-wrap:anywhere}
+.model-kicker{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.model-verdict h3{font-size:clamp(30px,2.7vw,46px);color:var(--on-band);line-height:1.04}
+.model-verdict h3 em,.model-verdict strong{color:var(--leaf)}
+.model-verdict p{max-width:54ch}
+.model-verdict .btn{margin-top:5px;background:var(--leaf);border-color:transparent;color:var(--band)}
+.model-verdict .btn:hover{background:var(--on-band);color:var(--band)}
+.model-bars{background:var(--paper);border:1px solid var(--line);border-left:none;border-radius:0 8px 8px 0;align-items:stretch;gap:19px}
+.model-bars h3,.model-bars figcaption{font:500 clamp(22px,1.8vw,30px)/1.15 var(--heading);letter-spacing:-.02em;color:var(--ink)}
+.model-bars p{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:540}
+.model-bars strong{font-size:17px;overflow-wrap:anywhere}
+.model-bars small,.model-coverage{color:var(--muted);font-size:13px}
+.model-bar svg{display:block;margin-top:6px}
+.model-coverage{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.model-coverage span:first-child{color:var(--ink);font-weight:600}
+[data-action=model-detail][aria-pressed=true]{color:var(--green);background:var(--tint);border-color:var(--green)}
+tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
+@media(max-width:850px){
+  #model-detail{grid-template-columns:minmax(0,1fr)}
+  .model-verdict{border-radius:8px 8px 0 0}
+  .model-bars{border-radius:0 0 8px 8px;border-left:1px solid var(--line);border-top:none;gap:14px}
+  [data-list=backtestGroups] .badge{white-space:normal}
+}
+@media(prefers-reduced-motion:no-preference){
+  .model-fill{transform-origin:left;animation:model-grow .85s cubic-bezier(.22,.75,.22,1) backwards}
+  @keyframes model-grow{from{transform:scaleX(0)}}
+}

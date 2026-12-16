@@ -15,7 +15,7 @@ const ordersByTable = {
 const layouts = {
   products: [0, 2], lots: [0, 3], forecasts: [0, 5], backtests: [0, 5],
   team: [1, 4], scenarios: [1, 0], plans: [0, 2], assessments: [0, 2], revisions: [0, 2],
-  revisionLines: [0, 3],
+  revisionLines: [0, 3], backtestGroups: [0, 1],
 };
 
 function sortControls(wrap, headers, key, order) {

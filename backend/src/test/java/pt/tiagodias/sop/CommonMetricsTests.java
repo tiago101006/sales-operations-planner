@@ -11,6 +11,28 @@ class CommonMetricsTests {
         return new CommonMetrics.Pair(mm==null?null:new BigDecimal(mm),ets==null?null:new BigDecimal(ets),actual==null?null:new BigDecimal(actual));
     }
     @Test
+    void comparesPublishedErrorsAgainstTheLargerMaeAndRequiresEnoughPairs() {
+        var p = pair("2", "3", "0");
+        var partial = CommonMetrics.calculate(List.of(p, p, p, pair("0", null, "100")));
+        var recommendation = CommonMetrics.recommend(partial);
+        assertThat(recommendation.metodo()).isEqualTo("MEDIA_MOVEL");
+        assertThat(recommendation.reducaoMaePercentagem()).isEqualTo("33.3333");
+        assertThat(partial.mapeEts()).isNull();
+        for (var pairs : List.of(List.of(p, p), List.of(pair(null, "4", "3")))) {
+            var result = CommonMetrics.recommend(CommonMetrics.calculate(pairs));
+            assertThat(result.estado()).isEqualTo("INSUFICIENTE");
+            assertThat(result.metodo()).isNull();
+            assertThat(result.reducaoMaePercentagem()).isNull();
+        }
+        for (var tie : List.of(pair("0","0","0"), pair("9","11","10"))) {
+            var result = CommonMetrics.recommend(CommonMetrics.calculate(Collections.nCopies(3, tie)));
+            assertThat(result.estado()).isEqualTo("EMPATE");
+            assertThat(result.metodo()).isNull();
+            assertThat(result.reducaoMaePercentagem()).isNull();
+        }
+    }
+
+    @Test
     void reproducesReferenceWithZerosAndMissingActuals() {
         var metrics=CommonMetrics.calculate(List.of(pair("90","110","100"),pair("10","0","0"),pair("30","20",null)));
         assertThat(metrics.maeMediaMovel()).isEqualTo("10.0000");assertThat(metrics.maeEts()).isEqualTo("5.0000");

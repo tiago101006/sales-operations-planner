@@ -27,6 +27,8 @@ public final class BacktestDtos {
     public record Metricas(int candidatos, int paresComparaveis, int paresMape, int zerosExcluidosMape,
             int realizadosEmFalta, int semPrevisaoMediaMovel, int semPrevisaoEts,
             String coberturaPercentagem, String maeMediaMovel, String maeEts, String mapeMediaMovel, String mapeEts) {}
-    public record GrupoDto(String produtoId, String produto, String unidade, int horizonte, Metricas metricas) {}
+    public record Recomendacao(String estado, String metodo, String reducaoMaePercentagem, int minimoPares) {}
+    public record GrupoDto(String produtoId, String produto, String unidade, int horizonte, Metricas metricas,
+                           Recomendacao recomendacao, String ultimoMesDisponivel) {}
     public record Pagina<T>(List<T> items, int page, int size, long totalElements, int totalPages) {}
 }

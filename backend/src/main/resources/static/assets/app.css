@@ -124,7 +124,7 @@ details>p,.detail-description{max-width:74ch;line-height:1.65;color:var(--muted)
 .table-search .date-fields{display:contents}
 .table-search .date-toggle{display:none}
 .table-search .date-fields .field{flex:0 1 181px}
-.table-wrap{background:var(--paper);max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.table-wrap{position:relative;background:var(--paper);max-width:100%;overflow:auto;overscroll-behavior-x:contain}
 table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:14px 13px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 th{font-size:13px;color:var(--muted);font-weight:620;border-top:1px solid var(--rule);padding-block:11px;vertical-align:bottom;white-space:nowrap}

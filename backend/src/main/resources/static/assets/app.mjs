@@ -1,5 +1,6 @@
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
+import { forecastPreset, modelDetail } from './model-comparison.mjs';
 import { mountTables } from './table-controls.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
@@ -268,6 +269,7 @@ async function render({ pagination, preserveFocus } = {}) {
   if (!document.querySelector('.shell')) shell();
   const current = route(), active = aliases[current.name] || current.name;
   if (current.name !== 'analise') delete state.insightStartId;
+  if (current.name !== 'backtest') delete state.modelComparison;
   if (current.name !== 'avaliacao') delete state.assessmentCache;
   state.overviewPlan = current.params.get('plano');
   const permission = routes.find(r => r[0] === active);
@@ -443,6 +445,21 @@ async function dialog(kind, data = {}) {
       const lots = (await api.all('/lotes')).filter(l => l.estado === 'VALIDADO');
       formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Nova cópia completa do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Exemplos ilustrativos: usa códigos do catálogo, meses AAAA-MM, ponto nas casas decimais e datas de disponibilidade em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
     }
+    case 'model-forecast': {
+      const { test, selected } = state.modelComparison;
+      const preset = forecastPreset(test, selected);
+      if (!preset) throw new Error('Não há uma recomendação disponível para esta seleção.');
+      const horizon = preset.horizonteMeses;
+      const training = preset.metodo === 'ETS' ? `até ${preset.parametros.historicoMeses} meses de treino`
+        : `janela de ${preset.parametros.janela} ${preset.parametros.janela === 1 ? 'mês' : 'meses'}`;
+      const content = `<div class="info"><strong>${esc(selected.produto)} · ${label(preset.metodo)} · ${training}</strong>
+        <p>Simulação #${esc(test.id)} · Lote #${esc(preset.loteHistoricoId)} · ${preset.tipoSerie === 'VENDAS' ? 'Vendas' : 'Consumo'}</p></div>
+        <p class="form-span">A previsão abrange apenas este produto. O método recomendado para o ${horizon}.º mês será usado ${horizon === 1 ? 'nesse mês' : `nos ${horizon} meses da previsão`}.</p>` +
+        field('Último mês de treino', input('ultimoPeriodoTreino', 'month', selected.ultimoMesDisponivel, `required max="${esc(selected.ultimoMesDisponivel)}"`), 'Último mês fechado com dados disponíveis no lote.') +
+        field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.');
+      formHtml('forecast', 'Gerar previsão', content, 'Gerar previsão', { preset });
+      break;
+    }
     case 'forecast': case 'backtest': {
       const lots = (await api.all('/lotes')).filter(l => l.tipo === 'HISTORICO' && l.estado === 'VALIDADO').sort((a, b) => Date.parse(b.importadoEm) - Date.parse(a.importadoEm));
       if (!lots.length) throw new Error('Importa primeiro um histórico validado.');
@@ -587,8 +604,15 @@ async function command(form, context) {
       const lot = await api.send('/lotes', body);return { message: 'Ficheiro validado e registos importados.', route: 'lote/' + lot.id };
     }
     case 'forecast': {
-      const method = text('metodo');const parameters = method === 'MEDIA_MOVEL' ? { janela: Number(text('janela')), multiplosPassos: 'RECURSIVO' } : { variante: 'AAN', historicoMeses: Number(text('historicoMeses')), recurso: text('recurso'), ...(text('recurso') === 'MEDIA_MOVEL' ? { janelaRecurso: 3 } : {}) };
-      const value = await api.send('/execucoes-previsao', { loteHistoricoId: text('loteHistoricoId'), tipoSerie: text('tipoSerie'), corteTemporal: instant('corteTemporal'), ultimoPeriodoTreino: text('ultimoPeriodoTreino'), horizonteMeses: Number(text('horizonteMeses')), metodo: method, parametros: parameters });
+      const settings = context.preset ?? {
+        loteHistoricoId: text('loteHistoricoId'), tipoSerie: text('tipoSerie'),
+        horizonteMeses: Number(text('horizonteMeses')), metodo: text('metodo'),
+        parametros: text('metodo') === 'MEDIA_MOVEL'
+          ? { janela: Number(text('janela')), multiplosPassos: 'RECURSIVO' }
+          : { variante: 'AAN', historicoMeses: Number(text('historicoMeses')), recurso: text('recurso'),
+            ...(text('recurso') === 'MEDIA_MOVEL' ? { janelaRecurso: 3 } : {}) }
+      };
+      const value = await api.send('/execucoes-previsao', { ...settings, corteTemporal: instant('corteTemporal'), ultimoPeriodoTreino: text('ultimoPeriodoTreino') });
       return { message: 'Execução de previsão concluída.', route: 'previsao/' + value.id };
     }
     case 'backtest': {
@@ -736,6 +760,15 @@ document.addEventListener('click', async event => {
       case 'toggle-nav': setNavigation(target.getAttribute('aria-expanded') !== 'true');break;
       case 'close-dialog': if (!modal.querySelector('[data-busy]')) closeDialog();break;
       case 'refresh': await render();break;
+      case 'model-detail': {
+        const comparison = state.modelComparison;
+        comparison.selected = comparison.groups[Number(target.dataset.index)];
+        const detail = document.querySelector('#model-detail');
+        detail.innerHTML = modelDetail(comparison.selected, writer());
+        document.querySelectorAll('[data-action=model-detail]').forEach(btn => btn.setAttribute('aria-pressed', String(btn === target)));
+        revealContent(detail, { focus: true, animate: motion.allowed() });
+        break;
+      }
       case 'intelligent-analysis': {
         state.insightStartId = target.dataset.id;
         navigate('analise/' + encodeURIComponent(target.dataset.id) + (target.dataset.selection ? '?' + target.dataset.selection : ''));
