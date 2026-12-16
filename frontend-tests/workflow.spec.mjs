@@ -19,7 +19,9 @@ const modal = page => page.getByRole('dialog');
 
 test('percurso completo com APIs reais, auditoria, aprovação independente e monitorização', async ({ page, context }) => {
   const errors = [];page.on('pageerror', error => errors.push(error.message));
+  const bell = page.locator('.inbox-toggle'), inbox = page.locator('#inbox-panel');
   await page.goto('/');
+  await expect(bell).toHaveCount(0);
   await expect(page).toHaveTitle(/NexoPlan/);
   await test.step('login inválido e sessão correta', async () => {
     await page.getByLabel('Email', { exact: true }).fill('admin@ui.test');
@@ -159,6 +161,24 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(modal(page).locator('.form-error')).toContainText('O lote contém erros');
     await modal(page).getByRole('link', { name: /Consultar os diagnósticos/ }).click();
     await expect(page.getByText('CHAVE_DUPLICADA', { exact: true })).toBeVisible();
+    const technical = page.locator('.lot-technical');
+    const checksum = technical.locator('code');
+    await expect(checksum).toBeHidden();
+    await technical.getByText('Detalhes técnicos').click();
+    await expect(checksum).toHaveText(/^[0-9a-f]{64}$/i);
+    await expect(technical.getByRole('button', { name: 'Copiar SHA-256' })).toBeVisible();
+    await technical.getByText('Detalhes técnicos').click();
+    await expect(checksum).toBeHidden();
+    await expect(bell.locator('.inbox-count')).toHaveText('1');
+    await bell.click();
+    await expect(inbox.locator('a[data-type=IMPORTACAO]')).toHaveAttribute('href', new URL(page.url()).hash);
+    await inbox.getByRole('button', { name: 'Por ler' }).click();
+    await expect(inbox.locator('a[data-unread]')).toHaveCount(1);
+    await inbox.getByRole('button', { name: 'Marcar todas como lidas' }).click();
+    await expect(inbox).toContainText('Não tens notificações por ler.');
+    await page.keyboard.press('Escape');
+    await expect(bell).toBeFocused();
+    await expect(inbox).toBeHidden();
     await expect(page.getByRole('button', { name: 'Gerar previsão', exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: 'Importações', exact: true }).click();
     await page.getByRole('button', { name: 'Importar CSV', exact: true }).click();
@@ -475,14 +495,20 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.getByRole('heading', { name: 'Revisões à espera de decisão', exact: true })).toBeVisible();
     await expect(page.locator(`a[href="#/revisao/${revisionId}"]`)).toBeVisible();
     await page.screenshot({ path: '../tmp/ui-preview/aprovador.png', fullPage: true });
-    await page.locator(`a[href="#/revisao/${revisionId}"]`).click();
+    await bell.click();
+    await expect(inbox.locator('[data-type=IMPORTACAO]')).toHaveCount(0);
+    await inbox.locator(`a[data-type=APROVACAO][href="#/revisao/${revisionId}"]`).click();
+    await expect(inbox).toBeHidden();
+    await expect(bell.locator('.inbox-count')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Aprovar e publicar', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Devolver', exact: true }).click();
     await modal(page).getByLabel('Motivo da devolução').fill('Ensaio: confirmar pressupostos antes de publicar.');
     await modal(page).getByRole('button', { name: 'Devolver a revisão', exact: true }).click();
     await expect(page.getByText('Devolvida', { exact: true })).toBeVisible();
     await logout(page);await login(page, 'admin@ui.test');
-    await page.goto(`/#/revisao/${revisionId}`);
+    await bell.click();
+    await expect(inbox.locator('[data-type=IMPORTACAO]')).not.toHaveAttribute('data-unread');
+    await inbox.locator(`a[data-type=DEVOLUCAO][href="#/revisao/${revisionId}"]`).click();
     await page.getByRole('button', { name: 'Criar nova revisão', exact: true }).click();
     const response = postResponse(page, `/cenarios/${scenarioId}/revisoes`);
     await modal(page).getByRole('button', { name: 'Criar revisão', exact: true }).click();revisionId = (await (await response).json()).id;
@@ -496,6 +522,13 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const responseApproval = postResponse(page, `/revisoes/${revisionId}/aprovacao`);
     await modal(page).getByRole('button', { name: 'Aprovar e publicar', exact: true }).click();planId = (await (await responseApproval).json()).planoId;
     await expect(page).toHaveURL(new RegExp('#/plano/' + planId + '$'));
+    await page.setViewportSize({ width: 320, height: 640 });
+    await bell.click();
+    await expect(inbox.locator('[data-type=PLANO]')).toHaveAttribute('href', '#/plano/' + planId);
+    await expect(inbox.locator('[data-type=APROVACAO]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1440, height: 1000 });
   });
   await test.step('CSV publicado e avaliação com exclusões temporais', async () => {
     const download = page.waitForEvent('download');

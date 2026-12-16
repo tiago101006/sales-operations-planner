@@ -102,6 +102,10 @@ summary{font-size:14px;font-weight:590;color:var(--green)}
 summary::marker{font-size:.82em}
 summary:hover{text-decoration:underline;text-underline-offset:3px}
 details>p,.detail-description{max-width:74ch;line-height:1.65;color:var(--muted);margin:10px 0 0;overflow-wrap:anywhere}
+.lot-technical>summary{padding:14px 0}
+.lot-technical>p{margin-top:0}
+.lot-checksum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:12px}
+.lot-checksum code{min-width:0;overflow-wrap:anywhere;user-select:all;font-size:14px;line-height:1.6;padding:8px 12px;border-radius:6px;background:var(--wash);color:var(--ink)}
 .secondary-details,.overview-disclosure{border-block:1px solid var(--line)}
 .secondary-details>summary,.overview-disclosure>summary{padding:16px 0;font-size:15px}
 .overview-disclosure>summary span{margin-left:10px;color:var(--muted);font-size:13px}

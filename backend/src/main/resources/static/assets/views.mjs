@@ -204,7 +204,14 @@ export function createViews(ctx) {
     } else { headers = ['Produto', 'Mês', 'Tipo', 'Quantidade', 'Unidade', 'Disponível']; rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), esc(r.tipo), `<span class="num">${q(r.quantidade)}</span>`, esc(r.unidade), esc(date(r.disponivelEm))]); }
     const forecastAction = lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
     return back('importacoes', 'Importações') + heading('Lote #' + esc(id), esc(lot.nomeFicheiro), 'Origem: ' + esc(lot.origem), badge(lot.estado) + forecastAction) +
-      panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<div class="detail-description"><small>SHA-256</small><br><code>${esc(lot.sha256)}</code></div>`) +
+      panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<details class="lot-technical">
+        <summary>Detalhes técnicos</summary>
+        <p>O SHA-256 é a impressão digital do ficheiro CSV. Compara este código com o de outra cópia para confirmar se o conteúdo é o mesmo.</p>
+        <div class="lot-checksum">
+          <code>${esc(lot.sha256)}</code>
+          ${b('Copiar SHA-256', 'copy-checksum', '', 'small')}
+        </div>
+      </details>`) +
       panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', rejected ? 'Corrige o ficheiro e importa um lote novo.' : 'Consulta dos dados, sem alterar o lote.', table(headers, rows) + pager(data, rejected ? 'lotRowsErrors' : 'lotRows'));
   }
 

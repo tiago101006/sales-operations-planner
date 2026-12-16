@@ -1,0 +1,48 @@
+/* The panel sits below the account controls, inside the page margins. */
+.topbar{position:relative}
+.inbox-toggle{position:relative}
+.account .inbox-toggle[aria-expanded=true]{background:var(--tint);color:var(--green)}
+.inbox-count{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:20px;box-shadow:0 0 0 2px var(--bg);background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+#inbox-panel{position:absolute;z-index:20;right:0;top:calc(100% - 1px);width:min(430px,100%);max-height:min(610px,calc(100dvh - 82px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 44px rgb(var(--shadow) / .16),0 3px 8px rgb(var(--shadow) / .06);overflow:hidden}
+.inbox-head,.inbox-tools,.inbox-pages{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-inline:20px}
+.inbox-head{padding-block:14px 2px}
+.inbox-head h2{font-size:28px}
+.inbox-head .close{margin-right:-8px}
+.inbox-tools{justify-content:flex-start;gap:16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.inbox-tools button{min-height:44px;font-size:13px;font-weight:580;border-bottom:3px solid transparent;padding-top:3px}
+.inbox-tools button[aria-pressed=true]{color:var(--green);font-weight:700;border-bottom-color:currentColor}
+.inbox-tools [data-read-all]{margin-left:auto;color:var(--green);font-size:12px}
+.inbox-tools button:hover{text-decoration:underline;text-underline-offset:3px}
+.inbox-status:not(:empty){display:grid;justify-items:center;gap:12px;padding:32px 16px;text-align:center;color:var(--muted);font-size:14px}
+.inbox-list{min-height:0;overflow:auto;overscroll-behavior:contain}
+.inbox-item{display:grid;grid-template-columns:36px minmax(0,1fr) 15px;align-items:center;gap:13px;padding:16px 20px;color:var(--muted);font-size:14px}
+.inbox-item+.inbox-item{border-top:1px solid var(--line)}
+.inbox-symbol{display:grid;place-items:center;align-self:start;width:36px;height:36px;border-radius:50%;background:var(--wash);color:var(--muted)}
+.inbox-copy{display:grid;gap:3px;overflow-wrap:anywhere;line-height:1.4}
+.inbox-copy strong{font-size:15px;font-weight:560;color:var(--ink)}
+.inbox-copy time{font-size:12px;margin-top:3px}
+.inbox-dot{justify-self:center;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.inbox-item[data-unread] strong{font-weight:710}
+.inbox-item[data-unread] .inbox-symbol{background:var(--tint);color:var(--green)}
+.inbox-item[data-type=APROVACAO] .inbox-symbol{background:var(--caution);color:var(--warn)}
+.inbox-item:is([data-type=IMPORTACAO],[data-type=DEVOLUCAO]) .inbox-symbol{background:var(--negative);color:var(--bad-on-tint)}
+.inbox-item:hover,.inbox-item:focus-visible{background:var(--hover);color:var(--ink);text-decoration:none}
+#inbox-panel :focus-visible{outline-offset:-3px}
+.inbox-pages{padding-block:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:440px){
+  .inbox-head,.inbox-tools,.inbox-item,.inbox-pages{padding-inline:13px;gap:9px}
+  .inbox-tools [data-read-all]{max-width:118px;text-align:right}
+  .inbox-copy strong{font-size:14px}
+  .inbox-item{font-size:13px}
+}
+@media(max-width:365px){
+  .topbar{gap:2px}.topbar .brand{gap:3px;font-size:18px}.topbar .brand svg{width:26px;height:26px}
+  .account .btn.icon-button,.nav-toggle{width:32px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #inbox-panel{animation:inbox-open .19s var(--ease);transform-origin:top right}
+  .inbox-item{transition:background-color .15s}
+  .inbox-toggle:hover svg{animation:bell-nudge .38s ease;transform-origin:50% 12%}
+  @keyframes inbox-open{from{opacity:0;transform:translateY(-5px) scale(.985)}}
+  @keyframes bell-nudge{25%{transform:rotate(11deg)}55%{transform:rotate(-8deg)}80%{transform:rotate(3deg)}}
+}

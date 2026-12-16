@@ -172,7 +172,7 @@ function typeInsight(host) {
   return finish;
 }
 
-export function mountInsightPage(main, { api, assessment, initial, productId = '', suffix = '', period, start = false, settleLayout = () => {} }) {
+export function mountInsightPage(main, { api, assessment, initial, productId = '', suffix = '', period, start = false, onComplete = () => {}, settleLayout = () => {} }) {
   const host = main.querySelector('[data-insight-report]');
   if (!host) return () => {};
   let report = initial, selectedProduct = productId, page, closed = false;
@@ -184,6 +184,7 @@ export function mountInsightPage(main, { api, assessment, initial, productId = '
   };
   const update = (next, error) => {
     if (closed || !host.isConnected) return;
+    if (next?.estado === 'CONCLUIDA' && report?.estado !== 'CONCLUIDA') onComplete();
     if (next) report = next;
     const scrollTop = window.scrollY;
     finishTyping();

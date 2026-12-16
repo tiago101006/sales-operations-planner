@@ -25,16 +25,28 @@ public class ScenarioQueries {
     private static final String REVISAO="SELECT r.*,(SELECT COUNT(*) FROM linha_cenario l WHERE l.revisao_id=r.id) linhas,(SELECT COUNT(*) FROM ajuste a WHERE a.revisao_id=r.id) ajustes FROM revisao_cenario r ";
     private static final String LINHAS="SELECT l.*,p.codigo,p.nome nome_produto,p.unidade,b.quantidade_base FROM linha_cenario l JOIN produto p ON p.id=l.produto_id JOIN linha_previsao b ON b.execucao_id=l.execucao_id AND b.produto_id=l.produto_id AND b.periodo=l.periodo ";
     private static final String AJUSTES="SELECT a.*,e.autor_id,u.nome autor_nome,e.ocorrido_em FROM ajuste a JOIN evento_revisao e ON e.id=a.evento_id JOIN utilizador u ON u.id=e.autor_id ";
-    private static final String CHAIN="""
+    private static final String CHAIN_TEMPLATE="""
             WITH RECURSIVE cadeia AS (
-              SELECT r.id,r.revisao_origem_id,r.pressupostos,0 nivel,CAST(9223372036854775807 AS SIGNED) limite
-              FROM revisao_cenario r WHERE r.id=?
+              SELECT r.id raiz,r.id,r.revisao_origem_id,r.pressupostos,0 nivel,CAST(9223372036854775807 AS SIGNED) limite
+              FROM revisao_cenario r WHERE %s
               UNION ALL
-              SELECT r.id,r.revisao_origem_id,r.pressupostos,c.nivel+1,
+              SELECT c.raiz,r.id,r.revisao_origem_id,r.pressupostos,c.nivel+1,
                 LEAST(c.limite,CAST(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(c.pressupostos,'$.ajusteOrigemAteId')),'0') AS UNSIGNED))
               FROM revisao_cenario r JOIN cadeia c ON r.id=c.revisao_origem_id
-              WHERE ? AND JSON_UNQUOTE(JSON_EXTRACT(c.pressupostos,'$.herdaAjustes'))='true'
+              WHERE %s AND JSON_UNQUOTE(JSON_EXTRACT(c.pressupostos,'$.herdaAjustes'))='true'
             )
+            """;
+
+    private static final String CHAIN = CHAIN_TEMPLATE.formatted("r.id=?", "?");
+
+    // Same inherited adjustment boundaries as autorDeAjustes, batched for the approver's inbox.
+    public static final String PENDING_FOR_APPROVER = CHAIN_TEMPLATE.formatted("r.estado='EM_REVISAO'", "TRUE") + """
+            SELECT r.id, r.submetido_em, c.nome
+            FROM revisao_cenario r JOIN cenario c ON c.id=r.cenario_id
+            WHERE r.estado='EM_REVISAO' AND r.criado_por<>:user AND NOT EXISTS (
+                SELECT 1 FROM cadeia h JOIN ajuste a ON a.revisao_id=h.id AND a.id<=h.limite
+                JOIN evento_revisao e ON e.id=a.evento_id
+                WHERE h.raiz=r.id AND e.autor_id=:user)
             """;
 
     private CenarioDto mapCenario(ResultSet rs,int n)throws SQLException {

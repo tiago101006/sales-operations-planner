@@ -216,6 +216,8 @@ class MonitoringTests {
             response(admin.post("/api/v1/avaliacoes/"+other+"/analise-inteligente",Map.of()),429);
         } finally { release.countDown(); }
         var complete=awaitInsight(path,"CONCLUIDA");
+        assertThat(consumer.get("/api/v1/notificacoes").get("items").get(0).get("chave").asText()).isEqualTo("ANALISE-"+id);
+        assertThat(admin.get("/api/v1/notificacoes").toString()).doesNotContain("ANALISE-"+id+"\"");
         assertThat(complete.get("produtos").size()).isEqualTo(2);
         assertThat(complete.get("produtos").get(0).get("celulas").size()).isEqualTo(3);
         var metrics=complete.get("produtos").get(0).get("precisao").get("metricas");

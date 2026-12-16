@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { noticeLink, inboxButton } from '../backend/src/main/resources/static/assets/notifications.mjs';
 import { modelDetail, forecastPreset } from '../backend/src/main/resources/static/assets/model-comparison.mjs';
 import assert from 'node:assert/strict';
 import { periodMetrics } from '../backend/src/main/resources/static/assets/period-metrics.mjs';
@@ -409,4 +410,17 @@ test('comparison distinguishes a tie, partial coverage and missing data, includi
   group.metricas = { candidatos: 4, paresComparaveis: 4, coberturaPercentagem: '100.0000', maeEts: '0.0000', maeMediaMovel: '3.0000' };
   assert.match(modelDetail(group, true), /Prever com ETS/);
   assert.doesNotMatch(modelDetail(group, false), /model-forecast/);
+});
+
+test('notifications open the source record and escape user-provided file and scenario names', () => {
+  for (const [tipo, route] of Object.entries({ APROVACAO: 'revisao', DEVOLUCAO: 'revisao', PLANO: 'plano', ANALISE: 'analise', IMPORTACAO: 'lote' })) {
+    const item = { tipo, referencia: '42', detalhe: '<img src=x>', chave: `${tipo}-42`, ocorridoEm: '2026-12-16T13:00:00Z' };
+    const html = noticeLink(item);
+    assert.ok(html.includes(`href="#/${route}/42"`));
+    assert.ok(html.includes(`data-unread="${tipo}-42"`));
+    assert.ok(html.includes('&lt;img src=x&gt;'));
+    assert.doesNotMatch(html, /<img/);
+    assert.doesNotMatch(noticeLink({ ...item, lida: true }), /data-unread|Por ler/);
+  }
+  assert.match(inboxButton(), /aria-expanded="false" aria-controls="inbox-panel"/);
 });

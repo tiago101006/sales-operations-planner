@@ -106,6 +106,34 @@ class PlanWorkflowTests {
     }
     private long count(String table,String revision) { return jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE revisao_id=?",Long.class,Long.valueOf(revision)); }
 
+    private static final String INBOX = "/api/v1/notificacoes";
+
+    @Test
+    void notificationsFollowDecisionsAndKeepReceiptsPrivate() throws Exception {
+        response(new Browser().request("GET", INBOX, null, false), 401);
+        String r = rev(create());
+        submit(r, 0);
+        String pending = "APROVACAO-" + r;
+        assertThat(approver.get(INBOX).get("items").get(0).get("chave").asText()).isEqualTo(pending);
+        assertThat(admin.get(INBOX).toString()).doesNotContain("APROVACAO-");
+        assertThat(consumer.get(INBOX).toString()).doesNotContain("APROVACAO-");
+        var one = Map.of("utilizadorId",approverId,"chave",pending);
+        response(approver.request("POST", INBOX+"/leituras", one, false), 403);
+        response(other.post(INBOX+"/leituras",one),403);
+        for (int i=0; i<2; i++) assertThat(approver.post(INBOX+"/leituras",one).statusCode()).isEqualTo(204);
+        assertThat(approver.get(INBOX+"?naoLidas=true").toString()).doesNotContain(pending+"\"");
+        assertThat(other.get(INBOX).get("items").get(0).get("lida").asBoolean()).isFalse();
+        String plan = approve(r,1).get("planoId").asText();
+        assertThat(other.get(INBOX).toString()).doesNotContain(pending+"\"");
+        var plans = consumer.get(INBOX);
+        assertThat(plans.get("items").get(0).get("chave").asText()).isEqualTo("PLANO-"+plan);
+        var all = Map.of("utilizadorId",plans.get("utilizadorId").asText(),"todas",true);
+        assertThat(consumer.post(INBOX+"/leituras",all).statusCode()).isEqualTo(204);
+        assertThat(consumer.get(INBOX+"?resumo=true").get("naoLidas").asLong()).isZero();
+        assertThat(consumer.get(INBOX).get("items").get(0).get("lida").asBoolean()).isTrue();
+        assertThat(commercial.get(INBOX).get("items").get(0).get("lida").asBoolean()).isFalse();
+    }
+
     @Test
     void publicationOrderUsesDatesAndProductSelectionIsExact() throws Exception {
         String first=rev(create()), second=rev(create());
@@ -155,6 +183,8 @@ class PlanWorkflowTests {
             response(approver.post(path(r,"devolucao"),Map.of("versaoEsperada",1,"motivo",reason)),422);
         }
         var returned=response(approver.post(path(r,"devolucao"),Map.of("versaoEsperada",1,"motivo"," Rever campanha. ")),200);
+        assertThat(admin.get(INBOX).get("items").get(0).get("chave").asText()).isEqualTo("DEVOLUCAO-"+r);
+        assertThat(planner.get(INBOX).toString()).doesNotContain("DEVOLUCAO-"+r+"\"");
         assertThat(returned.get("estado").asText()).isEqualTo("DEVOLVIDA");assertThat(returned.get("versao").asInt()).isEqualTo(2);
         assertThat(returned.get("decididoEm").isNull()).isFalse();
         assertThat(jdbc.queryForObject("SELECT motivo FROM evento_revisao WHERE revisao_id=? AND tipo='DEVOLUCAO'",String.class,Long.valueOf(r))).isEqualTo("Rever campanha.");
@@ -184,6 +214,8 @@ class PlanWorkflowTests {
     void inheritedAdjustmentsAlsoPreventApprovalAcrossMultipleCopies()throws Exception {
         var scenario=create();String root=rev(scenario);response(dual.post(path(root,"ajustes"),adjustment(0)),201);
         var child=copy(planner,scenario,root,1,null);var grandchild=copy(admin,scenario,child.get("id").asText(),0,null);String r=grandchild.get("id").asText();submit(r,0);
+        assertThat(dual.get(INBOX).toString()).doesNotContain("APROVACAO-"+r+"\"");
+        assertThat(other.get(INBOX).get("items").get(0).get("chave").asText()).isEqualTo("APROVACAO-"+r);
         assertThat(grandchild.get("totalAjustesLocais").asInt()).isZero();
         response(dual.post(path(r,"aprovacao"),version(1)),403);approve(r,1);
     }

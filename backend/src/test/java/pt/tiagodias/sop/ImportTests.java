@@ -148,6 +148,8 @@ class ImportTests {
         var response = admin.upload(valid() + row("SKU-IMPORT", "2025-01", "VENDAS", "20", "un"));
         assertThat(response.statusCode()).isEqualTo(422); String id = lotId(response);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM observacao WHERE lote_id=?", Integer.class, Long.valueOf(id))).isZero();
+        assertThat(json.readTree(admin.get("/api/v1/notificacoes").body()).get("items").get(0).get("chave").asText()).isEqualTo("IMPORTACAO-"+id);
+        assertThat(login("planeador@imports.test").get("/api/v1/notificacoes").body()).doesNotContain("IMPORTACAO-"+id+"\"");
         var errors = json.readTree(admin.get("/api/v1/lotes/" + id + "/erros").body());
         assertThat(errors.get("items").get(0).get("codigo").asText()).isEqualTo("CHAVE_DUPLICADA");
         assertThat(errors.get("items").get(0).get("numeroLinha").asInt()).isEqualTo(3);

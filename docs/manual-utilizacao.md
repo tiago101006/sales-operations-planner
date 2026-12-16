@@ -26,6 +26,20 @@ Uma conta pode ter vários papéis. Ser administrador, por si só, não permite 
 O aprovador não pode decidir uma revisão criada por si nem uma que conserve ajustes
 seus. O backend verifica estas condições mesmo que o endereço seja aberto diretamente.
 
+## Centro de notificações
+
+O sino no topo indica quantas notificações tens por ler. Abre o painel para
+consultar **Todas** ou apenas as que estão **Por ler**, da mais recente para
+a mais antiga. Ao abrir uma notificação, vais diretamente ao registo em causa.
+
+* Todos os perfis recebem avisos de planos publicados e das suas próprias análises concluídas.
+* Os planeadores e administradores veem os erros das suas importações e as devoluções de revisões que criaram ou enviaram.
+* Os aprovadores veem os pedidos sobre os quais podem decidir. O pedido sai da lista assim que alguém toma uma decisão.
+
+**Marcar todas como lidas** abrange todas as páginas da tua conta. Ler um
+pedido não o aprova. A primeira abertura inclui os registos anteriores.
+O contador é atualizado periodicamente durante a utilização e ao abrir o painel.
+
 ## A minha conta
 
 Selecionar o nome ou avatar no topo da aplicação para abrir **A minha conta**.

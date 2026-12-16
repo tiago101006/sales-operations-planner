@@ -1,6 +1,7 @@
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
 import { forecastPreset, modelDetail } from './model-comparison.mjs';
+import { inboxButton, mountInbox } from './notifications.mjs';
 import { mountTables } from './table-controls.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
@@ -28,6 +29,7 @@ const writer = () => role(state.user, 'ADMIN', 'PLANEADOR');
 const internal = () => role(state.user, 'ADMIN', 'PLANEADOR', 'COMERCIAL', 'APROVADOR');
 const approver = () => role(state.user, 'APROVADOR');
 let epoch = 0, dialogContext = null, noticeTimer;
+let inbox;
 let disposeInsight = () => {};
 let disposeCharts = () => {};
 let activeChartPoint = null, touchedChartPoint = null;
@@ -154,6 +156,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  inbox?.dispose();inbox = null;
   disposeTables();
   disposeInsight();disposeInsight = () => {};
   disposeCharts();disposeCharts = () => {};
@@ -210,6 +213,7 @@ function shell() {
         <span class="workspace-label">Planeamento estratégico</span>
         <div class="account">
           ${themeButton({ compact: true })}
+          ${inboxButton()}
           <a class="account-link" href="#/conta" data-nav="conta" aria-label="A minha conta" title="A minha conta">
             ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span>
           </a>
@@ -232,6 +236,11 @@ function shell() {
       <footer class="app-footer"><span>NexoPlan</span><span>Planeamento estratégico de vendas e operações</span></footer>
     </div>
   </div>`;
+  inbox?.dispose();
+  inbox = mountInbox(root.querySelector('.inbox'), {
+    api, userId: state.user.id, notify, closeMenu: () => setNavigation(false),
+    resetSession: () => logoutView('A conta mudou. Volta a entrar para continuar.')
+  });
 }
 function updateAccountPhoto(hasPhoto) {
   state.user.temFoto = hasPhoto;
@@ -313,7 +322,7 @@ async function render({ pagination, preserveFocus } = {}) {
     if (current.name === 'analise') {
       const start = state.insightStartId === current.id;
       delete state.insightStartId;
-      disposeInsight = mountInsightPage(main, { api, assessment: state.insightAssessment, initial: state.insightReport, ...state.insightOptions, start, settleLayout: disclosures.finish });
+      disposeInsight = mountInsightPage(main, { api, assessment: state.insightAssessment, initial: state.insightReport, ...state.insightOptions, start, onComplete: inbox.refresh, settleLayout: disclosures.finish });
     }
     if (interaction) {
       window.scrollTo({ top: scrollTop, behavior: 'instant' });
@@ -730,6 +739,7 @@ document.addEventListener('submit', async event => {
       notify('Palavra-passe alterada. Volta a entrar com a nova palavra-passe.', 'success');
     } else if (form.id === 'command-form') {
       const result = await command(form, context);
+      if (['approve', 'return', 'submit'].includes(context.kind)) inbox?.refresh();
       closeDialog();notify(result.message, 'success');
       if (result.photoRemoved) updateAccountPhoto(false);
       else if (result.route) navigate(result.route);
@@ -740,6 +750,7 @@ document.addEventListener('submit', async event => {
     if (form.isConnected) {
       formError(form, error);
       if (error.problem?.loteId) {
+        inbox?.refresh();
         const link = document.createElement('a');link.href = '#/lote/' + encodeURIComponent(error.problem.loteId);link.textContent = 'Consultar os diagnósticos do lote #' + error.problem.loteId;link.className = 'btn small';link.dataset.action = 'lot-errors';form.querySelector('.form-error').append(document.createElement('br'), link);
       }
     }
@@ -829,6 +840,18 @@ document.addEventListener('click', async event => {
       case 'remove-account-photo':
         formHtml('account-photo-remove', 'Remover foto', '<p class="info form-span">As tuas iniciais voltam a aparecer no avatar.</p>', 'Confirmar remoção', {}, 'danger');
         break;
+      case 'copy-checksum': {
+        const code = target.closest('.lot-checksum').querySelector('code');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          notify('Código SHA-256 copiado.', 'success');
+        } catch {
+          if (!code.isConnected) break;
+          window.getSelection().selectAllChildren(code);
+          notify('Selecionámos o código. Usa a opção Copiar do teu dispositivo.');
+        }
+        break;
+      }
       case 'copy-invitation': {
         const input = modal.querySelector('[name=invitationLink]');
         try { await navigator.clipboard.writeText(input.value);notify('Link copiado.', 'success'); }
