@@ -151,6 +151,24 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void simulationUsesFrozenPlanAndKeepsItsSourceOnRecalculation() throws Exception {
+        String original=rev(create());
+        response(admin.post(path(original,"ajustes"),adjustment(0)),201);
+        submit(original,1);
+        String plan=approve(original,2).get("planoId").asText();
+        var body=new HashMap<String,Object>(Map.of("execucaoId",execution,"planoOrigemId",plan,
+                "nome","Simulação","tipo","PERSONALIZADO","fator","1.2","pressupostos",Map.of("descricao","Teste")));
+        var scenario=response(admin.post("/api/v1/cenarios",body),201);
+        assertThat(revision(rev(scenario)).get("estado").asText()).isEqualTo("RASCUNHO");
+        assertThat(admin.get(path(rev(scenario),"linhas")).get("items").get(0).get("quantidadeFinal").asText()).isEqualTo("144.0000");
+        var revised=copy(admin,scenario,rev(scenario),0,"0.9");
+        assertThat(admin.get(path(revised.get("id").asText(),"linhas")).get("items").get(0).get("quantidadeFinal").asText()).isEqualTo("108.0000");
+        assertThat(consumer.get("/api/v1/planos/"+plan+"/linhas").get("items").get(0).get("quantidade").asText()).isEqualTo("120.0000");
+        body.put("planoOrigemId",Long.MAX_VALUE);
+        response(admin.post("/api/v1/cenarios",body),422);
+    }
+
+    @Test
     void submitsFreezesAndPublishesExactSnapshotOnce()throws Exception {
         var scenario=create();String r=rev(scenario);
         assertThat(revision(r).get("submetidoEm").isNull()).isTrue();

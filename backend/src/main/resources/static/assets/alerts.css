@@ -36,3 +36,16 @@
   .alert-pages{justify-content:space-between;gap:4px;font-size:12px}
 }
 .inbox-alerts small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+
+@media (prefers-reduced-motion:no-preference){
+ .alert-center .alert-levels button{transition:background-color .18s,color .18s,box-shadow .18s}
+ .alert-center .alert-levels strong{transition:transform .18s}
+ .alert-center .alert-levels [aria-pressed=true] strong{transform:translateY(-2px)}
+ .alert-row{animation:alert-arrive .24s ease-out backwards;transition:background-color .18s}
+ .alert-row:nth-child(2){animation-delay:35ms}
+ .alert-row:nth-child(3){animation-delay:70ms}
+ .alert-row:nth-child(n+4){animation-delay:100ms}
+ .alert-tools details[open] p{animation:alert-arrive .18s ease-out}
+}
+@media(hover:hover){.alert-row:hover{background:var(--hover)}}
+@keyframes alert-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

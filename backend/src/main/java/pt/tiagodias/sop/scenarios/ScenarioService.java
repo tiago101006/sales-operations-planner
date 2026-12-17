@@ -69,18 +69,36 @@ public class ScenarioService {
     private long event(long revision,String type,long author,String reason) {
         return insert("INSERT INTO evento_revisao(revisao_id,tipo,autor_id,motivo) VALUES (?,?,?,?)",revision,type,author,reason);
     }
+    private List<Row> calculateRows(long execution,Long plan,BigDecimal factor) {
+        String sql=plan==null
+                ? "SELECT produto_id,periodo,quantidade_base FROM linha_previsao WHERE execucao_id=?"
+                : """
+                  SELECT l.produto_id,l.periodo,l.quantidade_aprovada AS quantidade_base
+                  FROM linha_plano l JOIN plano_publicado p ON p.id=l.plano_id
+                  JOIN revisao_cenario r ON r.id=p.revisao_id
+                  WHERE r.execucao_id=? AND p.id=? AND r.estado='APROVADA'
+                  """;
+        return jdbc.query(sql+" ORDER BY produto_id,periodo",(rs,n)->{
+            var base=rs.getBigDecimal("quantidade_base");
+            var value=calculate(base,factor);
+            return new Row(rs.getLong("produto_id"),rs.getDate("periodo").toLocalDate(),base,value,value);
+        },plan==null ? new Object[]{execution} : new Object[]{execution,plan});
+    }
+
     public CenarioCriado create(CreateCenario request,String email) {
         if(!content(request.nome()) || !content(request.pressupostos().descricao())) { throw invalid("Nome e pressupostos exigem conteúdo."); }
         factor(request.tipo(),request.fator());
         var execution=forecasts.get(request.execucaoId());
         if(!execution.estado().equals("CONCLUIDA") || execution.totalLinhas()==0) { throw conflict("A execução deve estar concluída e conter previsões."); }
-        var source=jdbc.query("SELECT * FROM linha_previsao WHERE execucao_id=? ORDER BY produto_id,periodo",(rs,n)->{
-            var base=rs.getBigDecimal("quantidade_base");var value=calculate(base,request.fator());
-            return new Row(rs.getLong("produto_id"),rs.getDate("periodo").toLocalDate(),base,value,value);
-        },request.execucaoId());
+        var source=calculateRows(request.execucaoId(),request.planoOrigemId(),request.fator());
+        if(source.size()!=execution.totalLinhas()) { throw invalid("O plano não corresponde à previsão indicada."); }
         long author=author(email);
         long scenario=insert("INSERT INTO cenario(execucao_id,nome,tipo,criado_por) VALUES (?,?,?,?)",request.execucaoId(),request.nome().strip(),request.tipo().name(),author);
-        String assumptions=json.writeValueAsString(Map.of("descricao",request.pressupostos().descricao().strip(),"herdaAjustes",false));
+        var metadata=new LinkedHashMap<String,Object>();
+        metadata.put("descricao",request.pressupostos().descricao().strip());
+        metadata.put("herdaAjustes",false);
+        if(request.planoOrigemId()!=null) { metadata.put("planoOrigemId",request.planoOrigemId().toString()); }
+        String assumptions=json.writeValueAsString(metadata);
         long revision=insert("INSERT INTO revisao_cenario(cenario_id,execucao_id,numero,fator,pressupostos,criado_por) VALUES (?,?,1,?,?,?)",scenario,request.execucaoId(),request.fator().setScale(6),assumptions,author);
         lines(revision,request.execucaoId(),source);
         event(revision,"CRIACAO",author,"Cenário criado a partir da execução "+request.execucaoId());
@@ -97,15 +115,17 @@ public class ScenarioService {
         boolean inherit=newFactor.compareTo(original.factor())==0;
         String description=request.pressupostos()==null?original.assumptions().path("descricao").asText():request.pressupostos().descricao();
         if(!content(description)) { throw invalid("Os pressupostos exigem conteúdo."); }
-        var rows=jdbc.query("SELECT l.*,b.quantidade_base FROM linha_cenario l JOIN linha_previsao b ON b.execucao_id=l.execucao_id AND b.produto_id=l.produto_id AND b.periodo=l.periodo WHERE l.revisao_id=? ORDER BY l.produto_id,l.periodo",(rs,n)->{
+        Long plan=original.assumptions().has("planoOrigemId") ? Long.valueOf(original.assumptions().get("planoOrigemId").asText()) : null;
+        var rows=!inherit ? calculateRows(original.execution(),plan,newFactor) : jdbc.query("SELECT l.*,b.quantidade_base FROM linha_cenario l JOIN linha_previsao b ON b.execucao_id=l.execucao_id AND b.produto_id=l.produto_id AND b.periodo=l.periodo WHERE l.revisao_id=? ORDER BY l.produto_id,l.periodo",(rs,n)->{
             var base=rs.getBigDecimal("quantidade_base");
-            var calculated=inherit?rs.getBigDecimal("quantidade_calculada"):calculate(base,newFactor);
-            var value=inherit?rs.getBigDecimal("quantidade_final"):calculated;
+            var calculated=rs.getBigDecimal("quantidade_calculada");
+            var value=rs.getBigDecimal("quantidade_final");
             return new Row(rs.getLong("produto_id"),rs.getDate("periodo").toLocalDate(),base,calculated,value);
         },original.id());
         if(rows.isEmpty()) { throw conflict("A revisão de origem não contém linhas."); }
         var assumptions=new LinkedHashMap<String,Object>();
         assumptions.put("descricao",description.strip());assumptions.put("herdaAjustes",inherit);
+        if(plan!=null) { assumptions.put("planoOrigemId",plan.toString()); }
         assumptions.put("versaoOrigemCopiada",original.version());
         if(inherit) { assumptions.put("ajusteOrigemAteId",jdbc.queryForObject("SELECT COALESCE(MAX(id),0) FROM ajuste",Long.class).toString()); }
         int number=jdbc.queryForObject("SELECT COALESCE(MAX(numero),0)+1 FROM revisao_cenario WHERE cenario_id=?",Integer.class,scenario);

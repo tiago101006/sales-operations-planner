@@ -13,7 +13,7 @@ public final class ScenarioDtos {
     public record Pressupostos(@NotBlank @Size(max=2000) String descricao) {}
     public record CreateCenario(@NotNull @Positive Long execucaoId,@NotBlank @Size(max=120) String nome,
             @NotNull TipoCenario tipo,@NotNull @DecimalMin("0") @Digits(integer=6,fraction=6) BigDecimal fator,
-            @NotNull @Valid Pressupostos pressupostos) {}
+            @NotNull @Valid Pressupostos pressupostos,@Positive Long planoOrigemId) {}
     public record CreateRevisao(@NotNull @Positive Long revisaoOrigemId,@NotNull @PositiveOrZero Long versaoOrigemEsperada,
             @DecimalMin("0") @Digits(integer=6,fraction=6) BigDecimal fator,@Valid Pressupostos pressupostos) {}
     public record CreateAjuste(@NotNull @Positive Long produtoId,

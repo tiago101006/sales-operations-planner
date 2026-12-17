@@ -467,3 +467,53 @@ test('prioridade da rutura distingue episódios pontuais, frequentes e críticos
     assert.equal(alert?.level, level);
   }
 });
+
+import { simulate, simulator } from '../backend/src/main/resources/static/assets/simulator.mjs';
+
+const simulationRows = ['2025-12','2026-01','2026-02'].map(periodo =>
+  ({ periodo, quantidade:'100.0000', produto:'A', produtoId:'1', unidade:'un' }));
+
+test('a simulação neutra mantém as quantidades aprovadas', () => {
+  const result = simulate(simulationRows);
+  assert.equal(result.planned, 300);
+  assert.equal(result.total, result.planned);
+  assert.equal(result.made, result.planned);
+  assert.equal(result.shortage, 0);
+  assert.equal(result.first, undefined);
+});
+
+test('procura, produção e reserva inicial determinam o primeiro mês em falta', () => {
+  const result = simulate(simulationRows, { demand:20, production:-10, days:15 });
+  assert.equal(result.opening, 50);
+  assert.equal(result.total, 360);
+  assert.equal(result.made, 270);
+  assert.equal(result.first.period, '2026-01');
+  assert.equal(result.shortage, 40);
+  assert.equal(result.balance, 0);
+});
+
+test('a entrega atrasada passa de ano e não apaga ruturas anteriores', () => {
+  const result = simulate(simulationRows, { period:'2025-12', delay:1 });
+  assert.deepEqual(result.months.map(m=>m.received), [0,200,100]);
+  assert.equal(result.shortage,100);
+  assert.equal(result.balance,100);
+  assert.equal(result.pending,0);
+  const late = simulate(simulationRows, { period:'2026-02', delay:1 });
+  assert.equal(late.pending,100);
+  assert.equal(late.balance,0);
+  assert.equal(late.shortage,100);
+});
+
+test('arredonda a quatro casas e permite suspender toda a produção', () => {
+  const result = simulate([{periodo:'2025-01',quantidade:'0.0005'}],{demand:10,production:-100});
+  assert.equal(result.total,0.0006);
+  assert.equal(result.made,0);
+  assert.equal(result.shortage,0.0006);
+});
+
+test('o simulador respeita permissões e trata a falta de planos', async () => {
+  const api = {all:async path=>path === '/planos' ? [{id:'1'}] : simulationRows};
+  assert.doesNotMatch((await simulator(api,'1',false,'')).html,/Guardar cenário/);
+  assert.match((await simulator(api,'1',true,'')).html,/Guardar cenário/);
+  assert.match(await simulator({all:async()=>[]},undefined,false,''),/Ainda não há planos/);
+});

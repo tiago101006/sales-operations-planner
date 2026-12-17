@@ -1,0 +1,52 @@
+.simulation{--sim-gap:clamp(20px,3vw,54px)}
+.sim-source,.sim-title,.sim-tabs,.sim-cost,.sim-save>div:first-of-type,.sim-risk button{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sim-source{padding:16px 0;border-block:1px solid var(--rule);margin-bottom:28px;color:var(--muted)}
+.sim-source label{display:flex;align-items:center;gap:14px;white-space:nowrap;max-width:100%}
+.sim-source .btn{margin-left:auto}
+.sim-layout{display:grid;grid-template-columns:minmax(265px,24%) minmax(0,1fr);gap:var(--sim-gap);align-items:start}
+.sim-controls{background:var(--wash);padding:24px;border-radius:12px}
+.sim-controls p,.sim-save p,.sim-risk p,.sim-cost div{color:var(--muted);font-size:14px;margin:6px 0 0}
+.sim-controls details{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule);font-size:14px}
+.sim-controls summary{cursor:pointer;color:var(--green)}
+.sim-controls label.sim-slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;margin:18px 0 0;font-size:15px}
+.sim-slider output{color:var(--green);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.sim-controls input[type=range]{grid-column:1/-1;min-height:32px;margin:0;padding:0;accent-color:var(--primary);cursor:pointer;background:none;border:0}
+.sim-title{justify-content:space-between}
+.sim-title select{width:auto;max-width:100%}
+.sim-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0 24px;padding:18px 0;border-block:1px solid var(--line)}
+.sim-metrics strong{display:block;font:500 clamp(23px,2.1vw,36px)/1.2 STIX,serif;overflow-wrap:anywhere;margin-top:6px}
+.sim-metrics strong small,.sim-risk small{font:500 14px 'DM Sans',sans-serif}
+.sim-bad strong{color:var(--bad)}
+.sim-good strong{color:var(--green)}
+.sim-tabs{gap:4px}
+.sim-tabs button{font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;color:var(--muted)}
+.sim-tabs button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+.sim-tabs button:hover{background:var(--hover)}
+.sim-plot{margin-top:12px}
+.sim-plot .month-canvas .chart-lines{clip-path:none;animation:none}
+.sim-plot .month-plot{max-height:300px}
+.sim-advice p{margin:12px 0}
+.sim-cost,.sim-save>div:first-of-type{align-items:flex-end}
+.sim-cost label,.sim-save label{flex:1;min-width:min(100%,210px)}
+.sim-cost div{flex:2;min-width:min(100%,230px);overflow-wrap:anywhere}
+.sim-cost strong{color:var(--ink)}
+.sim-risk,.sim-save{margin-top:32px;border-top:2px solid var(--ink);padding-top:18px}
+.sim-risk>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:0 24px;margin-top:12px;max-height:260px;overflow:auto}
+.sim-risk button{padding:14px 4px;gap:8px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:14px;text-align:left;overflow-wrap:anywhere}
+.sim-risk button strong{color:var(--bad)}
+.sim-risk button svg{margin-left:auto;color:var(--green)}
+.sim-risk button:hover{background:var(--hover)}
+.sim-save>div:first-of-type{margin-top:18px;max-width:760px}
+@media(max-width:900px){
+ .sim-layout{grid-template-columns:minmax(0,1fr)}
+ .sim-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;padding:18px}
+ .sim-controls :is(h2,p,details){grid-column:1/-1}
+}
+@media(max-width:560px){
+ .sim-metrics{grid-template-columns:1fr 1fr}
+ .sim-controls{grid-template-columns:minmax(0,1fr)}
+ .sim-controls label.sim-slider{margin-top:8px}
+ .sim-source label{display:grid;width:100%;gap:6px;white-space:normal;grid-template-columns:minmax(0,1fr)}
+ .sim-tabs button{font-size:13px;padding:8px}
+ .sim-source{gap:8px;font-size:13px}
+}
