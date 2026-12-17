@@ -195,6 +195,12 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     historyId = (await (await response).json()).id;
     await expect(page).toHaveURL(new RegExp('#/lote/' + historyId + '$'));
     await expect(page.getByText('Validado', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Qualidade dos dados', exact: true }).click();
+    const trend = page.locator('.quality-trend .month-canvas');
+    await trend.scrollIntoViewIfNeeded();
+    await expect(trend).toHaveClass(/in-view/);
+    await expect(trend.locator('.chart-lines')).toHaveCSS('clip-path', 'none');
+    await page.getByRole('link', { name: 'Ver lote', exact: true }).click();
     const lotSearch = page.locator('[data-search-key="lotRows"]');
     await lotSearch.getByLabel('Pesquisar nesta tabela').fill('Produto de ensaio');
     await lotSearch.getByLabel('Mês inicial').fill('2020-01');

@@ -54,10 +54,19 @@ function traces(values, index, x, y, shade, main) {
     <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${markers}</g>`;
 }
 
-function plot(periods, series, values, primary, linked, id) {
+function plot(periods, series, values, primary, linked, id, percentage) {
   const shade = 'chart-shade-' + id;
   const flat = values.every(n => n === values[0]);
-  const { min, max, step, ticks } = chartScale(values, { intervals: 5.5, padding: flat ? .5 : .04 });
+  const scale = chartScale(values, { intervals: 5.5, padding: flat ? .5 : .04 });
+  if (percentage && scale.max > 100) {
+    // Anchor the upper tick at 100 without flattening small changes in quality.
+    const bottom = Math.max(0, 100 - Math.ceil((100-scale.min)/scale.step)*scale.step);
+    scale.min = bottom;
+    scale.max = 100;
+    scale.step = (100-bottom)/5;
+    scale.ticks = Array.from({length:6}, (_, i) => bottom + i*scale.step);
+  }
+  const { min, max, step, ticks } = scale;
   const tick = tickFormatter(step);
   const x = i => (i + .5) * 100 / periods.length;
   const y = v => (max - Number(v)) * 100 / (max - min);
@@ -99,7 +108,7 @@ export function monthChart(points, unit) {
 }
 
 export function lineChart(periods, series, description = 'Quantidades por mês', {
-  linked = false, unit, primary = series.length - 1,
+  linked = false, unit, percentage = false, primary = series.length - 1,
 } = {}) {
   const heading = linked
     ? `<h2>${esc(description)}${unit ? ` <small>em ${unit === 'un' ? 'unidades' : esc(unit)}</small>` : ''}</h2>`
@@ -123,7 +132,7 @@ export function lineChart(periods, series, description = 'Quantidades por mês',
       ${linked ? `<button type="button" class="plot-size" title="Ampliar gráfico" aria-label="Ampliar gráfico">${icon('expand', 18)}</button>` : ''}
     </div>
     <div class="legend month-keys" role="group" aria-label="Séries visíveis no gráfico">${keys}</div>
-    ${plot(periods, series, values, primary, linked, id)}
+    ${plot(periods, series, values, primary, linked, id, percentage)}
     ${linked ? '' : `<div class="chart-tooltip" id="chart-tooltip-${id}" role="tooltip" hidden>
       <span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div>
     </div>`}

@@ -93,6 +93,16 @@ Um lote é um snapshot completo do seu tipo. Para corrigir um anterior, selecion
 esse lote no formulário e enviar o snapshot corrigido completo. O anterior permanece
 conservado; não enviar apenas as linhas alteradas como se fossem uma atualização.
 
+### Verificar a qualidade do histórico
+
+Em **Qualidade**, escolhe um histórico validado e a série de vendas ou consumo. Também podes abrir a análise a partir das importações. A janela abrange até 24 meses e termina no mês mais recente da série. Cada produto entra no cálculo a partir do seu primeiro registo. Uma quantidade zero conta como registo.
+
+O índice é a média das pontuações dos produtos. Cada produto recebe até 60 pontos pela proporção de meses com registo e até 20 pela proporção de registos sem valores atípicos. Sem registos na janela, recebe zero. Os últimos três meses completos valem 10 pontos para a média móvel. Pelo menos seis meses consecutivos desde a primeira observação da janela até ao fim valem outros 10 para o ETS. O gráfico recalcula o índice até cada mês da janela. A cobertura mensal indica quantos dos produtos já iniciados têm registo nesse mês, em percentagem.
+
+A partir de oito observações, os limites são Q1 − 1,5 × (Q3 − Q1) e Q3 + 1,5 × (Q3 − Q1). Os quartis são as medianas das duas metades da amostra ordenada, excluindo o elemento central quando o total é ímpar. Com menos de oito observações, não há penalização por anomalias. Uma campanha pode justificar um pico. A pontuação não garante que os dados estejam corretos nem que a previsão seja precisa.
+
+Abre uma linha para consultar os meses e as quantidades a confirmar. Os perfis de administração e planeamento podem escolher **Corrigir lote** para importar uma versão completa ou **Gerar previsão** para usar o histórico, a série e o último mês analisado. A previsão continua a verificar a disponibilidade dos dados à data de corte.
+
 ## 3. Gerar a previsão base
 
 No detalhe de um histórico validado, usar **Gerar previsão** para levar esse lote

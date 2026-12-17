@@ -100,6 +100,32 @@ class ImportTests {
     }
 
     @Test
+    void qualitySeparatesSeriesAndFlagsOnlySuspectMonths() throws Exception {
+        var csv=new StringBuilder(HEADER);
+        for(int i=1;i<=9;i++) {
+            if(i!=5) csv.append(row("SKU-IMPORT","2024-0"+i,"VENDAS",i==9?"300":"10","un"));
+            csv.append(row("SKU-IMPORT","2024-0"+i,"CONSUMO","0","un"));
+        }
+        var path="/api/v1/lotes/"+lotId(admin.upload(csv.toString()))+"/qualidade";
+        assertThat(login("consumidor@imports.test").get(path).statusCode()).isEqualTo(403);
+        var report=json.readTree(login("comercial@imports.test").get(path).body());
+        assertThat(report.size()).isEqualTo(2);
+        var sales=report.get(0);
+        assertThat(sales.get("serie").asText()).isEqualTo("VENDAS");
+        var product=sales.get("produtos").get(0);
+        assertThat(product.get("lacunas").get(0).asText()).isEqualTo("2024-05");
+        assertThat(product.get("atipicos").get(0).get("periodo").asText()).isEqualTo("2024-09");
+        assertThat(product.get("mediaMovel").asBoolean()).isTrue();
+        assertThat(product.get("ets").asBoolean()).isFalse();
+        assertThat(sales.get("evolucao").get(4).get("cobertura").asDouble()).isZero();
+        assertThat(sales.get("evolucao").get(8).get("indice").asDouble()).isEqualTo(product.get("indice").asDouble());
+        var consumption=report.get(1).get("produtos").get(0);
+        assertThat(consumption.get("indice").asDouble()).isEqualTo(100);
+        assertThat(consumption.get("atipicos").size()).isZero();
+        assertThat(consumption.get("ets").asBoolean()).isTrue();
+    }
+
+    @Test
     void filtersAcrossPagesWithLiteralSearchAndValidatedMonthRange() throws Exception {
         var content=new StringBuilder(HEADER);
         for(int i=0;i<24;i++) content.append(row("SKU-IMPORT",java.time.YearMonth.of(2023,1).plusMonths(i).toString(),"VENDAS",Integer.toString(100+i),"un"));
@@ -147,6 +173,7 @@ class ImportTests {
     void rejectsDuplicateAndPublishesNoPartialData() throws Exception {
         var response = admin.upload(valid() + row("SKU-IMPORT", "2025-01", "VENDAS", "20", "un"));
         assertThat(response.statusCode()).isEqualTo(422); String id = lotId(response);
+        assertThat(admin.get("/api/v1/lotes/"+id+"/qualidade").statusCode()).isEqualTo(409);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM observacao WHERE lote_id=?", Integer.class, Long.valueOf(id))).isZero();
         assertThat(json.readTree(admin.get("/api/v1/notificacoes").body()).get("items").get(0).get("chave").asText()).isEqualTo("IMPORTACAO-"+id);
         assertThat(login("planeador@imports.test").get("/api/v1/notificacoes").body()).doesNotContain("IMPORTACAO-"+id+"\"");

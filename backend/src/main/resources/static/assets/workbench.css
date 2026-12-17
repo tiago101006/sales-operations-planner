@@ -328,7 +328,7 @@
 .trace-point.current>:is(rect,circle){scale:1.35}
 .trace-series.hidden-trace{opacity:0}
 @media screen and (prefers-reduced-motion:no-preference){
- .month-canvas:not(.in-view) .chart-lines{clip-path:inset(0 100% 0 0)}
+ [data-chart-view] .month-canvas:not(.in-view) .chart-lines{clip-path:inset(0 100% 0 0)}
  .month-canvas.in-view .chart-lines{animation:reveal 1.4s cubic-bezier(.25,.35,.32,1) backwards}
  .trace-series,.trace-point,.month-keys button{transition:opacity .16s,background-color .16s}
  .trace-point :is(rect,circle){transition:scale .18s ease-out}

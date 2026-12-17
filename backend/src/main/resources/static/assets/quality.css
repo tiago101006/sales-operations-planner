@@ -1,0 +1,41 @@
+.quality-controls,.quality-overview{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:18px;margin-bottom:24px}
+.quality-controls label,.quality-overview section{min-width:0}
+.quality-overview{grid-template-columns:minmax(310px,2fr) minmax(0,3fr);gap:clamp(24px,4vw,70px);border-top:2px solid var(--ink);padding-top:22px;margin-bottom:0}
+.quality-summary>strong{display:block;color:var(--green);font:500 clamp(62px,6vw,102px)/1 var(--heading);letter-spacing:-.05em;margin:22px 0 0}
+.quality-summary p,.quality-help p,.quality-row p,.quality-row small,.quality-head,.quality-products .actions span{color:var(--muted)}
+.quality-summary p{margin:0}
+.quality-summary dl{margin:24px 0 16px}
+.quality-summary dl div,.quality-trend>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quality-summary dl div{border-top:1px solid var(--line);padding:11px 0}
+.quality-summary dd{margin:0;font-weight:700;white-space:nowrap}
+.quality-trend>div:first-child{margin-bottom:10px;flex-wrap:wrap}
+.quality-trend a,.quality-row a{font-size:14px;font-weight:650}
+.quality-trend .month-axis{height:185px;min-height:0}
+.quality-help{margin:0 0 28px;padding:12px 0;border-top:1px solid var(--line)}
+.quality-help p,.quality-row p{max-width:85ch;line-height:1.6;margin:8px 0}
+.quality-products{border-top:2px solid var(--ink);padding-top:18px}
+.quality-products h2{margin-bottom:16px}
+.quality-head,.quality-row summary{display:grid;grid-template-columns:1.3fr .5fr 1.5fr 1fr 16px;gap:18px;align-items:center;padding:14px 8px;overflow-wrap:anywhere}
+.quality-head{font-size:14px;font-weight:600;background:var(--wash);border-top:1px solid var(--rule)}
+.quality-row{border-bottom:1px solid var(--line)}
+.quality-row summary{color:var(--text);font-size:15px;font-weight:450;list-style:none;cursor:pointer}
+.quality-row summary:before{display:none}
+.quality-row summary:after{content:'+';color:var(--green);font-size:20px}
+.quality-row[open] summary:after{content:'−'}
+.quality-row summary:hover,.quality-row[open]{background:var(--hover);text-decoration:none}
+.quality-row small{display:block;font-size:14px}
+.quality-score{font-weight:700}
+.quality-review{color:var(--warn)}
+.quality-ok{color:var(--green)}
+.quality-row>div{padding:0 16px 18px;overflow-wrap:anywhere}
+.quality-products .actions{margin-top:16px}
+.quality-products .actions span{margin-right:auto}
+@media(max-width:850px){
+ .quality-overview{grid-template-columns:minmax(0,1fr);gap:12px}
+ .quality-head{display:none}
+ .quality-row summary{grid-template-columns:1fr auto 16px;gap:5px 12px}
+ .quality-row summary:after{grid-column:3;grid-row:1}
+ .quality-row summary span:nth-child(n+3){grid-column:1/-1;font-size:14px}
+ .quality-row summary span:nth-child(4):before{content:'Métodos com dados suficientes: '}
+}
+@media(max-width:580px){.quality-controls{grid-template-columns:minmax(0,1fr);gap:12px}}

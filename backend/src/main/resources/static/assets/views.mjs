@@ -1,3 +1,4 @@
+import { quality } from './quality.mjs';
 import { calendar } from './calendar.mjs';
 import { simulator } from './simulator.mjs';
 import { alertCenter } from './alerts.mjs';
@@ -190,7 +191,7 @@ export function createViews(ctx) {
 
   async function imports() {
     const data = await page('lots', '/lotes');
-    return heading('', 'Importação de dados', '', newButton('Importar CSV', 'import')) +
+    return heading('', 'Importação de dados', '', '<a class="btn" href="#/qualidade">Qualidade dos dados</a>' + newButton('Importar CSV', 'import')) +
       overviewHelp('Que dados posso importar?', 'Para fazer previsões, importa o histórico de vendas ou consumo.<br>Para avaliar planos, importa a procura real e os dados operacionais.') +
       panel('Lotes recebidos', 'O original e o histórico de cada importação são conservados.', table(['Ficheiro / origem', 'Tipo', 'Registos', 'Estado', 'Recebido', ''], data.items.map(l => [`<strong>${esc(l.nomeFicheiro)}</strong><small>#${esc(l.id)} · ${esc(l.origem)}</small>`, esc(label(l.tipo)), esc(l.totalLinhas), badge(l.estado), esc(date(l.importadoEm)), `<a class="btn small" href="#/lote/${esc(l.id)}">Detalhes</a>`])) + pager(data, 'lots'));
   }
@@ -205,7 +206,7 @@ export function createViews(ctx) {
       headers = ['Produto', 'Mês', 'Solicitadas / satisfeitas', 'Dias observados / sem stock', 'Stock / limite', 'Perdas', 'Disponível'];
       rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), `${q(r.valores.unidades_solicitadas)} / ${q(r.valores.unidades_satisfeitas_no_prazo)}`, `${q(r.valores.dias_observados_com_procura)} / ${q(r.valores.dias_com_procura_sem_stock)}`, `${q(r.valores.stock_fecho)} / ${q(r.valores.limite_stock)}`, q(r.valores.unidades_perdidas), esc(date(r.disponivelEm))]);
     } else { headers = ['Produto', 'Mês', 'Tipo', 'Quantidade', 'Unidade', 'Disponível']; rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), esc(r.tipo), `<span class="num">${q(r.quantidade)}</span>`, esc(r.unidade), esc(date(r.disponivelEm))]); }
-    const forecastAction = lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
+    const forecastAction = lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? `<a class="btn" href="#/qualidade/${esc(lot.id)}">Qualidade dos dados</a>` + newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
     return back('importacoes', 'Importações') + heading('Lote #' + esc(id), esc(lot.nomeFicheiro), 'Origem: ' + esc(lot.origem), badge(lot.estado) + forecastAction) +
       panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<details class="lot-technical">
         <summary>Detalhes técnicos</summary>
@@ -401,5 +402,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

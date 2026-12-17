@@ -106,7 +106,7 @@ function showChartTooltip(point) {
 
 const routes = [
   ['visao', 'Visão geral', 'home', () => true], ['produtos', 'Produtos', 'box', () => true],
-  ['importacoes', 'Importações', 'upload', internal], ['previsoes', 'Previsões', 'trend', internal],
+  ['importacoes', 'Importações', 'upload', internal], ['qualidade', 'Qualidade', 'chart', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
   ['calendario', 'Calendário', 'calendar', () => true],
@@ -248,7 +248,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -505,7 +505,10 @@ async function dialog(kind, data = {}) {
     }
     case 'import': {
       const lots = (await api.all('/lotes')).filter(l => l.estado === 'VALIDADO');
-      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Envia o ficheiro completo do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Usa códigos do catálogo, meses AAAA-MM, ponto decimal e datas em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
+      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Envia o ficheiro completo do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Usa códigos do catálogo, meses AAAA-MM, ponto decimal e datas em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });
+      updateImportFormat();
+      if (data.correction) modal.querySelector('[name=substituiLoteId]').value = data.correction;
+      break;
     }
     case 'model-forecast': {
       const { test, selected } = state.modelComparison;
@@ -527,8 +530,8 @@ async function dialog(kind, data = {}) {
       if (!lots.length) throw new Error('Importa primeiro um histórico validado.');
       const selectedLot = data.history ? lots.find(l => l.id === data.history) : null;
       if (data.history && !selectedLot) throw new Error('Este lote já não está disponível como histórico validado. Escolhe outro na página de previsões.');
-      let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', kind === 'forecast' ? '12' : '3', 'required min="1" max="12"'));
-      if (kind === 'forecast') content += field('Último mês de treino', input('ultimoPeriodoTreino', 'month', lastMonth(), 'required')) + field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.') + field('Método', select('metodo', [['ETS', 'ETS com tendência aditiva'], ['MEDIA_MOVEL', 'Média Móvel recursiva']], 'ETS')) + `<div data-method="MEDIA_MOVEL">${field('Janela da média móvel', input('janela', 'number', '3', 'required min="1" max="36"'))}</div><div data-method="ETS">${field('Máximo de meses de treino ETS', input('historicoMeses', 'number', '24', 'required min="6" max="120"'))}</div><div data-method="ETS">${field('Recurso para séries curtas', select('recurso', [['SEM_RECURSO', 'Assinalar como insuficiente'], ['MEDIA_MOVEL', 'Usar Média Móvel (janela 3)']], 'SEM_RECURSO'))}</div>`;
+      let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], data.series || 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', kind === 'forecast' ? '12' : '3', 'required min="1" max="12"'));
+      if (kind === 'forecast') content += field('Último mês de treino', input('ultimoPeriodoTreino', 'month', data.training || lastMonth(), 'required')) + field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.') + field('Método', select('metodo', [['ETS', 'ETS com tendência aditiva'], ['MEDIA_MOVEL', 'Média Móvel recursiva']], 'ETS')) + `<div data-method="MEDIA_MOVEL">${field('Janela da média móvel', input('janela', 'number', '3', 'required min="1" max="36"'))}</div><div data-method="ETS">${field('Máximo de meses de treino ETS', input('historicoMeses', 'number', '24', 'required min="6" max="120"'))}</div><div data-method="ETS">${field('Recurso para séries curtas', select('recurso', [['SEM_RECURSO', 'Assinalar como insuficiente'], ['MEDIA_MOVEL', 'Usar Média Móvel (janela 3)']], 'SEM_RECURSO'))}</div>`;
       else content += field('Primeiro corte de treino', input('primeiroCorte', 'month', '', 'required')) + field('Último corte de treino', input('ultimoCorte', 'month', '', 'required')) + field('Janela da Média Móvel', input('janelaMediaMovel', 'number', '3', 'required min="1" max="36"')) + field('Máximo de meses ETS', input('historicoEtsMeses', 'number', '24', 'required min="6" max="120"')) + '<div class="info">Cada corte corresponde ao último mês de treino.</div>';
       formHtml(kind, kind === 'forecast' ? 'Gerar previsão' : 'Comparar os modelos', content, kind === 'forecast' ? 'Gerar previsão' : 'Comparar modelos', { historyLots: lots });
       updateHistoryPicker();
@@ -866,7 +869,7 @@ document.addEventListener('click', async event => {
       case 'dialog':
         target.setAttribute('aria-busy', 'true');
         try {
-          await dialog(target.dataset.kind, { execution: target.dataset.execution, plan: target.dataset.plan, history: target.dataset.history });
+          await dialog(target.dataset.kind, { execution: target.dataset.execution, plan: target.dataset.plan, history: target.dataset.history, series: target.dataset.series, training: target.dataset.training, correction: target.dataset.correction });
           if (modal.open) dialogTrigger = target;
         } finally { target.removeAttribute('aria-busy'); }
         break;

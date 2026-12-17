@@ -573,3 +573,31 @@ test('PDF export scopes monitoring to the selected months and uses the existing 
   const invalid = new Api(async () => Response.json({}));
   await assert.rejects(invalid.downloadPdf('planos', 5, { detail: false }), /gerar o PDF/);
 });
+
+test('quality uses only validated history and carries the series and last month into forecasting', async () => {
+  const { quality } = await import('../backend/src/main/resources/static/assets/quality.mjs');
+  const ctx = { writer: () => true, api: {
+    all: async () => [
+      {id:'9',tipo:'HISTORICO',estado:'REJEITADO'},
+      {id:'8',tipo:'REALIZADOS',estado:'VALIDADO'},
+      {id:'7',tipo:'HISTORICO',estado:'VALIDADO',nomeFicheiro:'<histórico>.csv'}
+    ],
+    get: async path => {
+      assert.equal(path, '/lotes/7/qualidade');
+      return ['VENDAS','CONSUMO'].map(serie=>({serie, produtos:[{lacunas:[],atipicos:[],ets:true,mediaMovel:true}],
+        evolucao:[{periodo:'2025-11',indice:100,cobertura:100}]}));
+    }
+  }};
+  const heading = (_, title, subtitle, actions) => title+actions;
+  const { createChartControls } = await import('../backend/src/main/resources/static/assets/chart-controls.mjs');
+  const charts = createChartControls();
+  const { html } = await quality(ctx, undefined, new URLSearchParams('serie=CONSUMO'), heading, charts);
+  assert.match(html, /data-chart-view="0"/);
+  assert.match(html, /data-history="7" data-series="CONSUMO" data-training="2025-11"/);
+  assert.match(html, /&lt;histórico&gt;/);
+  assert.doesNotMatch(html, /<span>101<\/span>/);
+  ctx.writer = () => false;
+  const readOnly = await quality(ctx, '7', new URLSearchParams(), heading, charts);
+  assert.doesNotMatch(readOnly.html, /Gerar previsão|Corrigir lote/);
+  assert.match(await quality(ctx, '9', new URLSearchParams(), heading, charts), /Histórico indisponível/);
+});
