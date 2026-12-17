@@ -1333,6 +1333,11 @@ test('tempos por produto paginam e alteram apenas a seleção entre páginas', a
     view.mount(main);
   });
   const field=name=>page.locator('[data-'+name+']');
+  await field('page-pick').check();
+  await page.locator('[data-patch=hours]').fill('120');
+  page.once('dialog',dialog=>dialog.accept());
+  await field('apply-picks').click();
+  await expect(field('period')).toHaveValue('120');
   await expect(field('product')).toHaveCount(10);
   await field('add').click();
   await field('mark-page').check();
@@ -1385,4 +1390,42 @@ test('a lista de stocks e o plano mensal mantêm-se independentes', async ({page
   await page.locator('input[name=saldo]').fill('300');
   await expect(monthly).toContainText('Excesso');
   await expect(inventory).toContainText('NX-24');
+});
+
+test('planeamento financeiro separa simulação, orçamento e relatório mensal', async ({page})=>{
+  await page.route('**/finance-test',route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await page.goto('/finance-test');
+  await page.evaluate(async()=>{
+    const {financeView}=await import('/assets/finance.mjs');
+    const rows=Array.from({length:12},(_,i)=>({produtoId:String(i+1),produto:'NX-'+(i+1),periodo:'2026-03',unidade:'un',quantidade:'60',quantidadeBase:'50'}));
+    const api={all:path=>path==='/planos'?[{id:'1',revisaoId:'2'}]:rows,get:async path=>path.startsWith('/stocks')?[]:{versao:0}};
+    const view=await financeView({api,writer:()=>true},'1',(a,b,c,actions)=>actions);
+    const main=document.querySelector('main');
+    main.innerHTML=view.html;
+    view.mount(main);
+  });
+  await page.locator('[data-page-pick]').check();
+  await page.locator('[data-fin-next]').click();
+  await page.locator('[data-bulk-key]').first().check();
+  await page.locator('[data-patch=custo]').fill('0');
+  await page.locator('[data-patch=preco]').fill('14.5');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('[data-apply-picks]').click();
+  await expect(page.locator('[data-amount=custo]').first()).toHaveValue('0');
+  await expect(page.locator('[data-amount=custo]').last()).toHaveValue('6');
+  await expect(page.locator('[data-amount=armazenagem]').first()).toHaveValue('0.05');
+  await page.locator('[data-fin-prev]').click();
+  await expect(page.locator('[data-amount=preco]').first()).toHaveValue('14.5');
+  const result=page.locator('[data-fin-compare] tbody tr');
+  await expect(result).toHaveCount(2);
+  await page.locator('[data-shift-cost=price]').press('ArrowRight');
+  await expect(result).toHaveCount(3);
+  await page.locator('[data-fin-clear]').click();
+  await expect(result).toHaveCount(2);
+  await page.locator('[data-fin-next]').click();
+  await expect(page.locator('[data-sku]')).toHaveCount(2);
+  await page.locator('[data-amount=limite]').fill('1');
+  await page.locator('[data-amount=limite]').blur();
+  await expect(page.locator('[data-fin-advice]')).toContainText('Limite ultrapassado');
+  await expect(page.locator('.fin-paper table')).toHaveCount(2);
 });

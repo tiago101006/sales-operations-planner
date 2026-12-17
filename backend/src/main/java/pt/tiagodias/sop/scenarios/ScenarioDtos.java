@@ -16,6 +16,11 @@ public final class ScenarioDtos {
             @NotNull @Valid Pressupostos pressupostos,@Positive Long planoOrigemId) {}
     public record CreateRevisao(@NotNull @Positive Long revisaoOrigemId,@NotNull @PositiveOrZero Long versaoOrigemEsperada,
             @DecimalMin("0") @Digits(integer=6,fraction=6) BigDecimal fator,@Valid Pressupostos pressupostos) {}
+    public record AjusteLinha(@NotNull @Positive Long produtoId,
+            @NotBlank @Pattern(regexp="[1-9][0-9]{3}-(0[1-9]|1[0-2])") String periodo,
+            @NotNull @DecimalMin("0") @Digits(integer=14,fraction=4) BigDecimal quantidade) {}
+    public record AjustesLote(@NotEmpty @Size(max=200) List<@NotNull @Valid AjusteLinha> linhas,
+            @NotBlank @Size(max=1000) String justificacao,@NotNull @PositiveOrZero Long versaoEsperada) {}
     public record CreateAjuste(@NotNull @Positive Long produtoId,
             @NotBlank @Pattern(regexp="[1-9][0-9]{3}-(0[1-9]|1[0-2])") String periodo,
             @NotNull @DecimalMin("0") @Digits(integer=14,fraction=4) BigDecimal quantidade,

@@ -682,3 +682,30 @@ test('as encomendas guardadas abrem o produto correto no calendário e nos alert
   assert.deepEqual(await stockEvents(api),[]);
   assert.match(await stockAlerts(api),/Excesso de 20 un/);
 });
+
+test('orçamento distingue custo das vendas, despesas de reposição e horas extra', async()=>{
+  const {forecastCosts}=await import('../backend/src/main/resources/static/assets/finance.mjs');
+  const rows=[{produtoId:'7',produto:'A',periodo:'2026-03',quantidade:'31.0000',quantidadeBase:'20',unidade:'un'}];
+  const budget={fixos:20,limite:null,encomenda:5,suplemento:3,produtos:{7:{preco:10,custo:4,armazenagem:0.5}}};
+  const policies=new Map([['7',{inicio:'2026-03',saldo:0,prazo:10,reserva:2,cobertura:1}]]);
+  const capacity={centros:[{nome:'A',horas:{'2026-03':30}}],produtos:{7:{centro:0,minutos:60}}};
+  const result=forecastCosts(rows,budget,policies,capacity);
+  assert.deepEqual(result.totals,{sales:31000,direct:12400,storage:100,orders:500,extra:300,fixed:2000,cost:15300,net:15700});
+  assert.equal(result.covered,1);
+  assert.equal(result.items[0].contribution,18000);
+  assert.equal(forecastCosts(rows,budget,policies,capacity,{base:true}).totals.extra,0);
+  assert.equal(forecastCosts(rows,budget,policies,capacity,{volume:-100}).totals.net,-2000);
+  assert.equal(rows[0].quantidade,'31.0000');
+});
+
+test('finanças arredondam ao cêntimo por produto e não duplicam os custos fixos', async()=>{
+  const {forecastCosts}=await import('../backend/src/main/resources/static/assets/finance.mjs');
+  const lines=[1,2].map(produtoId=>({produtoId,periodo:'2026-01',quantidade:'1.0000',unidade:'kg'}));
+  const price={preco:1.005,custo:0.005,armazenagem:0};
+  const inputs={fixos:1,produtos:{1:price,2:price}};
+  const r=forecastCosts(lines,inputs);
+  assert.equal(r.totals.sales,202);
+  assert.equal(r.totals.cost,102);
+  assert.equal(r.totals.net,100);
+  assert.equal(forecastCosts(lines,inputs,new Map(),null,{price:100,cost:100}).totals.net,300);
+});

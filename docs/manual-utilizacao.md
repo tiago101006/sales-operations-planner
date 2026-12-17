@@ -11,7 +11,7 @@ Cada novo login abre a Visão geral do respetivo perfil. Atualizar uma página c
 sessão válida mantém essa página. Terminar sessão antes de trocar de conta.
 
 No computador, a barra superior dá acesso às áreas disponíveis para o teu
-perfil. Passa o rato sobre um grupo para abrir as opções. Com o teclado, usa Enter para abrir e Escape para fechar. **Dados** agrupa produtos, importações e qualidade. **Previsão** reúne as previsões e a comparação de modelos. **Decisão** inclui cenários e planos publicados. Em **Operações** encontras a capacidade, os stocks e o calendário. **Resultados** reúne a monitorização e os alertas. Quando só existe uma opção disponível num grupo, a ligação aparece diretamente na barra. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
+perfil. Passa o rato sobre um grupo para abrir as opções. Com o teclado, usa Enter para abrir e Escape para fechar. **Dados** agrupa produtos, importações e qualidade. **Previsão** reúne as previsões e a comparação de modelos. **Decisão** inclui cenários, planos publicados e planeamento financeiro. Em **Operações** encontras a capacidade, os stocks e o calendário. **Resultados** reúne a monitorização e os alertas. Quando só existe uma opção disponível num grupo, a ligação aparece diretamente na barra. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
 **Equipa** é exclusiva do administrador.
 
 | Perfil | Trabalho principal |
@@ -242,6 +242,18 @@ Em **Operações > Stocks e aprovisionamento**, escolhe um plano publicado e um 
 5. **Guardar** atualiza os dados do produto nesse plano e substitui a estratégia anterior. Os administradores e planeadores podem guardar. Os restantes perfis internos podem simular. As datas sugeridas ficam no calendário e os riscos de rutura e excesso aparecem em **Resultados > Alertas**. Alterar a estratégia guardada atualiza essas sugestões.
 6. Para obter o relatório do produto em PDF, seleciona **Imprimir / PDF** e escolhe **Guardar como PDF** no navegador. O relatório reflete os valores apresentados, incluindo simulações por guardar.
 
+### Planear vendas, custos e margem
+
+Abre **Decisão > Planeamento financeiro** ou seleciona **Orçamento** num plano publicado. Cada plano tem o seu próprio orçamento em euros sem IVA. Se ainda não houver dados guardados, a página mostra valores de exemplo. Substitui-os pelos valores da empresa antes de guardar.
+
+1. Em **Editar preços e custos**, indica os custos fixos mensais e, se quiseres, o limite mensal de custos. Deixa o limite vazio para desativar os avisos. Zero corresponde a um limite de zero euros.
+2. Pesquisa os produtos por código e indica o preço de venda, o custo direto e o custo mensal de armazenagem por unidade de medida. A lista mostra dez produtos por página. Os custos diretos incluem a aquisição ou produção e a mão de obra normal.
+3. O encargo por encomenda aplica-se a cada produto e mês com reposição sugerida. A armazenagem é calculada sobre o saldo final previsto. Estas parcelas só entram nos meses com política de stock. O suplemento por hora extra aplica-se às horas em falta na última simulação de capacidade guardada. A página identifica essa simulação e a cobertura dos stocks.
+4. Compara a previsão base e o plano aprovado. Para testar uma hipótese, usa os controlos de quantidade, preço e custo unitário. A comparação recalcula as necessidades de reposição e de capacidade. A margem é o resultado a dividir pelas vendas e fica indisponível quando não há vendas.
+5. Administradores e planeadores podem guardar os parâmetros do orçamento. As variações da simulação são temporárias. O orçamento é recalculado ao abrir a página com os últimos dados operacionais guardados. **Descarregar CSV** e **Imprimir / PDF** exportam a estimativa em consulta.
+
+O cálculo pressupõe que toda a quantidade é vendida no próprio mês. O custo de aquisição é reconhecido nas vendas, sem voltar a somar o valor das compras de reposição. O resultado exclui impostos, juros e despesas que não tenham sido indicadas. Não é uma previsão de tesouraria.
+
 ## 8. Monitorizar os resultados
 
 Importar realizados e, para indicadores operacionais, um lote operacional.
@@ -298,6 +310,17 @@ primeiro produto da página. Consultar a tabela para os restantes registos.
 Para consultar o significado de MAE, MAPE ou SHA-256, passa o rato sobre o
 ícone de informação ou seleciona-o. A tecla Escape fecha a ajuda.
 O código SHA-256 está em **Detalhes técnicos**, na página de cada lote.
+
+## Editar várias linhas
+
+Seleciona as linhas pretendidas e preenche apenas os campos a alterar. Um campo vazio conserva os valores anteriores. O valor zero substitui o valor anterior. Confirma o número de linhas e os valores antes de aplicar.
+
+* **Planeamento financeiro** permite definir preços de venda, custos diretos e armazenagem para vários produtos. Confere as unidades de medida. A seleção mantém-se ao mudar de página e é limpa quando alteras a pesquisa. Usa **Guardar orçamento** para partilhar os novos valores.
+* **Capacidade** permite alterar as horas úteis de vários meses do centro atual. Para os tempos por produto, podes alterar o centro, o tempo ou ambos. Guarda a capacidade para partilhar a simulação.
+* **Stocks** permite aos administradores e planeadores atualizar o prazo do fornecedor, os dias de reserva e a cobertura dos produtos com dados guardados. A seleção pode abranger várias páginas da mesma pesquisa. **Guardar regras** atualiza os dados da equipa sem mudar saldos nem meses de referência.
+* **Cenários** permite aplicar uma variação percentual às quantidades finais selecionadas na página atual de um rascunho. Indica uma justificação comum. **Guardar ajustes** regista cada alteração na auditoria. As revisões já submetidas não aceitam ajustes.
+
+Se uma das alterações de stock ou de cenário falhar, o grupo inteiro fica por guardar. Recarrega os dados antes de repetir após um conflito de versões.
 
 ## Encontrar registos nas tabelas
 

@@ -109,6 +109,44 @@ class PlanWorkflowTests {
     private static final String INBOX = "/api/v1/notificacoes";
 
     @Test
+    void batchChangesAreAtomicAndAudited() throws Exception {
+        String revision=rev(create());
+        String url=path(revision,"ajustes/lote");
+        var line=Map.of("produtoId",product,"periodo","2026-11","quantidade","110.5000");
+        var other=Map.of("produtoId",product,"periodo","2026-12","quantidade","99.0000");
+        var body=Map.of("linhas",List.of(line,other),"versaoEsperada",0,"justificacao","Campanha");
+        response(commercial.post(url,body),403);
+        response(admin.post(url,Map.of("linhas",List.of(line,line),"versaoEsperada",0,"justificacao","Teste")),422);
+        assertThat(count("ajuste",revision)).isZero();
+        response(planner.post(url,body),200);
+        assertThat(count("ajuste",revision)).isEqualTo(2);
+        response(admin.post(url,body),409);
+        submit(revision,2);
+    }
+
+    @Test
+    void financialInputsBelongToThePlanAndRejectStaleOrPartialEdits() throws Exception {
+        String revision=rev(create());
+        submit(revision,0);
+        String plan=approve(revision,1).get("planoId").asText();
+        String path="/api/v1/financeiro/"+plan;
+        var price=Map.of("preco",10,"custo",5.5,"armazenagem",0.0001);
+        var budget=Map.of("fixos",100,"limite",10000,"encomenda",4,"suplemento",0,
+            "produtos",Map.of(""+product,price,""+zero,price));
+        var input=Map.of("versao",0,"parametros",budget);
+        response(consumer.request("GET",path,null,false),403);
+        response(commercial.request("PUT",path,input,true),403);
+        response(planner.request("PUT",path,input,false),403);
+        response(planner.request("PUT",path,Map.of("versao",0,"parametros",Map.of("fixos",0)),true),422);
+        response(planner.request("PUT",path,input,true),200);
+        response(admin.request("PUT",path,input,true),409);
+        response(admin.request("PUT",path,Map.of("versao",1,"parametros",budget),true),200);
+        var saved=approver.get(path);
+        assertThat(saved.get("versao").asInt()).isEqualTo(2);
+        assertThat(saved.get("parametros").get("produtos").get(""+product).get("custo").asDouble()).isEqualTo(5.5);
+    }
+
+    @Test
     void stockPoliciesAreVersionedAndRestrictedToInternalUsers() throws Exception {
         String revision=rev(create());
         submit(revision,0);
@@ -125,6 +163,14 @@ class PlanWorkflowTests {
         assertThat(saved.get(0).get("politica").get("inicio").asText()).isEqualTo("2026-11");
         response(admin.request("PUT",path,Map.of("produtoId",product,"inicio","2026-12","saldo",20,"prazo",1,"reserva",3,"cobertura",2,"versao",1),true),200);
         assertThat(planner.get(path).size()).isEqualTo(2);
+        var batch=Map.of("versoes",Map.of(""+product,2),"prazo",0);
+        response(commercial.request("PUT",path+"/regras",batch,true),403);
+        response(admin.request("PUT",path+"/regras",Map.of("versoes",Map.of(""+product,2,"999999999",1),"prazo",20),true),409);
+        response(planner.request("PUT",path+"/regras",batch,true),200);
+        var changed=planner.get(path).get(0).get("politica");
+        assertThat(changed.get("saldo").asInt()).isEqualTo(20);
+        assertThat(changed.get("prazo").asInt()).isZero();
+        assertThat(changed.get("reserva").asInt()).isEqualTo(3);
     }
 
     @Test

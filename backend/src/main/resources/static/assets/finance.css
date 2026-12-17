@@ -1,0 +1,51 @@
+.finance .sim-source{margin:0 0 24px}
+.finance .sim-controls{gap:10px}
+.finance .sim-controls label.sim-slider{margin:8px 0}
+.finance .sim-controls input[type=range]{width:100%;padding:0}
+.finance .sim-metrics strong{font-size:clamp(20px,1.67vw,30px);font-variant-numeric:tabular-nums}
+.finance [data-fin-note],.finance [data-fin-state],.fin-item div{color:var(--muted);font-size:14px}
+.finance .stock-table{margin-top:14px}
+.finance .stock-table table{min-width:560px}
+.finance .fin-months table{min-width:1040px}
+.finance .fin-months :is(td,th){white-space:nowrap}
+.finance .fin-total td{font-weight:700;border-top:2px solid var(--ink)}
+.finance .fin-over td{background:var(--negative)}
+.finance [data-fin-chart] .month-chart{--plot-height:213px}
+.fin-fields,.fin-item{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:14px}
+.fin-fields{padding:18px;background:var(--wash);border-radius:8px}
+.fin-item{grid-template-columns:1fr repeat(3,minmax(0,1fr)) 1.15fr;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.fin-item strong{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.fin-item.sim-bad strong{color:var(--bad)}
+.fin-item>*,.fin-fields>*{min-width:0;overflow-wrap:anywhere}
+.fin-editor h3{margin-top:24px}
+.finance [data-fin-feedback]{color:var(--green)}
+@media(max-width:900px){
+ .finance .sim-metrics,.fin-fields,.fin-item{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fin-item b{grid-column:1/-1}
+}
+@media print{
+ body:has(.finance){--ink:#203935;--text:#203935;--muted:#475953;--bg:white;--paper:white;--wash:#f6f5ee;--accent:#136b62;--line:#ccc;background:white;color:#203935}
+ body:has(.finance) :is(.app-header,.app-footer,.actions,.sim-source,.sim-controls,.fin-editor,.stock-help,.location-bar,.skip,.month-cursor button){display:none!important}
+ body:has(.finance) :is(.shell,.workspace,.content,.cap-layout){display:block;margin:0;padding:0;width:100%;max-width:none}
+ .finance:before{content:'NexoPlan   /   Planeamento estratégico';color:#136b62;font-weight:bold}
+ .finance .page-heading,.finance .sim-metrics{margin:8px 0;padding:6px 0}
+ .finance h1{font-size:24pt}.finance h2{font-size:16pt}
+ .finance .sim-metrics{grid-template-columns:repeat(4,1fr)}
+ .finance .sim-metrics strong{font-size:13pt}
+ .finance .cap-section{break-inside:avoid}
+ .finance .stock-table{overflow:visible}
+ .finance .stock-table table{min-width:0;width:100%;table-layout:fixed}
+ .finance .stock-table :is(td,th){font-size:8.5pt;white-space:normal;overflow-wrap:anywhere;padding:8px 2px}
+ .finance *{animation:none!important;transition:none!important}
+}
+.fin-paper{display:none}
+@media print{
+ .finance [data-fin-months]{display:none}
+ .fin-paper{display:block}
+ .fin-paper h2{margin-top:20px}
+ .fin-paper table{width:100%;min-width:0;table-layout:auto;font-variant-numeric:tabular-nums}
+ .finance .fin-paper :is(th,td){padding:8px 4px;font-size:10pt;text-align:right;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #ccc}
+ .finance .fin-paper th:first-child{text-align:left}
+ .finance .fin-months{break-before:page;break-inside:auto}
+ .finance .fin-paper tr{break-inside:avoid}
+}

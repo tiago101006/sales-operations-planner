@@ -1,3 +1,4 @@
+import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import { esc, empty, quantity, month, monthRange, summaryNumber as num, date } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
 
@@ -122,8 +123,9 @@ export async function capacityView(ctx,id,heading) {
         <div class="cap-advice"></div>
       </section>
     </div>
-    <section class="cap-section"><h2>Disponibilidade mensal</h2>
+    <section class="cap-section" data-month-editor><h2>Disponibilidade mensal</h2>
     <p>As quantidades aprovadas são produzidas no próprio mês, sem descontar stock. Abre um mês para ver a carga por produto.</p>
+    ${bulkBar(bulkNumber('hours','Horas úteis',1000000,0.0001),'Aplicar aos meses','Selecionar todos os meses')}
     <div class="cap-cols cap-head"><span>Mês</span><span>Horas úteis</span><span>Necessárias</span><span>Ocupação</span><span>Saldo</span></div>
     <div data-months-list></div></section>
     <section class="cap-section"><h2>Capacidade por centro</h2><p data-overall hidden></p><div data-totals></div></section>
@@ -359,6 +361,13 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     editProducts();
     changed();
   };
+  const monthBulk=mountBulk(find('[data-month-editor]'),(months,values,description)=>{
+    if(!confirm(`Alterar ${months.length} mês(es) em ${current().nome}?\n${description}`)) return;
+    for(const m of months) current().horas[m]=values.hours;
+    dirty=true;
+    controls();
+    return 'Disponibilidade atualizada na simulação.';
+  });
   function controls() {
     find('[data-center]').innerHTML=options(choices(),index);
     find('[data-name]').value=current().nome;
@@ -366,9 +375,10 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     const values=Object.values(current().horas);
     find('[data-hours]').value=values.every(v=>v===values[0])?values[0]:'';
     find('[data-months-list]').innerHTML=periods.map((m,i)=>`<div class="cap-month">
-      <div class="cap-cols"><button class="btn small link" data-open="${i}" aria-expanded="false">${esc(month(m))}</button>
+      <div class="cap-cols"><div class="bulk-id">${pick(m,month(m))}<button class="btn small link" data-open="${i}" aria-expanded="false">${esc(month(m))}</button></div>
       ${number('Horas úteis em '+month(m),current().horas[m],`data-period="${m}"`)}<span></span><span></span><strong></strong></div>
       <div class="cap-breakdown" hidden></div></div>`).join('');
+    monthBulk.reset();
     editProducts();
     draw();
   }
@@ -433,7 +443,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     draw();
   }
   function validate() {
-    const invalid=find('input:invalid:not([data-hours],[data-bulk-rate])');
+    const invalid=find('input:invalid:not([data-hours],[data-bulk-rate],[data-patch])');
     if(invalid) { invalid.reportValidity(); return false; }
     const names=setup.centros.map(c=>c.nome.trim().toLowerCase());
     if(names.includes('') || new Set(names).size!==names.length) {

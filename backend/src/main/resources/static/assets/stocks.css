@@ -10,6 +10,7 @@
  .nav-trigger[aria-expanded=true]~.nav-dropdown{display:block}
  #main-navigation .nav-dropdown .nav-link{padding:0 12px;height:42px;font-size:14px;border-radius:6px}
  .nav-dropdown .nav-link:is(:hover,.active){background:var(--wash)}
+ .nav-dropdown .nav-selection{background:transparent}
  .nav-dropdown .nav-link:before,.nav-dropdown .nav-selection:after{display:none}
 }
 @media(max-width:1000px){

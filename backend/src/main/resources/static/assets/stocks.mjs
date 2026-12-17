@@ -1,3 +1,4 @@
+import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc, month, monthRange, empty, quantity} from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
 
@@ -95,6 +96,9 @@ export async function stockView(ctx,id,params,heading) {
     </div>
     <details class="stock-list"><summary></summary>
       <label>Pesquisar por código<input type="search" data-find-stock placeholder="Código do produto"></label>
+      ${ctx.writer()?bulkBar(bulkNumber('prazo','Prazo do fornecedor (dias)',365)+bulkNumber('reserva','Reserva (dias)',365)+
+        '<label>Cobertura<select data-patch="cobertura"><option value="">Manter</option><option value="1">1 mês</option><option value="2">2 meses</option><option value="3">3 meses</option></select></label>',
+        'Guardar regras','Selecionar nesta página os produtos com stock guardado'):''}
       <div class="stock-table" data-inventory></div>
       <div class="pagination"><span role="status"></span><div><button class="btn" data-prev-stock>Anterior</button><button class="btn" data-next-stock>Seguinte</button></div></div>
     </details>
@@ -143,6 +147,16 @@ export async function stockView(ctx,id,params,heading) {
     planSelect.onchange=()=>switchTo('/stocks/'+planSelect.value);
     productSelect.onchange=()=>switchTo('/stocks/'+plan.id+'?produto='+productSelect.value);
     let page=0;
+    const bulk=ctx.writer()?mountBulk(find('.stock-list'),async(ids,changes,description)=>{
+      if(dirty && ids.includes(key)) throw new Error('Guarda ou repõe a simulação em curso antes de alterar as regras deste produto.');
+      if(!confirm(`Guardar as regras de ${ids.length} produto(s)?\n${description}\nOs saldos e meses de referência mantêm-se. As sugestões no calendário e nos alertas serão atualizadas.`)) return;
+      const versoes=Object.fromEntries(ids.map(k=>[k,policies.get(k).versao]));
+      await ctx.api.send(path+'/regras',{versoes,...changes},'PUT');
+      for(const k of ids) policies.set(k,{...policies.get(k),...changes,versao:Number(versoes[k])+1});
+      if(ids.includes(key)) {stored=policies.get(key);reset();}
+      inventory();
+      return 'Regras guardadas para '+ids.length+' produto(s).';
+    }):null;
     function inventory() {
       find('.stock-list summary').textContent=`Stock por produto · ${policies.size} de ${products.size} com dados guardados`;
       const term=find('[data-find-stock]').value.toLowerCase().trim();
@@ -152,15 +166,16 @@ export async function stockView(ctx,id,params,heading) {
         <tbody>${items.slice(start,start+10).map(([k,lines])=>{
           const policy=policies.get(k), item=lines[0];
           const order=policy && projectStock(lines,policy).find(m=>m.order);
-          return `<tr><th>${esc(item.produto)}</th><td>${policy?month(policy.inicio):'Por indicar'}</td>
+          return `<tr><th>${policy&&bulk?pick(k,item.produto):''}${esc(item.produto)}</th><td>${policy?month(policy.inicio):'Por indicar'}</td>
             <td>${policy?q(policy.saldo)+' '+esc(item.unidade):''}</td><td>${order?q(order.order)+' '+esc(item.unidade):''}</td>
             <td>${order?date(order.due):''}</td><td><button class="btn small" data-stock-id="${esc(k)}" ${k===key?'disabled':''}>${k===key?'Em consulta':'Abrir'}</button></td></tr>`;
         }).join('')}</tbody></table>`:empty('Nenhum produto encontrado');
-      find('.stock-list [role=status]').textContent=items.length?`${start+1} a ${Math.min(start+10,items.length)} de ${items.length}`:'';
+      bulk?.update(items.filter(([k])=>policies.has(k)).map(([k])=>k));
+      find('.stock-list .pagination [role=status]').textContent=items.length?`${start+1} a ${Math.min(start+10,items.length)} de ${items.length}`:'';
       find('[data-prev-stock]').disabled=page===0;
       find('[data-next-stock]').disabled=start+10>=items.length;
     }
-    find('[data-find-stock]').oninput=()=>{page=0;inventory();};
+    find('[data-find-stock]').oninput=()=>{bulk?.reset();page=0;inventory();};
     find('[data-prev-stock]').onclick=()=>{page--;inventory();};
     find('[data-next-stock]').onclick=()=>{page++;inventory();};
     find('[data-inventory]').onclick=e=>{

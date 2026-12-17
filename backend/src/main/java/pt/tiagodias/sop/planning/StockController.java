@@ -45,6 +45,31 @@ public class StockController {
                 rs.getLong("versao"))),id==null?new Object[0]:new Object[]{id});
     }
 
+    public record Batch(java.util.Map<Long,Long> versoes,Integer prazo,Integer reserva,Integer cobertura) {}
+
+    @PutMapping("/{id}/regras")
+    @Transactional
+    public int changeRules(@PathVariable long id,@RequestBody Batch b,Principal principal) {
+        plans.get(id);
+        if(b.versoes()==null || b.versoes().isEmpty()
+            || (b.prazo()==null && b.reserva()==null && b.cobertura()==null)
+            || (b.prazo()!=null && (b.prazo()<0 || b.prazo()>365))
+            || (b.reserva()!=null && (b.reserva()<0 || b.reserva()>365))
+            || (b.cobertura()!=null && (b.cobertura()<1 || b.cobertura()>3)))
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Verifica os produtos e os prazos.");
+        long author=users.findByEmail(principal.getName()).orElseThrow().getId();
+        for(var product:new java.util.TreeMap<>(b.versoes()).entrySet()) {
+            int updated=db.update("""
+                UPDATE politica_stock SET prazo=COALESCE(?,prazo),reserva=COALESCE(?,reserva),
+                cobertura=COALESCE(?,cobertura),autor_id=?,versao=versao+1
+                WHERE plano_id=? AND produto_id=? AND versao=?
+                """,b.prazo(),b.reserva(),b.cobertura(),author,id,product.getKey(),product.getValue());
+            if(updated!=1) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Os dados de stock mudaram. Nenhuma regra foi alterada. Atualiza a página.");
+        }
+        return b.versoes().size();
+    }
+
     @PutMapping("/{id}")
     @Transactional
     public long save(@PathVariable long id,@RequestBody Policy p,Principal principal) {

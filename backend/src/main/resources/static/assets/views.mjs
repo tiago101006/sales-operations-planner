@@ -1,3 +1,5 @@
+import {bulkBar,bulkNumber,mountBulk,pick} from './bulk.mjs';
+import { financeView } from './finance.mjs';
 import { stockView, stockAlerts } from './stocks.mjs';
 import { capacityView } from './capacity.mjs';
 import { quality } from './quality.mjs';
@@ -310,11 +312,33 @@ export function createViews(ctx) {
     const chartRows = await api.all(`/revisoes/${id}/linhas`);
     let note = writer() && r.estado !== 'RASCUNHO' ? info('Para alterar as quantidades, cria uma nova revisão.') : '';
     if (ctx.approver() && !canDecide && r.estado === 'EM_REVISAO') note += info('Outro aprovador terá de decidir porque criaste a revisão ou fizeste ajustes que ela inclui.', true);
-    return { context: { revision: r, adjustments, revisionCells: lines.items, currentScenario: c }, html: back(`cenarios?execucaoId=${r.execucaoId}`, 'Cenários da mesma previsão') + heading('Revisão #' + esc(r.id), esc(c.nome), `Cenário #${esc(c.id)} · ${r.numero}.ª versão deste cenário · ${esc(label(c.tipo))}`, actions, `data-revision-id="${esc(r.id)}" data-revision-version="${esc(r.versao)}"`) + note +
+    const editable=writer() && r.estado==='RASCUNHO' && lines.items.length>0;
+    const toolbar=editable?bulkBar(bulkNumber('percent','Variação da quantidade (%)',1000,0.01,-100)+
+      '<label>Justificação<input data-reason required maxlength="1000" placeholder="Motivo comum às linhas"></label>','Guardar ajustes'):'';
+    function mount(main) {
+      if(!editable) return;
+      const panel=main.querySelector('.bulk-bar').closest('.panel');
+      mountBulk(panel,async(ids,values,description)=>{
+        const justificacao=main.querySelector('[data-reason]').value.trim();
+        if(!justificacao) throw new Error('Indica a justificação dos ajustes.');
+        const factor=BigInt(Math.round((100+values.percent)*100));
+        const linhas=ids.map(i=>{
+          const {produtoId,periodo,quantidadeFinal}=lines.items[Number(i)];
+          const [whole,fraction='']=String(quantidadeFinal).split('.');
+          const n=(BigInt(whole+fraction.padEnd(4,'0'))*factor+5000n)/10000n;
+          return {produtoId,periodo,quantidade:String(n/10000n)+'.'+String(n%10000n).padStart(4,'0')};
+        });
+        if(!values.percent) throw new Error('Escolhe uma variação diferente de zero.');
+        if(!confirm(`Guardar ${linhas.length} ajuste(s) nesta revisão?\n${description}\n${justificacao}`)) return;
+        await api.send(`/revisoes/${r.id}/ajustes/lote`,{versaoEsperada:r.versao,linhas,justificacao});
+        if(panel.isConnected) await ctx.refreshRevision();
+      });
+    }
+    return { mount, context: { revision: r, adjustments, revisionCells: lines.items, currentScenario: c }, html: back(`cenarios?execucaoId=${r.execucaoId}`, 'Cenários da mesma previsão') + heading('Revisão #' + esc(r.id), esc(c.nome), `Cenário #${esc(c.id)} · ${r.numero}.ª versão deste cenário · ${esc(label(c.tipo))}`, actions, `data-revision-id="${esc(r.id)}" data-revision-version="${esc(r.versao)}"`) + note +
       panel('Pressupostos desta revisão', '', meta([['Estado', badge(r.estado)], [r.pressupostos.planoOrigemId ? 'Fator sobre o plano' : 'Fator', q(factorValue(r.fator))], ['Previsão', '#' + esc(r.execucaoId)], ['Origem', r.revisaoOrigemId ? `<a href="#/revisao/${esc(r.revisaoOrigemId)}">Revisão #${esc(r.revisaoOrigemId)}</a>` : r.pressupostos.planoOrigemId ? `<a href="#/plano/${esc(r.pressupostos.planoOrigemId)}">Plano #${esc(r.pressupostos.planoOrigemId)}</a>` : 'Previsão base'], ['Enviada para aprovação', esc(date(r.submetidoEm))]]) + `<p class="detail-description">${esc(r.pressupostos.descricao)}</p><div class="panel-body"><a class="btn small" href="#/cenario/${esc(c.id)}?revisaoId=${esc(r.id)}">Histórico de revisões deste cenário</a></div>`) +
       charts.render('revision-' + id, chartRows, ({ first, points, control }) =>
         panel('Evolução do cenário' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Base', values: points.map(p => p.quantidadeBase) }, { name: 'Calculada', values: points.map(p => p.quantidadeCalculada) }, { name: 'Final', values: points.map(p => p.quantidadeFinal) }]) : empty('Sem linhas')))) +
-      panel('Quantidades por mês', '', table(['Produto / mês', 'Base', 'Calculada', 'Final', 'Desvio', ''], lines.items.map((l, i) => [`<strong>${esc(l.produto)}</strong><small>${esc(month(l.periodo))} · ${esc(l.unidade)}</small>`, q(l.quantidadeBase), q(l.quantidadeCalculada), `<strong class="num">${q(l.quantidadeFinal)}</strong>`, percent(l.desvioPercentual), writer() && r.estado === 'RASCUNHO' ? b('Ajustar', 'adjust', `data-index="${i}"`, 'small') : '<span class="muted">Consulta</span>'])) + pager(lines, 'revisionLines')) +
+      panel('Quantidades por mês', '', toolbar + table(['Produto / mês', 'Base', 'Calculada', 'Final', 'Desvio', ''], lines.items.map((l, i) => [`${editable?pick(i,l.produto+' '+month(l.periodo)):''}<strong>${esc(l.produto)}</strong><small>${esc(month(l.periodo))} · ${esc(l.unidade)}</small>`, q(l.quantidadeBase), q(l.quantidadeCalculada), `<strong class="num">${q(l.quantidadeFinal)}</strong>`, percent(l.desvioPercentual), writer() && r.estado === 'RASCUNHO' ? b('Ajustar', 'adjust', `data-index="${i}"`, 'small') : '<span class="muted">Consulta</span>'])) + pager(lines, 'revisionLines')) +
       panel('Auditoria dos ajustes', 'Inclui os ajustes copiados de revisões anteriores.', table(['Mês / produto', 'Anterior → novo', 'Justificação', 'Autor', 'Origem'], audit.items.map(a => [esc(month(a.periodo)) + '<small>Produto #' + esc(a.produtoId) + '</small>', `<span class="num">${q(a.valorAnterior)} → ${q(a.valorNovo)}</span>`, esc(a.justificacao), esc(a.autorNome) + '<small>' + esc(date(a.ocorridoEm)) + '</small>', a.herdado ? `<a href="#/revisao/${esc(a.revisaoId)}">Herdado · #${esc(a.revisaoId)}</a>` : 'Esta revisão'])) + pager(audit, 'audit'), '', ) +
       panel('Linha temporal', '', (events.items.length ? `<div class="timeline">${events.items.map(e => `<div class="event"><i class="dot"></i><div><p><strong>${esc(label(e.tipo))}</strong> · ${esc(e.autorNome)}</p><small>${esc(e.motivo || '')}</small></div><time>${esc(date(e.ocorridoEm))}</time></div>`).join('')}</div>` : empty('Sem eventos')) + pager(events, 'events')) };
   }
@@ -326,7 +350,7 @@ export function createViews(ctx) {
   }
   async function plan(id, params) {
     const [p, lines] = await Promise.all([api.get(`/planos/${id}`), detailLines('planLines', `/planos/${id}/linhas`, params)]);
-    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', (ctx.internal() ? `<a class="btn" href="#/stocks/${esc(id)}">Stocks</a><a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a><a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '') + pdfButton('planos',id) + b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
+    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', (ctx.internal() ? `<a class="btn" href="#/financeiro/${esc(id)}">Orçamento</a><a class="btn" href="#/stocks/${esc(id)}">Stocks</a><a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a><a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '') + pdfButton('planos',id) + b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
       panel('Informação de aprovação', '', meta([['Revisão', '#' + esc(p.revisaoId)], ['Cenário', '#' + esc(p.cenarioId)], ['Aprovado por', 'Utilizador #' + esc(p.aprovadoPor)], ['Aprovação', esc(date(p.aprovadoEm))], ['Publicação', esc(date(p.publicadoEm))]])) +
       selectionNotice(lines) + panel('Quantidades publicadas', 'O CSV inclui todas as páginas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
   }
@@ -404,5 +428,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

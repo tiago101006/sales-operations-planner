@@ -109,7 +109,7 @@ const routes = [
   ['importacoes', 'Importações', 'upload', internal], ['qualidade', 'Qualidade', 'chart', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
-  ['stocks', 'Stocks e aprovisionamento', 'box', internal], ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
+  ['financeiro', 'Planeamento financeiro', 'chart', internal], ['stocks', 'Stocks e aprovisionamento', 'box', internal], ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
   ['conta', 'A minha conta', 'people', () => true],
@@ -248,7 +248,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Operações', ['capacidade', 'stocks', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'financeiro']], ['Operações', ['capacidade', 'stocks', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -360,7 +360,7 @@ async function render({ pagination, preserveFocus } = {}) {
   try {
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);
-    const views = createViews({ api, state, writer, internal, approver, charts, refreshInbox: inbox.refresh });
+    const views = createViews({ api, state, writer, internal, approver, charts, refreshRevision: () => render(), refreshInbox: inbox.refresh });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
     const html = active === 'conta'

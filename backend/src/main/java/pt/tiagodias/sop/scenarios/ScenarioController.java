@@ -37,6 +37,11 @@ public class ScenarioController {
     }
     @GetMapping("/api/v1/revisoes/{id}/linhas")
     public Pagina<LinhaDto> lines(@PathVariable long id,@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="50")int size) { return queries.linhas(id,page,size); }
+    @PostMapping("/api/v1/revisoes/{id}/ajustes/lote")
+    public long batch(@PathVariable long id,@Valid @RequestBody AjustesLote request,Authentication authentication) {
+        return service.batch(id,request,authentication.getName());
+    }
+
     @PostMapping("/api/v1/revisoes/{id}/ajustes")
     public ResponseEntity<AjusteCriado> adjust(@PathVariable long id,@Valid @RequestBody CreateAjuste request,Authentication authentication) {
         var adjusted=service.adjust(id,request,authentication.getName());

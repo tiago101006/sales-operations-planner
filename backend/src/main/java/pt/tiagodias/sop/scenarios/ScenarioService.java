@@ -136,6 +136,18 @@ public class ScenarioService {
         event(id,"CRIACAO",author,"Nova revisão de "+original.id()+" na versão "+original.version()+(inherit?"; valores e ajustes herdados.":"; valores recalculados com novo fator."));
         return queries.revisao(id);
     }
+    public long batch(long revision,AjustesLote request,String email) {
+        long version=request.versaoEsperada();
+        var seen=new HashSet<String>();
+        for(var line:request.linhas()) {
+            if(!seen.add(line.produtoId()+":"+line.periodo())) throw invalid("Linha repetida na seleção.");
+            adjust(revision,new CreateAjuste(line.produtoId(),line.periodo(),line.quantidade(),
+                    request.justificacao(),version),email);
+            version++;
+        }
+        return version;
+    }
+
     public AjusteCriado adjust(long revision,CreateAjuste request,String email) {
         var locked=lock(revision);version(locked,request.versaoEsperada());
         if(!locked.state().equals("RASCUNHO")) { throw conflict("Apenas revisões em RASCUNHO aceitam ajustes."); }

@@ -249,3 +249,19 @@ th[aria-sort=ascending] .column-sort::after{transform:translateY(2px) rotate(225
   [data-list] .photo-cell-text{min-width:0}
   [data-list] .member-name,[data-list] .photo-cell{gap:8px}
 }
+
+.bulk-choice,.bulk-fields{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bulk-choice{padding:10px 0;min-height:54px}
+.bulk-fields{padding:16px;border-radius:8px;background:var(--wash);align-items:end;margin-bottom:12px}
+.bulk-fields label{flex:1 1 152px;min-width:0}
+.bulk-fields b{align-self:center}
+.bulk-status:not(:empty){margin:12px 0;color:var(--ink)}
+.bulk-choice label,.bulk-id{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bulk-id input{flex-shrink:0}
+.bulk-id{font-weight:650}
+:is(.fin-item,.cap-month,tr):has([data-bulk-key]:checked){box-shadow:inset 3px 0 var(--accent);background:var(--hover)}
+@media(max-width:680px){
+ .bulk-fields .btn{width:100%}
+ .fin-item .bulk-id{grid-column:1/-1}
+ .bulk-choice{gap:6px}
+}
