@@ -1298,3 +1298,46 @@ test('administrador elimina produtos sem histórico e arquiva os que já foram u
   await status.selectOption('ativo');
   await expect(card).toBeVisible();
 });
+
+test('tempos por produto paginam e alteram apenas a seleção entre páginas', async ({page})=>{
+  await page.route('**/capacity-test', route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await page.goto('/capacity-test');
+  await page.evaluate(async()=>{
+    const {capacityView}=await import('/assets/capacity.mjs');
+    const rows=Array.from({length:100},(_,i)=>({produtoId:i+1,produto:'NX-'+(i+1),periodo:'2025-01',unidade:'un',quantidade:'60'}));
+    const api={all:path=>path==='/planos'?[{id:1,revisaoId:2}]:rows,
+      get:path=>path.includes('?')?[]:{nome:'Inicial',versao:0}};
+    const view=await capacityView({api,writer:()=>true},1,()=>'');
+    const main=document.querySelector('main');
+    main.innerHTML=view.html;
+    view.mount(main);
+  });
+  const field=name=>page.locator('[data-'+name+']');
+  await expect(field('product')).toHaveCount(10);
+  await field('add').click();
+  await field('mark-page').check();
+  await field('next').click();
+  await field('mark').first().check();
+  await expect(field('selected')).toContainText('11 selecionados');
+  await field('bulk-center').selectOption('1');
+  await field('bulk-rate').fill('2');
+  page.once('dialog',dialog=>dialog.accept());
+  await field('apply-selection').click();
+  await field('filter-center').selectOption('1');
+  await expect(field('count')).toContainText('1 a 10 de 11');
+  await field('size').selectOption('25');
+  await expect(field('rate')).toHaveCount(11);
+  await expect(field('rate').last()).toHaveValue('2');
+  await field('filter-center').selectOption('');
+  await field('size').selectOption('50');
+  await expect(field('product')).toHaveCount(50);
+  await field('search').fill('NX-100');
+  await expect(field('rate')).toHaveValue('1');
+  await field('rate').fill('3');
+  await field('rate').blur();
+  await field('search').clear();
+  await field('next').click();
+  await expect(field('rate').last()).toHaveValue('3');
+  await field('mark-all').click();
+  await expect(field('selected')).toContainText('100 selecionados');
+});

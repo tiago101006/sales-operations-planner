@@ -202,6 +202,35 @@ está paginada. CSV e API de leitura usam a mesma cópia publicada.
 O plano publicado não é editado diretamente. Uma decisão posterior exige nova
 preparação e aprovação; o plano anterior continua disponível para auditoria.
 
+### Verificar a capacidade produtiva
+
+Em **Capacidade**, escolhe um plano publicado. Na primeira consulta, a simulação usa 160 horas úteis por mês e um minuto por unidade de medida. Estes valores são exemplos e só ficam guardados se escolheres **Guardar capacidade**.
+
+1. Cria os centros de trabalho e indica as horas disponíveis, descontando férias, manutenção e outras paragens. Usa **Aplicar a todos os meses** para definir um horário comum e ajusta os meses que fogem à regra.
+2. Em **Tempos por produto**, associa cada produto a um centro e indica os minutos por unidade, quilograma ou litro. Por exemplo, 120 unidades a três minutos cada exigem seis horas de trabalho.
+3. Compara as horas disponíveis com as necessárias. Abre um mês para identificar os produtos que mais ocupam o centro. Um saldo negativo indica quantas horas faltam.
+
+O cálculo pressupõe que toda a quantidade aprovada é produzida no próprio mês. Não desconta stock nem transfere trabalho entre meses ou centros.
+
+Quem tem o perfil de administrador ou planeador pode guardar a configuração sem alterar o plano publicado. Os restantes perfis podem simular alterações. Se outra pessoa guardar primeiro, volta a abrir a página e revê a configuração antes de aplicar as tuas alterações.
+
+### Editar tempos de vários produtos
+
+Em **Tempos por produto**, pesquisa por código ou filtra por centro. A pesquisa abrange todas as páginas. Podes ver 10, 25 ou 50 produtos de cada vez.
+
+Marca os produtos pretendidos, uma página ou todos os resultados. A seleção mantém-se ao mudar de página e é limpa quando alteras os filtros. Escolhe o centro, o tempo ou ambos e confirma em **Aplicar à seleção**. Os campos em branco mantêm os valores anteriores. Confere as unidades de medida antes de aplicar o mesmo tempo a produtos diferentes.
+
+As alterações entram nos cálculos de imediato. Usa **Guardar capacidade** para as guardar na simulação.
+
+### Guardar e comparar simulações
+
+Em **Capacidade**, escolhe o plano e consulta **Simulações guardadas**. A página abre a última simulação guardada nesse plano. Cada entrada apresenta o nome, o número da versão, quem a guardou e a data.
+
+* Para começar com os valores de exemplo, escolhe **Nova simulação**. Dá-lhe um nome único dentro do plano e seleciona **Guardar capacidade**.
+* Para testar outro horário, escolhe **Duplicar**. A cópia inclui os valores em edição. Altera o nome e as horas e guarda a cópia para a acrescentar à lista. O original mantém-se intacto.
+* Em **Comparar capacidades**, escolhe a simulação de referência. Os valores em edição aparecem ao lado dos valores guardados. Abre **Horas em falta por mês** para localizar diferenças. A folga num centro não compensa a falta de horas noutro.
+* Em **Histórico de versões**, escolhe **Comparar** para consultar as diferenças face a uma versão anterior. **Carregar versão** repõe os valores no editor e mantém o nome atual da simulação. Só ao guardar é que se cria uma nova versão. As anteriores ficam disponíveis.
+
 ## 8. Monitorizar os resultados
 
 Importar realizados e, para indicadores operacionais, um lote operacional.

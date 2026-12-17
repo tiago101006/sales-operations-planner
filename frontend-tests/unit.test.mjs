@@ -601,3 +601,46 @@ test('quality uses only validated history and carries the series and last month 
   assert.doesNotMatch(readOnly.html, /Gerar previsão|Corrigir lote/);
   assert.match(await quality(ctx, '9', new URLSearchParams(), heading, charts), /Histórico indisponível/);
 });
+
+test('capacity converts mixed units to hours and does not pool spare months or centers', async () => {
+  const {capacity, example}=await import('../backend/src/main/resources/static/assets/capacity.mjs');
+  const rows=[
+    {produtoId:'1',periodo:'2025-01',unidade:'kg',quantidade:'120.0000'},
+    {produtoId:'2',periodo:'2025-01',unidade:'un',quantidade:'30.0000'},
+    {produtoId:'1',periodo:'2025-02',unidade:'kg',quantidade:'0.0000'}
+  ];
+  const setup=example(rows);
+  setup.centros[0].horas['2025-01']=3;
+  setup.produtos['2'].minutos=4;
+  const [base]=capacity(rows,setup);
+  assert.equal(base.months[0].required,4);
+  assert.equal(base.shortage,1);
+  assert.equal(base.over.length,1);
+  assert.equal(base.months[1].balance,160);
+  setup.centros.push({nome:'B',horas:{'2025-01':0,'2025-02':0}});
+  setup.produtos['2'].centro=1;
+  const [a,b]=capacity(rows,setup);
+  assert.equal(a.shortage,0);
+  assert.equal(b.shortage,2);
+  assert.equal(b.months[0].usage,null);
+  assert.equal(b.months[1].usage,0);
+});
+test('capacity preserves exact equality with small decimal quantities and fractional minutes', async () => {
+  const {capacity,example}=await import('../backend/src/main/resources/static/assets/capacity.mjs');
+  const rows=[{produtoId:'1',periodo:'2026-03',quantidade:'0.1200'}];
+  const setup=example(rows);
+  setup.produtos['1'].minutos=0.05;
+  setup.centros[0].horas['2026-03']=0.0001;
+  const [result]=capacity(rows,setup);
+  assert.equal(result.months[0].balance,0);
+  assert.equal(result.months[0].usage,100);
+});
+
+test('capacity comparison keeps shortages even when another centre has spare hours', async () => {
+  const {workload,example}=await import('../backend/src/main/resources/static/assets/capacity.mjs');
+  const rows=[{produtoId:'7',periodo:'2026-03',quantidade:'120'}];
+  const setup=example(rows);
+  setup.centros[0].horas['2026-03']=1;
+  setup.centros.push({nome:'Outro',horas:{'2026-03':10}});
+  assert.deepEqual(workload(rows,setup),[{period:'2026-03',available:11,required:2,shortage:1}]);
+});

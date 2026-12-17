@@ -109,6 +109,46 @@ class PlanWorkflowTests {
     private static final String INBOX = "/api/v1/notificacoes";
 
     @Test
+    void capacityIsSeparateFromPublishedQuantitiesAndRejectsStaleUpdates() throws Exception {
+        String revision=rev(create());
+        submit(revision,0);
+        String plan=approve(revision,1).get("planoId").asText();
+        String path="/api/v1/capacidade/"+plan;
+        String lines="/api/v1/planos/"+plan+"/linhas";
+        var before=consumer.get(lines);
+        assertThat(planner.get(path).get("versao").asLong()).isZero();
+        var hours=Map.of("2026-11",0,"2026-12",150,"2027-01",180);
+        var center=Map.of("nome","Embalagem","horas",hours);
+        var rate=Map.of("centro",0,"minutos",1.25);
+        var config=Map.of("centros",List.of(center),"produtos",Map.of(""+product,rate,""+zero,rate));
+        var input=Map.of("versao",0,"configuracao",config);
+        response(consumer.request("GET",path,null,false),403);
+        response(commercial.request("PUT",path,input,true),403);
+        response(planner.request("PUT",path,input,false),403);
+        response(planner.request("PUT",path,Map.of("versao",0,"configuracao",Map.of("centros",List.of(center),"produtos",Map.of())),true),422);
+        response(planner.request("PUT",path,input,true),200);
+        assertThat(commercial.get(path).get("configuracao").get("produtos").get(""+product).get("minutos").asDouble()).isEqualTo(1.25);
+        response(admin.request("PUT",path,input,true),409);
+        response(admin.request("PUT",path,Map.of("versao",1,"configuracao",config),true),200);
+        assertThat(approver.get(path).get("versao").asInt()).isEqualTo(2);
+        var first=planner.get(path);
+        long simulation=first.get("id").asLong();
+        assertThat(first.get("autor").asText()).isNotBlank();
+        var copy=Map.of("versao",0,"nome","Segundo turno","configuracao",config);
+        response(planner.request("PUT",path,copy,true),200);
+        response(planner.request("PUT",path,copy,true),409);
+        response(planner.request("PUT",path,Map.of("id",simulation,"versao",2,"nome","Normal","configuracao",config),true),200);
+        var list=planner.get(path+"?lista=true");
+        assertThat(list.size()).isEqualTo(2);
+        String selected=path+"?simulacao="+simulation;
+        assertThat(planner.get(selected).get("nome").asText()).isEqualTo("Normal");
+        assertThat(planner.get(selected+"&lista=true").size()).isEqualTo(3);
+        assertThat(planner.get(selected+"&versao=1").get("nome").asText()).isEqualTo("Capacidade inicial");
+        response(planner.request("GET",selected+"&versao=9",null,false),404);
+        assertThat(consumer.get(lines)).isEqualTo(before);
+    }
+
+    @Test
     void consumerCanDownloadPublishedPlanButNotInternalRevision() throws Exception {
         String revision=rev(create());
         submit(revision,0);

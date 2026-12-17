@@ -109,7 +109,7 @@ const routes = [
   ['importacoes', 'Importações', 'upload', internal], ['qualidade', 'Qualidade', 'chart', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
-  ['calendario', 'Calendário', 'calendar', () => true],
+  ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
   ['conta', 'A minha conta', 'people', () => true],
@@ -248,7 +248,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'capacidade', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
