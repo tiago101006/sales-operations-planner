@@ -1,0 +1,38 @@
+.inbox-alerts{display:block;padding:14px 20px;border-top:1px solid var(--line);font-size:14px;font-weight:650;color:var(--green)}
+.alert-filters,.alert-levels,.alert-row{display:grid;align-items:center;gap:20px}
+.alert-filters{grid-template-columns:1.4fr 1fr 1fr;margin:0 0 24px}
+.alert-filters label,.alert-row>*{min-width:0;overflow-wrap:anywhere}
+.alert-levels{grid-template-columns:repeat(5,1fr);gap:0;border-block:1px solid var(--rule)}
+.alert-levels button{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:none;border:0;color:var(--muted);padding:16px;font:inherit;font-weight:600;cursor:pointer}
+.alert-levels button:hover{background:var(--hover)}
+.alert-levels button[aria-pressed=true]{color:var(--green);background:var(--tint);box-shadow:inset 0 -3px var(--green)}
+.alert-levels strong{font:500 32px/1 STIX,serif;color:var(--ink)}
+.alert-levels button:nth-child(2) strong{color:var(--bad-on-tint)}
+.alert-levels button:nth-child(3) strong{color:var(--warn)}
+.alert-levels button:last-child strong{color:var(--good)}
+.alert-center .alert-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.alert-tools,.alert-pages{display:flex;align-items:baseline;gap:16px;color:var(--muted);font-size:14px;padding:18px 0}
+.alert-tools{justify-content:space-between;border-bottom:2px solid var(--ink)}
+.alert-tools span{white-space:nowrap}
+.alert-tools details{max-width:65ch}
+.alert-tools summary{text-align:right;color:var(--green);cursor:pointer}
+.alert-row{grid-template-columns:1fr 1fr 2fr auto;padding:20px 0;border-bottom:1px solid var(--line)}
+.alert-row h3{margin:6px 0 0;font:600 16px/1.35 'DM Sans',sans-serif}
+.alert-row small{display:block;margin-top:5px;color:var(--muted)}
+.alert-row p{margin:0;line-height:1.5}
+.alert-row p+p{color:var(--muted);margin-top:4px;font-size:14px}
+.alert-pages{justify-content:flex-end;align-items:center}
+@media(max-width:950px){
+  .alert-row{grid-template-columns:1fr 1fr;gap:14px}
+  .alert-row div:nth-child(3){grid-column:1/-1}
+  .alert-row a{justify-self:start}
+  .alert-levels button{padding:10px;flex-direction:column;font-size:13px}
+}
+@media(max-width:680px){
+  .alert-filters,.alert-row{grid-template-columns:1fr;gap:12px}
+  .alert-levels{display:flex;flex-wrap:wrap;padding:6px 0;gap:4px}
+  .alert-levels button{flex-direction:row;padding:8px}
+  .alert-levels strong{font-size:20px}
+  .alert-pages{justify-content:space-between;gap:4px;font-size:12px}
+}
+.inbox-alerts small{display:block;color:var(--muted);font-weight:500;font-size:13px}

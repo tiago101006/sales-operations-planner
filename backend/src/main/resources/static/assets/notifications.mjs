@@ -1,3 +1,4 @@
+import { latestAlertSummary } from './alerts.mjs';
 import { date, esc, icon } from './ui.mjs';
 
 const types = {
@@ -26,6 +27,7 @@ export function inboxButton() {
         <button type="button" class="btn small" data-step="-1">Anterior</button>
         <span></span><button type="button" class="btn small" data-step="1">Seguinte</button>
       </div>
+      <a class="inbox-alerts" href="#/alertas">Centro de alertas →<small></small></a>
     </section>
   </div>`;
 }
@@ -118,6 +120,13 @@ export function mountInbox(host, { api, userId, notify, closeMenu, resetSession 
     if (target === toggle) {
       if (!panel.hidden) { close();return; }
       closeMenu();
+      const opening = version + 1;
+      const preview = panel.querySelector('.inbox-alerts small');
+      preview.textContent = '';
+      // The inbox stays usable if the optional monitoring summary is unavailable.
+      latestAlertSummary(api).then(text => {
+        if (!signal.aborted && !panel.hidden && opening === version) preview.textContent = text;
+      }).catch(() => {});
       page = 0;unread = false;
       panel.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');

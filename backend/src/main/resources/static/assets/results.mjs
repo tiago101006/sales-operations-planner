@@ -1,3 +1,4 @@
+import { buildAlerts } from './alerts.mjs';
 import { monthChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { periodMetrics } from './period-metrics.mjs';
@@ -28,7 +29,7 @@ function precisionRow(name, base, approved, fmt, unit = null) {
   return `<tr class="metric"><th scope="row">${name}<span class="visually-hidden"> base / aprovado</span>${unit ? ` <small>(${esc(unit)})</small>` : ''}${termHelp(name)}</th>${cell(base)}${cell(approved)}</tr>`;
 }
 
-function resultsHeader(a, id, groups, selected, m, range) {
+function resultsHeader(a, id, groups, selected, m, range, alertCount) {
   const options = groups.map(g => `<option value="${esc(g.produtoId)}" ${selected === g ? 'selected' : ''}>${esc(g.produto)} · ${esc(g.unidade)}</option>`).join('');
   const coverage = m && known(m.coberturaPercentagem) ? formatPct(Number(m.coberturaPercentagem)) : 'Indisponível';
   return `<header class="result-ribbon">
@@ -36,6 +37,7 @@ function resultsHeader(a, id, groups, selected, m, range) {
       <div class="result-controls">
         <a data-chart-detail="planLines" href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>
         <a href="#/monitorizacao" title="Voltar à monitorização">Avaliação #${esc(id)}</a>
+        <a href="#/alertas/${esc(id)}" title="Todos os produtos da avaliação">Alertas · ${alertCount}</a>
         <span>${icon('calendar', 17)} ${esc(range)}</span>
         ${options ? `<label>${icon('box',17)}<select name="monitorProduct" aria-label="Produto / unidade">${options}</select></label>` : ''}
       </div>
@@ -85,6 +87,7 @@ function monthly(points, m) {
 export function resultSummary(a, id, groups, initial, rows, operations, charts = createChartControls(), context = () => '', horizon = () => '') {
   const ai = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6m-2 13v4m-2-2h4"/></svg>';
   const statistic = (selected, name, value, units = false) => `<div><dt>${name}</dt><dd>${value}${units && value !== 'Indisponível' ? ` <small>${esc(selected?.unidade)}</small>` : ''}</dd></div>`;
+  const alertCount = buildAlerts(a, groups, Array.isArray(operations) ? operations : operations ? [operations] : []).length;
   const fullRange = monthRange(a.periodoInicio, a.periodoFim);
   return charts.render('assessment-' + id, rows, ({ first, points, control, count, size }) => {
     const selected = groups.find(g => String(g.produtoId) === String(first?.produtoId)) || initial;
@@ -93,7 +96,7 @@ export function resultSummary(a, id, groups, initial, rows, operations, charts =
     const partial = size < count;
     const { metrics: m, operation: op } = partial ? periodMetrics(points) : { metrics: full, operation };
     const range = partial ? monthRange(points[0].periodo, points.at(-1).periodo) : fullRange;
-    return `${resultsHeader(a, id, groups, selected, m, range)}
+    return `${resultsHeader(a, id, groups, selected, m, range, alertCount)}
       ${!Number(m?.paresMae) ? '<div class="info warn">Não há meses comparáveis. Consulta os motivos em «Detalhe e cobertura».</div>' : ''}
       ${count > 3 ? `<div class="result-period">${control}${partial && full ? `<p class="full-period"><strong>Avaliação completa · ${esc(fullRange)}</strong> · ${esc(full.paresMae)}/${esc(full.candidatos)} meses elegíveis. ${conclusion(full)}</p>` : ''}</div>` : ''}
       <div class="result-pair">

@@ -1,3 +1,4 @@
+import { alertCenter } from './alerts.mjs';
 import { modelPanel } from './model-comparison.mjs';
 import { lineChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
@@ -322,10 +323,13 @@ export function createViews(ctx) {
       selectionNotice(lines) + panel('Quantidades publicadas', 'O CSV inclui todas as páginas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
   }
 
+  function alerts(id) {
+    return alertCenter(api, id, back('monitorizacao', 'Monitorização') + heading('', 'Centro de alertas', ''));
+  }
   async function monitoring() {
     const data = await page('assessments', '/avaliacoes');
-    return heading('', 'Monitorização', '', newButton('Nova avaliação', 'assessment')) +
-      panel('Avaliações guardadas', 'Se mudares os lotes ou a data de corte, a avaliação anterior fica guardada.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a>`])) + pager(data, 'assessments'));
+    return heading('', 'Monitorização', '', '<a class="btn" href="#/alertas">Centro de alertas</a>' + newButton('Nova avaliação', 'assessment')) +
+      panel('Avaliações guardadas', 'Se mudares os lotes ou a data de corte, a avaliação anterior fica guardada.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<div class="actions"><a href="#/alertas/${esc(a.id)}">Alertas</a><a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a></div>`])) + pager(data, 'assessments'));
   }
   async function assessment(id) {
     const path = `/avaliacoes/${id}`;
@@ -392,5 +396,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { visao: overview, produtos: products, importacoes: imports, lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

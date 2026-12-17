@@ -109,6 +109,7 @@ const routes = [
   ['importacoes', 'Importações', 'upload', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
+  ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
   ['conta', 'A minha conta', 'people', () => true],
 ];
@@ -246,7 +247,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Resultados', ['monitorizacao']]];
+  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -355,6 +356,7 @@ async function render({ pagination, preserveFocus } = {}) {
     } else {
       Object.assign(state, html.context);
       main.innerHTML = html.html;
+      html.mount?.(main);
     }
     const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
     disposeTables = initTables(main);
@@ -402,10 +404,10 @@ function formError(form, error) {
   }
   revealContent(box, { block: 'nearest', animate: motion.allowed() });
 }
-function formHtml(kind, title, content, submit, context = {}, submitStyle = 'primary') {
+function formHtml(kind, title, content, submit, context = {}, submitStyle = 'primary', extraAction = '') {
   hideChartTooltip();
   dialogContext = { kind, ...context };
-  modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2><button class="close" type="button" data-action="close-dialog" aria-label="Fechar">×</button></div><form id="command-form" data-kind="${kind}"><div class="form-grid">${content}</div><div class="form-error" role="alert"></div><div class="form-actions">${b('Cancelar', 'close-dialog')}<button class="btn ${submitStyle}" type="submit">${submit}</button></div></form>`;
+  modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2><button class="close" type="button" data-action="close-dialog" aria-label="Fechar">×</button></div><form id="command-form" data-kind="${kind}"><div class="form-grid">${content}</div><div class="form-error" role="alert"></div><div class="form-actions">${extraAction}${b('Cancelar', 'close-dialog')}<button class="btn ${submitStyle}" type="submit">${submit}</button></div></form>`;
   modal.querySelectorAll('input[type=datetime-local]').forEach(input => input.dataset.initial = input.value);
   openDialog();
   modal.querySelector('input:not([type=hidden]),select,textarea,button[type=submit]')?.focus();
@@ -468,20 +470,29 @@ async function dialog(kind, data = {}) {
   switch (kind) {
     case 'product': {
       const p = data.id ? await api.get('/produtos/' + encodeURIComponent(data.id)) : null;
-      const photoField = field('Foto do produto', '<input name="foto" type="file" accept="image/jpeg,image/png">', 'Opcional. JPEG ou PNG, até 2 MiB e 4096 × 4096 px.');
       const photo = `<div class="product-photo-field form-span">
-        ${p?.temFoto ? productThumbnail(p, { current: true }) : ''}
+        ${productThumbnail(p, { current: true })}
         <div class="product-photo-controls">
-          ${photoField}
+          <div class="product-photo-header">
+            <label for="product-photo">Foto do produto</label>
+            <input id="product-photo" aria-label="Foto do produto" class="visually-hidden" name="foto" type="file" accept="image/jpeg,image/png" aria-describedby="photo-format">
+            <label class="btn small" for="product-photo" aria-hidden="true">${icon('upload', 15)}${p?.temFoto ? 'Alterar foto' : 'Escolher foto'}</label>
+          </div>
+          <small id="photo-format">JPEG ou PNG até 2 MiB · Máx. 4096 × 4096 px</small>
+          <span class="product-file-name" role="status"></span>
           ${p?.temFoto ? '<label class="product-photo-remove"><input name="removerFoto" type="checkbox">Remover foto ao guardar</label>' : ''}
         </div>
       </div>`;
+      const remove = p && role(user, 'ADMIN') ? b('Eliminar produto', 'delete-product', `data-id="${esc(p.id)}"`, 'danger') : '';
       formHtml(kind, p ? 'Editar produto' : 'Novo produto',
-        field('Código', input('codigo', 'text', p?.codigo || '', 'required maxlength="64" pattern="[A-Za-z0-9._-]+"')) +
-        field('Unidade', input('unidade', 'text', p?.unidade || 'un', 'required maxlength="20"'), 'Ex.: un, kg ou L. Fica fixa depois de haver dados.') +
-        field('Nome do produto', input('nome', 'text', p?.nome || '', 'required maxlength="160"')) +
-        (p ? `<label class="product-active"><input name="ativo" type="checkbox" ${p.ativo ? 'checked' : ''}>Produto ativo</label>` : '') +
-        photo + (p && role(user, 'ADMIN') ? `<div class="product-retire form-span">${b('Eliminar produto', 'delete-product', `data-id="${esc(p.id)}"`, 'danger')}</div>` : ''), 'Guardar produto', { product: p });
+        `<div class="product-name-row form-span">
+          ${field('Nome do produto', input('nome', 'text', p?.nome || '', 'required maxlength="160"'))}
+          ${p ? `<label class="product-active"><input name="ativo" type="checkbox" ${p.ativo ? 'checked' : ''}>Produto ativo</label>` : ''}
+        </div>` +
+        field('Código', input('codigo', 'text', p?.codigo || '', 'required maxlength="64" pattern="[A-Za-z0-9._\\-]+"')) +
+        field('Unidade', input('unidade', 'text', p?.unidade || 'un', 'required maxlength="20" placeholder="un, kg ou L" aria-describedby="unit-hint"')) +
+        '<small class="form-span" id="unit-hint">Depois de registares dados do produto, a unidade fica fixa.</small>' +
+        photo, 'Guardar produto', { product: p }, 'primary', remove);
       break;
     }
     case 'delete-product': case 'archive-product': {
@@ -1045,6 +1056,8 @@ document.addEventListener('change', async event => {
       const { foto, removerFoto } = target.form?.elements || {};
       if (target === foto && foto.files.length && removerFoto) removerFoto.checked = false;
       if (target === removerFoto && removerFoto.checked) foto.value = '';
+      if (target === foto || target === removerFoto)
+        modal.querySelector('.product-file-name').textContent = foto.files[0]?.name || '';
     }
     if (target.name === 'tipo' && dialogContext?.kind === 'import') updateImportFormat();
     if (target.name === 'tipo' && dialogContext?.kind === 'scenario') modal.querySelector('[name=fator]').value = { BASE: '1.00', OTIMISTA: '1.10', CONSERVADOR: '0.90', PERSONALIZADO: '1.00' }[target.value] || '1.00';

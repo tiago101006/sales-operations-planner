@@ -424,3 +424,46 @@ test('notifications open the source record and escape user-provided file and sce
   }
   assert.match(inboxButton(), /aria-expanded="false" aria-controls="inbox-panel"/);
 });
+
+import { buildAlerts, alertCenter } from '../backend/src/main/resources/static/assets/alerts.mjs';
+
+test('alertas separam rutura, excesso, erro e agravamento mesmo com MAE base zero', () => {
+  const product = { produtoId:'1', produto:'A', unidade:'un', metricas:{
+    candidatos:3, paresMae:3, paresMape:2, mapeAprovado:'20', maeBase:'0', maeAprovado:'5' } };
+  const ops = { produtoId:'1', paresRutura:2, ruturaPercentagem:'3', paresStock:2, excessoStockMedio:'2' };
+  const alerts = buildAlerts({}, [product], [ops]);
+  assert.deepEqual(alerts.map(a=>a.kind), ['shortage','excess','error','loss']);
+  assert.ok(alerts.every(a=>a.reason && a.action && a.produto === 'A'));
+});
+
+test('sem dados não há ganhos fictícios e a melhoria exige três meses e 10%', () => {
+  const kinds = metrics => buildAlerts({}, [{ metricas:{ candidatos:3, paresMae:3, maeBase:'10', ...metrics } }]).map(a=>a.kind);
+  assert.deepEqual(kinds({paresMae:0, maeAprovado:null}), ['coverage']);
+  assert.deepEqual(kinds({paresMae:2, maeAprovado:'0'}), ['coverage']);
+  assert.deepEqual(kinds({maeAprovado:'9'}), ['gain']);
+  assert.deepEqual(kinds({maeAprovado:'9.01', paresMape:0, mapeAprovado:null}), []);
+  assert.deepEqual(kinds({maeBase:null, maeAprovado:'8'}), []);
+});
+
+test('centro usa a última avaliação por plano e permite consultar o histórico', async () => {
+  const calls = [];
+  const api = { all: async path => {
+    if (path === '/avaliacoes') return ['3','2','1'].map(id=>({id, planoId:id==='2'?'2':'1', periodoInicio:'2025-01', periodoFim:'2025-12'}));
+    calls.push(path);
+    return [];
+  }};
+  await alertCenter(api, undefined, '');
+  assert.deepEqual(calls, ['/avaliacoes/3/precisao','/avaliacoes/2/precisao']);
+  calls.length = 0;
+  await alertCenter(api, '1', '');
+  assert.deepEqual(calls, ['/avaliacoes/1/precisao']);
+  assert.match(await alertCenter({all:async()=>[]}, undefined, ''), /Ainda não há avaliações/);
+});
+
+test('prioridade da rutura distingue episódios pontuais, frequentes e críticos', () => {
+  const product = {produtoId:'1', metricas:{paresMae:1, candidatos:1}};
+  for (const [rate, level] of [[null,undefined],['0',undefined],['4.99',2],['5',1],['10',0]]) {
+    const [alert] = buildAlerts({}, [product], [{produtoId:'1', paresRutura:1, ruturaPercentagem:rate}]);
+    assert.equal(alert?.level, level);
+  }
+});
