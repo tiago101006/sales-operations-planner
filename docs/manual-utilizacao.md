@@ -10,9 +10,19 @@ Abrir o endereço da instalação no navegador e introduzir email e palavra-pass
 Cada novo login abre a Visão geral do respetivo perfil. Atualizar uma página com
 sessão válida mantém essa página. Terminar sessão antes de trocar de conta.
 
-No computador, a barra superior dá acesso às áreas disponíveis para o teu
-perfil. Passa o rato sobre um grupo para abrir as opções. Com o teclado, usa Enter para abrir e Escape para fechar. **Dados** agrupa produtos, importações e qualidade. **Previsão** reúne as previsões e a comparação de modelos. **Decisão** inclui cenários, planos publicados e planeamento financeiro. Em **Operações** encontras a capacidade, os stocks e o calendário. **Resultados** reúne a monitorização e os alertas. Quando só existe uma opção disponível num grupo, a ligação aparece diretamente na barra. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
-**Equipa** é exclusiva do administrador.
+A barra principal mostra até cinco entradas, de acordo com o teu perfil.
+
+* **Visão geral** resume o trabalho da equipa.
+* **Dados** reúne os produtos, as importações e a qualidade dos dados.
+* **Planeamento** dá acesso às previsões, aos cenários e aos planos publicados. Para comparar modelos, abre **Previsões** e escolhe **Comparar modelos**.
+* **Operações** inclui a capacidade, os stocks e aprovisionamento e o planeamento financeiro.
+* **Resultados** reúne a monitorização e os alertas.
+
+Passa o rato sobre um grupo para ver as opções ou usa Enter para abrir e Escape para fechar. Se só tiveres acesso a uma opção, podes abri-la diretamente. No telemóvel, toca em **Abrir navegação**.
+
+O ícone de calendário junto ao sino abre a agenda. Usa **Reuniões S&OP** para ver apenas as reuniões e volta a selecionar o botão para retirar o filtro. Os administradores e planeadores podem marcar uma reunião em **Novo compromisso**, escolhendo o tipo **Reunião**.
+
+Abre o menu do perfil para consultar **A minha conta** ou terminar sessão. Os administradores também encontram aí a opção **Equipa**.
 
 | Perfil | Trabalho principal |
 |---|---|
@@ -42,7 +52,7 @@ O contador é atualizado periodicamente durante a utilização e ao abrir o pain
 
 ## A minha conta
 
-Selecionar o nome ou avatar no topo da aplicação para abrir **A minha conta**.
+No menu do perfil, seleciona **A minha conta**.
 A página mostra o nome, o email e os papéis atribuídos. A gestão de papéis está
 na área **Equipa**.
 
@@ -244,7 +254,7 @@ Em **Operações > Stocks e aprovisionamento**, escolhe um plano publicado e um 
 
 ### Planear vendas, custos e margem
 
-Abre **Decisão > Planeamento financeiro** ou seleciona **Orçamento** num plano publicado. Cada plano tem o seu próprio orçamento em euros sem IVA. Se ainda não houver dados guardados, a página mostra valores de exemplo. Substitui-os pelos valores da empresa antes de guardar.
+Abre **Operações > Planeamento financeiro** ou seleciona **Orçamento** num plano publicado. Cada plano tem o seu próprio orçamento em euros sem IVA. Se ainda não houver dados guardados, a página mostra valores de exemplo. Substitui-os pelos valores da empresa antes de guardar.
 
 1. Em **Editar preços e custos**, indica os custos fixos mensais e, se quiseres, o limite mensal de custos. Deixa o limite vazio para desativar os avisos. Zero corresponde a um limite de zero euros.
 2. Pesquisa os produtos por código e indica o preço de venda, o custo direto e o custo mensal de armazenagem por unidade de medida. A lista mostra dez produtos por página. Os custos diretos incluem a aquisição ou produção e a mão de obra normal.

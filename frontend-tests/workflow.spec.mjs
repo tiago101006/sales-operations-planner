@@ -15,7 +15,9 @@ async function openSection(page,section) {
   if(!await link.isVisible()) await link.locator('xpath=ancestor::div[contains(@class,"nav-group")]').locator('.nav-trigger').click();
   await link.click();
 }
+const profileButton = page => page.getByRole('button', { name: 'Menu do perfil' });
 const logout = async page => {
+  await profileButton(page).click();
   await page.getByRole('button', { name: 'Terminar sessão' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar na aplicação' })).toBeVisible();
 };
@@ -38,11 +40,20 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'O teu planeamento começa aqui', exact: true })).toBeVisible();
     const navigation = page.getByRole('navigation', { name: 'Navegação principal' });
-    for (const stage of ['Dados', 'Previsão', 'Decisão', 'Resultados']) await expect(navigation).toContainText(stage);
+    await expect(navigation.locator(':scope > *')).toHaveCount(5);
+    await expect(navigation.locator('.nav-trigger')).toHaveText(['Dados','Planeamento','Operações','Resultados']);
     await expect(navigation.getByRole('link', { name: 'Visão geral', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(navigation.locator('[aria-current=page]')).toHaveCount(1);
     await expect(page.locator('.page-heading').getByRole('link', { name: 'Gerir equipa', exact: true })).toHaveCount(0);
-    await expect(navigation.getByRole('link', { name: 'Equipa', exact: true })).toBeVisible();
+    await expect(navigation.locator('[data-nav=equipa], [data-nav=calendario], [data-nav=backtests]')).toHaveCount(0);
+    await profileButton(page).hover();
+    await expect(page.locator('[data-nav=equipa]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', {name:'Calendário', exact:true}).click();
+    await page.getByRole('button', {name:'Reuniões S&OP'}).click();
+    await expect(page.getByLabel('Tipo de evento')).toHaveValue('REUNIAO');
+    await page.getByRole('button', {name:'Reuniões S&OP'}).click();
+    await expect(page.getByLabel('Tipo de evento')).toHaveValue('');
   });
   await test.step('os menus abrem ao passar o rato e fecham ao sair', async () => {
     const trigger=page.locator('.nav-trigger').filter({hasText:'Operações'});
@@ -71,6 +82,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     expect(await page.locator('img[onerror]').count()).toBe(0);
   });
   await test.step('criação de conta e consulta na área da equipa', async () => {
+    await profileButton(page).click();
     await page.getByRole('link', { name: 'Equipa', exact: true }).click();
     await page.getByRole('button', { name: 'Criar utilizador', exact: true }).click();
     await modal(page).getByLabel('Nome', { exact: true }).fill('Planeador de ensaio');
@@ -367,7 +379,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.locator('.dashboard-chart')).toContainText(`Execução #${executionId}`);
   });
   await test.step('backtesting com sugestões e resultados por horizonte', async () => {
-    await openSection(page,'backtests');
+    await openSection(page,'previsoes');
+    await page.locator('.page-heading a[href="#/backtests"]').click();
+    await expect(page.locator('[data-nav=previsoes]')).toHaveAttribute('aria-current','location');
     await page.getByRole('button', { name: 'Nova comparação', exact: true }).click();
     await expect(modal(page).getByRole('combobox', { name: 'Histórico validado', exact: true })).toHaveValue('');
     await expect(modal(page).getByLabel('Primeiro corte de treino', { exact: true })).toHaveValue('');
@@ -458,7 +472,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page).toHaveURL(new RegExp('#/revisao/' + alternative.revisao.id + '$'));
     await expect(page.locator('.detail-meta')).toContainText('1,123456');
     await page.getByRole('button', { name: 'Criar nova revisão', exact: true }).click();
-    await modal(page).getByLabel('Recalcular a partir da base com outro fator').check();
+    await modal(page).getByLabel('Recalcular a partir da previsão base com outro fator').check();
     await expect(modal(page).getByLabel('Novo fator', { exact: true })).toHaveValue('1.123456');
     await modal(page).getByRole('button', { name: 'Cancelar', exact: true }).click();
     await page.goto('/#/revisao/' + revisionId);
@@ -771,16 +785,25 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.screenshot({ path: '../tmp/ui-preview/visao-geral.png', fullPage: true });
     for (const width of [1920, 1024, 820]) {
       await page.setViewportSize({ width, height: 1000 });
-      await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible();
+      const nav = page.locator('#main-navigation');
+      if (width === 820) {
+        await expect(nav).toBeHidden();
+        await page.getByRole('button', { name: 'Abrir navegação' }).click();
+      }
+      await expect(nav).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
       if (width === 1920) {
         const headingBounds = await page.locator('.page-heading').boundingBox();
         expect(headingBounds.x).toBeLessThan(80);
         expect(headingBounds.width).toBeGreaterThan(width - 160);
-        const groups = await page.locator('.nav-group').evaluateAll(nodes => nodes.map(node => ({ left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right })));
-        for (let i = 1; i < groups.length; i++) expect(groups[i].left - groups[i - 1].right).toBeLessThan(60);
+        const groups = await nav.locator(':scope > *').evaluateAll(nodes => nodes.map(node => ({ left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right })));
+        expect(groups).toHaveLength(5);
+        const gaps = groups.slice(1).map((group, i) => group.left - groups[i].right);
+        expect(Math.min(...gaps)).toBeGreaterThan(12);
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(2);
       }
       await page.screenshot({ path: `../tmp/ui-preview/visao-geral-${width}.png`, fullPage: true });
+      if (width === 820) await page.getByRole('button', { name: 'Fechar navegação' }).click();
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible();
@@ -834,8 +857,10 @@ test('um consumidor consulta a conta, gere a foto e altera a palavra-passe', asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await login(page, 'consumer@ui.test');
-  const account = page.getByRole('link', { name: 'A minha conta', exact: true });
+  const account = profileButton(page);
   await account.click();
+  await expect(page.locator('[data-nav=equipa]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'A minha conta', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'A minha conta', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Dados da conta', exact: true })).toBeVisible();
   await expect(page.getByText('consumer@ui.test', { exact: true })).toBeVisible();
@@ -974,6 +999,11 @@ test('login móvel e navegação por teclado sem deslocação horizontal', async
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await expect(page.locator('.topbar .brand')).toHaveAccessibleName('NexoPlan');
+  await page.locator('[data-action=toggle-nav]').click();
+  const stocks = await page.locator('[data-nav=stocks]').boundingBox();
+  const alerts = await page.locator('[data-nav=alertas]').boundingBox();
+  expect(stocks.x + stocks.width).toBeLessThan(alerts.x);
+  await page.locator('[data-action=toggle-nav]').click();
   await theme.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -1099,6 +1129,7 @@ test('fotos opcionais no catálogo e avatares de perfil na equipa', async ({ pag
   await test.step('o administrador vê a foto de outro membro e as iniciais dos restantes', async () => {
     await logout(page);
     await login(page, 'approver@ui.test');
+    await profileButton(page).click();
     await page.getByRole('link', { name: 'A minha conta', exact: true }).click();
     await page.locator('.profile-photo-editor > summary').click();
     await page.getByLabel('Fotografia', { exact: true }).setInputFiles(await photo('perfil.png', '#285a46'));
@@ -1113,6 +1144,7 @@ test('fotos opcionais no catálogo e avatares de perfil na equipa', async ({ pag
 
     await logout(page);
     await login(page, 'admin@ui.test');
+    await profileButton(page).click();
     await page.getByRole('link', { name: 'Equipa', exact: true }).click();
     const members = email => page.getByRole('row').filter({ hasText: email }).locator('.member-avatar');
     const profileImage = members('approver@ui.test').locator('img');

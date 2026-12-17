@@ -66,7 +66,7 @@ export async function calendar(ctx, id, params, heading) {
   const types = ctx.internal() ? labels : {PLANO:labels.PLANO,AVALIACAO:labels.AVALIACAO};
   const add = write ? `<button type="button" class="btn primary" data-new>${icon('plus',16)}Novo compromisso</button>` : '';
   const html = `<div class="cal">
-    ${heading('', 'Calendário de planeamento', '', add)}
+    ${heading('', 'Calendário de planeamento', '', (ctx.internal() ? '<button class="btn" data-meetings aria-pressed="false">Reuniões S&amp;OP</button>' : '') + add)}
     <div class="cal-tools">
       <div class="cal-month"><button class="btn icon-button" data-shift="-1" aria-label="Mês anterior">${icon('chevron',17)}</button>
         <h2></h2><button class="btn icon-button" data-shift="1" aria-label="Mês seguinte">${icon('chevron',17)}</button>
@@ -108,6 +108,7 @@ function mount(root,ctx,data,selected,load) {
         <button class="btn small link" data-edit="${esc(e.id)}">Editar</button></div>` : ''}</article>`;
   }
   function draw() {
+    find('[data-meetings]')?.setAttribute('aria-pressed', String(filter.value === 'REUNIAO'));
     const all = events();
     const groups = new Map();
     for (const e of all) {
@@ -201,6 +202,10 @@ function mount(root,ctx,data,selected,load) {
     const button=e.target.closest('button');
     if (!button || busy) return;
     const d=button.dataset;
+    if ('meetings' in d) {
+      filter.value = filter.value === 'REUNIAO' ? '' : 'REUNIAO';
+      draw();
+    }
     if (d.mode) { list=d.mode==='list'; draw(); }
     if (d.shift) {
       const date=new Date(data.mes+'-01T12:00:00Z');

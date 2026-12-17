@@ -168,5 +168,5 @@ export function mountInbox(host, { api, userId, notify, closeMenu, resetSession 
   }, { signal });
   const timer = setInterval(() => { if (Date.now() - activeAt < 60000) check(); }, 30000);
   refresh();
-  return { refresh, dispose() { clearInterval(timer);listeners.abort(); } };
+  return { refresh, close, dispose() { clearInterval(timer);listeners.abort(); } };
 }

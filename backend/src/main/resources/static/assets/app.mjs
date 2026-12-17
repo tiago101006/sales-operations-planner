@@ -248,7 +248,12 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'financeiro']], ['Operações', ['capacidade', 'stocks', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [
+    ['Dados', ['produtos', 'importacoes', 'qualidade']],
+    ['Planeamento', ['previsoes', 'cenarios', 'planos']],
+    ['Operações', ['capacidade', 'stocks', 'financeiro']],
+    ['Resultados', ['monitorizacao', 'alertas']]
+  ];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -256,11 +261,18 @@ function shell() {
         <span class="workspace-label">Planeamento estratégico</span>
         <div class="account">
           ${themeButton({ compact: true })}
+          <a class="btn icon-button calendar-link" href="#/calendario" data-nav="calendario" aria-label="Calendário" title="Calendário">${icon('calendar',18)}</a>
           ${inboxButton()}
-          <a class="account-link" href="#/conta" data-nav="conta" aria-label="A minha conta" title="A minha conta">
-            ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span>
-          </a>
-          ${b(icon('logout', 18), 'logout', 'aria-label="Terminar sessão" title="Terminar sessão"', 'icon-button')}
+          <div class="nav-group profile-menu">
+            <button type="button" class="nav-trigger account-link" aria-label="Menu do perfil" aria-expanded="false" aria-controls="profile-links">
+              ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span>${icon('chevron',14)}
+            </button>
+            <div class="nav-dropdown" id="profile-links">
+              <a href="#/conta" data-nav="conta">A minha conta</a>
+              ${role(state.user, 'ADMIN') ? '<a href="#/equipa" data-nav="equipa">Equipa</a>' : ''}
+              <button type="button" data-action="logout">Terminar sessão ${icon('logout',16)}</button>
+            </div>
+          </div>
           ${b('<span></span><span></span>', 'toggle-nav', 'aria-label="Abrir navegação" aria-controls="main-navigation" aria-expanded="false"', 'nav-toggle')}
         </div>
       </div>
@@ -272,7 +284,6 @@ function shell() {
           return `<div class="nav-group"><button class="nav-trigger" aria-expanded="false" aria-controls="group-${keys[0]}">${title} ${icon('chevron',14)}</button>
             <span class="nav-stage">${title}</span><div class="nav-dropdown" id="group-${keys[0]}">${links}</div></div>`;
         }).join('')}
-        ${role(state.user, 'ADMIN') ? navLink('equipa') : ''}
       </nav></div>
     </header>
     <div class="workspace">
@@ -287,6 +298,7 @@ function shell() {
     group.addEventListener('pointerenter',event=>{
       if(event.pointerType!=='mouse' || !trigger.getClientRects().length) return;
       clearTimeout(leaveTimer);
+      inbox?.close();
       closeGroups(trigger);
       trigger.setAttribute('aria-expanded','true');
     });
@@ -352,7 +364,12 @@ async function render({ pagination, preserveFocus } = {}) {
   const main = document.querySelector('#conteudo');const version = ++epoch;
   hideChartTooltip();
   const previousNav = document.querySelector('.sidebar .nav-link.active');
-  document.querySelectorAll('[data-nav]').forEach(el => { el.classList.toggle('active', el.dataset.nav === active); if (el.dataset.nav === active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); });
+  const section = active === 'backtests' ? 'previsoes' : active;
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.classList.toggle('active', el.dataset.nav === section);
+    if (el.dataset.nav === section) el.setAttribute('aria-current', section === active ? 'page' : 'location');
+    else el.removeAttribute('aria-current');
+  });
   motion.navigateSelection(previousNav, document.querySelector('.sidebar .nav-link.active'));
   document.querySelector('#breadcrumb').textContent = permission?.[1] || 'Página';
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;

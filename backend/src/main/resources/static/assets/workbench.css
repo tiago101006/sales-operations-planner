@@ -11,7 +11,6 @@
 .account{margin-left:auto;gap:13px}
 .account-link{gap:10px;font-size:14px;color:var(--ink);font-weight:620;border-radius:20px}
 .account-link:hover,.account-link.active{color:var(--green)}
-.account-link.active .avatar{outline:2px solid currentColor;outline-offset:2px}
 .account-name{max-width:23vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .account .btn.icon-button{color:var(--ink)}
 .theme-toggle{gap:9px}
@@ -81,10 +80,10 @@
   .account-name,.workspace-label,.sidebar:not(.open){display:none}
   .nav-toggle{display:flex}.sidebar{background:var(--bg)}
   #main-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;padding:12px 0 20px;align-items:start}
-  .nav-group{display:grid;grid-template-columns:1fr;gap:3px}
+  .nav-group{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
   .nav-stage{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:7px 0}
   .nav-link{width:max-content;height:40px;font-size:14px}.nav-link:before,.nav-selection:after{height:2px}
-  .nav-link[data-nav=equipa]{grid-column:2;grid-row:1}
+  #main-navigation > .nav-link[data-nav=visao]{grid-column:1/-1}
 }
 @media(max-width:800px){
   .page-heading{padding:25px 0 20px;gap:14px}
@@ -566,4 +565,18 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
 @media(max-width:540px){
  .month-title .actions{gap:7px}
  .month-title .actions .btn{font-size:13px}
+}
+
+/* Ações pessoais disponíveis também com a navegação recolhida. */
+.account .calendar-link.active,.cal [data-meetings][aria-pressed=true]{background:var(--tint);color:var(--green)}
+.account .profile-menu{position:relative;display:block}
+.profile-menu .account-link{display:flex;height:48px;gap:8px;padding:0;color:var(--ink);font-size:14px;font-weight:620;box-shadow:none}
+.profile-menu:has(.active) .account-link,.profile-menu .account-link:is(:hover,[aria-expanded=true]){color:var(--green);box-shadow:none}
+.profile-menu .nav-dropdown{display:none;position:absolute;top:100%;right:0;left:auto;z-index:80;min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px;box-shadow:0 12px 30px rgb(var(--shadow) / .16)}
+.profile-menu [aria-expanded=true] + .nav-dropdown{display:block}
+#profile-links > *{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;min-height:42px;border-radius:6px;color:var(--ink);font-size:14px;font-weight:550}
+#profile-links > :is(:hover,:focus-visible,.active){background:var(--wash);color:var(--green);text-decoration:none}
+#profile-links button{margin-top:5px;border-top:1px solid var(--line)}
+@media(max-width:1000px){
+  .profile-menu .account-link > svg{display:none}
 }

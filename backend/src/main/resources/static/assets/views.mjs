@@ -242,7 +242,7 @@ export function createViews(ctx) {
 
   async function backtests() {
     const data = await page('backtests', '/backtests');
-    return heading('', 'Comparação de modelos', '', newButton('Nova comparação', 'backtest')) +
+    return back('previsoes', 'Previsões') + heading('', 'Comparação de modelos', '', newButton('Nova comparação', 'backtest')) +
       panel('Simulações retrospetivas', 'Parâmetros estimados apenas com os dados anteriores a cada corte.', table(['Simulação', 'Histórico', 'Cortes', 'Horizonte', 'Células', 'Estado', ''], data.items.map(t => [`#${esc(t.id)}`, `Lote #${esc(t.loteHistoricoId)}`, `${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, esc(t.horizonteMeses), esc(t.totalCelulas), badge(t.estado), `<a class="btn small" href="#/backtest/${esc(t.id)}">Comparar</a>`])) + pager(data, 'backtests'));
   }
   async function backtest(id) {
