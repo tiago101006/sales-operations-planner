@@ -1,4 +1,4 @@
-import { button, esc, icon, label, panel, pager, percent, quantity, summaryNumber, summaryPercent, table } from './ui.mjs';
+import { termHelp, button, esc, icon, label, panel, pager, percent, quantity, summaryNumber, summaryPercent, table } from './ui.mjs';
 
 const lead = n => n === 1 ? '1 mês' : `${n} meses`;
 const verdict = r => r.metodo ? label(r.metodo) : r.estado === 'EMPATE' ? 'Empate' : 'Dados insuficientes';
@@ -22,7 +22,7 @@ function errorChart(group) {
     const missing = [['Realizado', m.realizadosEmFalta], ['Média Móvel', m.semPrevisaoMediaMovel], ['ETS', m.semPrevisaoEts]];
     return `<div class="model-bars"><h3>Dados em falta</h3>${missing.filter(([, count]) => count)
       .map(([name, count]) => `<p>${name} <strong>${count} de ${m.candidatos} meses</strong></p>`).join('')}
-      <small>Consulta as células da simulação para identificar os meses em falta.</small></div>`;
+      <small>Consulta os resultados por mês para ver os dados em falta.</small></div>`;
   }
   const max = Math.max(Number(m.maeMediaMovel), Number(m.maeEts));
   const sameDisplay = summaryNumber(m.maeMediaMovel) === summaryNumber(m.maeEts);
@@ -34,7 +34,7 @@ function errorChart(group) {
   };
   return `<figure class="model-bars"><figcaption>Erro médio absoluto (MAE)</figcaption>
     ${bar('Média Móvel', m.maeMediaMovel, 0)}${bar('ETS', m.maeEts, 1)}
-    <small>Quanto menor a barra, menor o erro. A escala começa em zero.</small></figure>`;
+    </figure>`;
 }
 
 export function modelDetail(group, canWrite) {
@@ -42,7 +42,7 @@ export function modelDetail(group, canWrite) {
   const other = r.metodo === 'ETS' ? 'a Média Móvel' : 'o ETS';
   const explanation = r.metodo
     ? `Nos meses comparáveis, o erro médio absoluto foi <strong>${reduction(r)} menor</strong> do que com ${other}.`
-    : r.estado === 'EMPATE' ? 'Os dois modelos tiveram o mesmo erro médio absoluto. Não há vantagem de um sobre o outro.'
+    : r.estado === 'EMPATE' ? 'Os dois modelos tiveram o mesmo erro médio absoluto.'
       : `São necessários pelo menos ${r.minimoPares} meses com valores observados e previsões dos dois modelos. Experimenta um período de análise mais longo.`;
   const notes = [];
   if (m.paresComparaveis > 0 && m.paresComparaveis < m.candidatos) notes.push('Cobertura parcial. Os meses sem dados comuns ficaram de fora.');
@@ -73,6 +73,7 @@ export function modelPanel(data, selected, canWrite) {
   });
   const detail = selected ? `<section id="model-detail" aria-label="Comparação por produto e horizonte" tabindex="-1">${modelDetail(selected, canWrite)}</section>` : '';
   return panel('Média Móvel vs. ETS',
-    'Comparamos o MAE dos dois modelos nos mesmos meses. A redução é calculada em relação ao maior MAE. O MAPE exclui valores observados iguais a zero. Os resultados históricos não garantem o desempenho futuro.',
-    table(['Produto / horizonte', 'Menor MAE', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAPE MM', 'MAPE ETS', ''], rows) + pager(data, 'backtestGroups'), '', detail);
+    'A redução compara os dois modelos nos mesmos meses, tomando como referência o maior MAE. Os resultados passados não garantem o desempenho futuro.',
+    table(['Produto / horizonte', 'Menor MAE', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAPE MM', 'MAPE ETS', ''], rows) + pager(data, 'backtestGroups'),
+    `<span class="term-label">MAE${termHelp('MAE')}</span><span class="term-label">MAPE${termHelp('MAPE')}</span>`, detail);
 }

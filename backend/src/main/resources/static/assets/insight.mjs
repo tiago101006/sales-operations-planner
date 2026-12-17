@@ -1,15 +1,15 @@
-import { esc, date, month, monthRange, quantity as q, percent, label, icon, button as b } from './ui.mjs';
+import { termHelp, esc, date, month, monthRange, quantity as q, percent, label, icon, button as b } from './ui.mjs';
 import { revealContent } from './motion.mjs';
 
 const statusCopy = {
-  POR_GERAR: ['Resumo do plano', 'Consulta as conclusões principais e as recomendações para esta avaliação.'],
-  EM_CURSO: ['A analisar os resultados…', 'A IA local está a ordenar recomendações compatíveis com os dados. O relatório pode demorar alguns minutos neste computador. Podes continuar a trabalhar e voltar aqui mais tarde.'],
-  DESATIVADA: ['A análise ainda não está disponível', 'Pede ao administrador para ativar a análise inteligente nesta instalação. Os indicadores da monitorização continuam disponíveis.'],
-  FALHOU: ['Não foi possível concluir a análise', 'Os dados da avaliação estão preservados. Podes voltar a tentar gerar o relatório.']
+  POR_GERAR: ['Resumo do plano', 'Gera um resumo com recomendações para este plano.'],
+  EM_CURSO: ['A analisar os resultados…', 'A análise local pode demorar alguns minutos.'],
+  DESATIVADA: ['A análise ainda não está disponível', 'Pede ao administrador para ativar a análise. Podes continuar a consultar os indicadores.'],
+  FALHOU: ['Não foi possível concluir a análise', 'Os dados da avaliação estão guardados. Tenta novamente.']
 };
 
 export function renderInsightContent(assessment, report, { error = '', productId = '', page, period, suffix = '' } = {}) {
-  if (error) return `<section class="insight-status" aria-labelledby="insight-status-title"><h2 id="insight-status-title">A ligação à análise foi interrompida</h2><p>A geração pode continuar no servidor. Verifica o estado antes de iniciar outro pedido.</p><p class="info error" role="alert">${esc(error)}</p><div class="actions">${b('Verificar estado', 'insight-refresh', '', 'primary')}<a class="btn" href="#/avaliacao/${esc(assessment.id)}${esc(suffix)}">Voltar aos indicadores</a></div></section>`;
+  if (error) return `<section class="insight-status" aria-labelledby="insight-status-title"><h2 id="insight-status-title">A ligação à análise foi interrompida</h2><p>A análise pode ainda estar em curso. Verifica o estado antes de repetir o pedido.</p><p class="info error" role="alert">${esc(error)}</p><div class="actions">${b('Verificar estado', 'insight-refresh', '', 'primary')}<a class="btn" href="#/avaliacao/${esc(assessment.id)}${esc(suffix)}">Voltar aos indicadores</a></div></section>`;
   if (report.estado !== 'CONCLUIDA' || !report.analise) {
     const [title, text] = statusCopy[report.estado] || statusCopy.POR_GERAR;
     const running = report.estado === 'EM_CURSO';
@@ -39,7 +39,7 @@ export function renderInsightContent(assessment, report, { error = '', productId
       <header class="insight-reading-header"><h2 tabindex="-1">${esc(report.analise.titulo)}</h2><p>Gerado em ${esc(date(report.geradoEm))} · avaliação #${esc(assessment.id)}</p></header>
       <div class="insight-review"><p class="insight-review-note">A IA local ordena as recomendações.</p></div>
       ${sections.map((section, i) => `<section class="insight-section" aria-labelledby="insight-section-${i}"><h3 id="insight-section-${i}" tabindex="-1" data-insight-line><span>${esc(section.titulo)}</span></h3>${(section.paragrafos || []).map(paragraph => `<p data-insight-line><span>${esc(paragraph)}</span></p>`).join('')}</section>`).join('')}
-      <section class="insight-evidence" aria-labelledby="insight-section-evidence"><h3 id="insight-section-evidence" tabindex="-1">Conferir os dados</h3><p>Valores calculados pela NexoPlan, por produto e mês. Abrangem toda a avaliação, independentemente dos filtros da página de monitorização.</p><div data-insight-evidence>${renderInsightEvidence(products, productId, page, period)}</div></section>
+      <section class="insight-evidence" aria-labelledby="insight-section-evidence"><h3 id="insight-section-evidence" tabindex="-1">Conferir os dados</h3><p>Inclui toda a avaliação, sem os filtros da monitorização.</p><div data-insight-evidence>${renderInsightEvidence(products, productId, page, period)}</div></section>
       <details class="insight-provenance"><summary>Origem e método da análise</summary><dl><div><dt>Modelo local</dt><dd>${esc(report.modelo)}</dd></div><div><dt>Versão da análise</dt><dd>${esc(report.versaoPrompt)}</dd></div><div><dt>Versão do cálculo</dt><dd>${esc(assessment.versaoCalculo)}</dd></div><div><dt>Referência dos dados</dt><dd class="insight-fingerprint">${esc(report.hashDados)}</dd></div></dl><p>Esta análise refere-se à avaliação guardada. Novos dados ou um novo corte exigem outra avaliação. Não são alteradas previsões, quantidades ou aprovações.</p></details>
     </article>
     </div>
@@ -48,11 +48,11 @@ export function renderInsightContent(assessment, report, { error = '', productId
 
 const number = value => esc(q(value));
 const percentage = value => esc(percent(value));
-const pair = (name, value, note = '') => `<div><dt>${esc(name)}</dt><dd>${value}${note ? `<small>${esc(note)}</small>` : ''}</dd></div>`;
+const pair = (name, value, note = '') => `<div><dt>${esc(name)}${/^(MAE|MAPE) /.test(name) ? termHelp(name.split(' ')[0]) : ''}</dt><dd>${value}${note ? `<small>${esc(note)}</small>` : ''}</dd></div>`;
 
 export function renderInsightEvidence(products, productId = '', page, period) {
   const product = products.find(p => String(p.precisao?.produtoId) === String(productId)) || products[0];
-  if (!product) return '<p>Esta avaliação não tem células para apresentar.</p>';
+  if (!product) return '<p>Não há dados para esta avaliação.</p>';
   const precision = product.precisao, m = precision.metricas, operation = product.operacao || {};
   const selected = precision.produtoId, cells = product.celulas || [];
   const monthIndex = cells.findIndex(c => c.periodo === period);

@@ -2,7 +2,7 @@ import { modelPanel } from './model-comparison.mjs';
 import { lineChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { resultSummary } from './results.mjs';
-import { summaryNumber, esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
+import { termHelp, summaryNumber, esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
 import { renderInsightContent } from './insight.mjs';
 
 const rowAction = (text, action, id) => b(text, action, `data-id="${esc(id)}"`, 'small');
@@ -40,7 +40,7 @@ export function createViews(ctx) {
     return { ...await page(key, path), cleared: true };
   }
   const selectionNotice = lines => lines.cleared ? info('O produto ou o período da ligação não está disponível. O filtro foi removido.', true) : '';
-  const heading = (reference, title, subtitle, actions = '', attributes = '') => `<div class="page-heading" ${attributes}><div><h1>${title}</h1>${reference ? `<p class="heading-reference">${reference}</p>` : ''}${subtitle ? (/^(Cenário #|Origem:|Otimista ·|Conservador ·|Base ·|Personalizado ·)/.test(subtitle) ? `<p class="heading-context">${subtitle}</p>` : `<details class="page-context"><summary>Sobre esta área</summary><p>${subtitle}</p></details>`) : ''}</div><div class="actions">${actions}</div></div>`;
+  const heading = (reference, title, subtitle, actions = '', attributes = '') => `<div class="page-heading" ${attributes}><div><h1>${title}</h1>${reference ? `<p class="heading-reference">${reference}</p>` : ''}${subtitle ? `<p class="heading-context">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
   const newButton = (text, kind, extra = '') => writer() ? b(icon('plus', 16) + text, 'dialog', `data-kind="${kind}" ${extra}`, 'primary') : '';
   const back = (route, text) => `<a class="back" href="#/${route}">← ${text}</a>`;
 
@@ -55,7 +55,7 @@ export function createViews(ctx) {
   const planningRoute = stages => `<nav class="planning-route" aria-label="Ciclo de planeamento">${stages.map(([route, name, count, unit], i) => `<a href="#/${route}"><span class="route-number">0${i + 1}</span><span class="route-label">${esc(name)}</span><span class="route-count"><strong>${esc(q(count))}</strong> ${esc(String(count) === '1' ? ({ lotes: 'lote', execuções: 'execução', hipóteses: 'hipótese', publicados: 'publicado' }[unit] || unit) : unit)}</span>${icon('arrow', 16)}</a>`).join('')}</nav>`;
   const workSummary = values => `<div class="work-summary">${values.map(([name, value, tone = '']) => `<div class="${tone}"><span>${esc(name)}</span><strong>${esc(q(value))}</strong></div>`).join('')}</div>`;
   const hero = (title, description, action, signal, signalLabel, tone = '') => `<section class="planning-hero ${tone}" aria-label="Em foco"><div class="hero-copy"><h2>${title}</h2><p>${description}</p><div class="actions">${action}</div></div><div class="hero-signal"><span class="hero-date">${icon('calendar', 15)} ${esc(overviewDate())}</span><strong>${esc(q(signal))}</strong><span>${esc(signalLabel)}</span></div></section>`;
-  const planRows = plans => plans.items.length ? `<div class="work-list">${plans.items.map(p => `<a class="work-item" href="#/plano/${esc(p.id)}"><span class="work-symbol">${icon('check', 21)}</span><span class="work-copy"><strong>Plano #${esc(p.id)}</strong><small>Revisão #${esc(p.revisaoId)} · ${esc(date(p.publicadoEm))}</small></span><span class="work-meta">${esc(p.totalLinhas)} quantidades</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há planos publicados');
+  const planRows = plans => plans.items.length ? `<div class="work-list">${plans.items.map(p => `<a class="work-item" href="#/plano/${esc(p.id)}"><span class="work-symbol">${icon('check', 21)}</span><span class="work-copy"><strong>Plano #${esc(p.id)}</strong><small>Revisão #${esc(p.revisaoId)} · ${esc(date(p.publicadoEm))}</small></span><span class="work-meta">${esc(p.totalLinhas)} ${p.totalLinhas === 1 ? 'quantidade' : 'quantidades'}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há planos publicados');
   const revisionRows = (data, decision = false) => data.items.length ? `<div class="work-list">${data.items.map(item => {
     const r = item.revisao;
     return `<a class="work-item" href="#/revisao/${esc(r.id)}"><span class="work-symbol ${r.estado === 'DEVOLVIDA' ? 'copper' : ''}">${icon(decision ? 'check' : 'layers', 21)}</span><span class="work-copy"><strong>${esc(item.cenarioNome)}</strong><small>${esc(revisionCaption(r))} · ${esc(item.autorNome)}</small></span><span class="work-meta">${badge(r.estado)}<small>${esc(date(decision ? r.submetidoEm : r.criadoEm))}</small></span><span class="work-open">${icon('arrow', 18)}</span></a>`;
@@ -68,9 +68,9 @@ export function createViews(ctx) {
       api.get('/revisoes?estado=APROVADA&size=1'), api.get('/planos?size=5'),
     ]);
     return `<div class="workbench">` + heading('', 'Centro de aprovações', '', b(icon('refresh', 15) + 'Atualizar fila', 'refresh')) +
-      hero(pending.totalElements ? 'Revisões<br>por decidir.' : 'A fila está em dia.', 'Analisa os pressupostos e os ajustes antes de publicar.', '<a class="btn" href="#/planos">Consultar planos ' + icon('arrow', 16) + '</a>', pending.totalElements, 'revisões na fila') +
+      hero(pending.totalElements ? 'Revisões<br>por decidir.' : 'A fila está em dia.', 'Analisa os pressupostos e os ajustes antes de publicar.', '<a class="btn" href="#/planos">Consultar planos ' + icon('arrow', 16) + '</a>', pending.totalElements, pending.totalElements === 1 ? 'revisão na fila' : 'revisões na fila') +
       workSummary([['A aguardar aprovação', pending.totalElements], ['Devolvidas', returned.totalElements, 'copper'], ['Aprovadas', approved.totalElements], ['Planos publicados', plans.totalElements]]) +
-      `<div class="overview-columns"><div>${panel('Revisões à espera de decisão', 'Mais antigas primeiro · toda a equipa', revisionRows(pending, true) + pager(pending, 'pendingRevisions'))}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}${overviewHelp('O que posso aprovar?', 'A decisão exige independência: não podes aprovar ou devolver uma revisão criada por ti ou que conserve ajustes teus.')}</aside></div></div>`;
+      `<div class="overview-columns"><div>${panel('Revisões à espera de decisão', 'Mais antigas primeiro · toda a equipa', revisionRows(pending, true) + pager(pending, 'pendingRevisions'))}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}${overviewHelp('O que posso aprovar?', 'Não podes decidir sobre revisões que criaste ou que incluam ajustes teus.')}</aside></div></div>`;
   }
 
   async function planningOverview() {
@@ -81,9 +81,9 @@ export function createViews(ctx) {
     ]);
     const hasDrafts = drafts.totalElements > 0;
     return `<div class="workbench">` + heading('', 'Espaço de planeamento', '', '<a class="btn" href="#/importacoes">Importar dados</a><a class="btn primary" href="#/previsoes">Gerar previsões</a>') +
-      hero(hasDrafts ? 'O planeamento<br>continua aqui.' : 'Prepara<br>a primeira previsão.', hasDrafts ? 'Retoma um rascunho ou explora outra hipótese.' : 'Começa com os dados. Constrói as tuas alternativas.', (hasDrafts ? '<a class="btn" href="#/cenarios">Explorar cenários ' : '<a class="btn" href="#/previsoes">Gerar previsões ') + icon('arrow', 16) + '</a>', drafts.totalElements, 'rascunhos da equipa') +
+      hero(hasDrafts ? 'O planeamento<br>continua aqui.' : 'Prepara<br>a primeira previsão.', hasDrafts ? 'Retoma um rascunho ou explora outra hipótese.' : 'Escolhe um histórico de vendas ou consumo.', (hasDrafts ? '<a class="btn" href="#/cenarios">Explorar cenários ' : '<a class="btn" href="#/previsoes">Gerar previsões ') + icon('arrow', 16) + '</a>', drafts.totalElements, drafts.totalElements === 1 ? 'rascunho da equipa' : 'rascunhos da equipa') +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', forecasts.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
-      `<div class="overview-columns"><div>${panel('Revisões em preparação', 'Mais recentes primeiro · toda a equipa', revisionRows(drafts) + pager(drafts, 'draftRevisions'))}</div><aside>${panel('Revisões devolvidas', returned.totalElements ? 'A corrigir numa nova revisão' : '', revisionRows(returned) + pager(returned, 'returnedRevisions'))}${workSummary([['A aguardar aprovação', pending.totalElements], ['Planos publicados', plans.totalElements]])}${overviewHelp('Como continuo uma revisão devolvida?', 'Abre a revisão, consulta o motivo e cria uma nova revisão para corrigir. A anterior fica preservada.')}</aside></div></div>`;
+      `<div class="overview-columns"><div>${panel('Revisões em preparação', 'Mais recentes primeiro · toda a equipa', revisionRows(drafts) + pager(drafts, 'draftRevisions'))}</div><aside>${panel('Revisões devolvidas', returned.totalElements ? 'A corrigir numa nova revisão' : '', revisionRows(returned) + pager(returned, 'returnedRevisions'))}${workSummary([['A aguardar aprovação', pending.totalElements], ['Planos publicados', plans.totalElements]])}${overviewHelp('Como continuo uma revisão devolvida?', 'Consulta o motivo da devolução e cria uma nova revisão com as correções.')}</aside></div></div>`;
   }
 
   async function consultationOverview() {
@@ -97,7 +97,7 @@ export function createViews(ctx) {
     const focus = commercial ? panel('Previsões recentes', '', forecasts.items.length ? `<div class="work-list">${forecasts.items.map(e => `<a class="work-item" href="#/previsao/${esc(e.id)}"><span class="work-symbol">${icon('trend', 21)}</span><span class="work-copy"><strong>${esc(label(e.metodo))} · #${esc(e.id)}</strong><small>${esc(e.horizonteMeses)} meses · ${esc(month(e.ultimoPeriodoTreino))}</small></span><span class="work-meta">${badge(e.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há previsões'), '<a class="btn link" href="#/backtests">Comparar modelos →</a>')
       : panel('Avaliações recentes', '', assessments.items.length ? `<div class="work-list">${assessments.items.map(a => `<a class="work-item" href="#/avaliacao/${esc(a.id)}"><span class="work-symbol">${icon('chart', 21)}</span><span class="work-copy"><strong>Avaliação #${esc(a.id)} · Plano #${esc(a.planoId)}</strong><small>${esc(monthRange(a.periodoInicio, a.periodoFim))}</small></span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há avaliações'), '<a class="btn link" href="#/monitorizacao">Monitorização →</a>');
     return `<div class="workbench">` + heading('', commercial ? 'Acompanhamento comercial' : 'Planos e resultados', '', commercial ? '<a class="btn primary" href="#/cenarios">Comparar cenários</a>' : '<a class="btn primary" href="#/planos">Consultar planos</a>') +
-      hero(latestPlan ? 'Plano publicado.<br>Resultados a acompanhar.' : 'À espera<br>do primeiro plano.', latestPlan ? 'Quantidades aprovadas, disponíveis para consulta.' : 'As decisões da equipa vão aparecer aqui.', '<a class="btn" href="#/monitorizacao">Acompanhar resultados ' + icon('arrow', 16) + '</a>', latestPlan ? '#' + latestPlan.id : 'Nenhum', 'plano mais recente') +
+      hero(latestPlan ? 'Plano publicado.<br>Resultados a acompanhar.' : 'À espera<br>do primeiro plano.', latestPlan ? 'Compara o plano aprovado com a procura real.' : 'Os planos ficam disponíveis após a aprovação.', '<a class="btn" href="#/monitorizacao">Acompanhar resultados ' + icon('arrow', 16) + '</a>', latestPlan ? '#' + latestPlan.id : 'Nenhum', 'plano mais recente') +
       workSummary(commercial ? [['Previsões', forecasts.totalElements], ['Cenários', cases.totalElements], ['Planos publicados', plans.totalElements], ['Avaliações', assessments.totalElements]] : [['Produtos ativos', products.totalElements], ['Planos publicados', plans.totalElements], ['Avaliações', assessments.totalElements]]) +
       `<div class="overview-columns"><div>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</div><aside>${focus}</aside></div></div>`;
   }
@@ -128,10 +128,10 @@ export function createViews(ctx) {
       }
     }
     return `<div class="workbench admin-dashboard">` + heading('', 'Visão geral', '', newButton('Importar CSV', 'import')) +
-      hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', '<a class="btn" href="#/cenarios">Explorar cenários ' + icon('arrow', 16) + '</a>', products.totalElements, 'produtos ativos no catálogo') +
+      hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', '<a class="btn" href="#/cenarios">Explorar cenários ' + icon('arrow', 16) + '</a>', products.totalElements, products.totalElements === 1 ? 'produto ativo no catálogo' : 'produtos ativos no catálogo') +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', executions.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
       `<div class="overview-columns"><div class="dashboard-chart">${panel('Da previsão ao plano', chartSubtitle, chart, chartAction)}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</aside></div>` +
-      `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} lotes</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
+      `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} ${lots.totalElements === 1 ? 'lote' : 'lotes'}</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
   }
 
   async function products() {
@@ -158,7 +158,7 @@ export function createViews(ctx) {
     let results;
     if (!data.items.length) {
       results = state.search || productStatus !== 'ativo' ? empty('Nenhum produto encontrado', 'Altera o estado ou limpa a pesquisa.')
-        : empty('Ainda não há produtos', canEdit ? 'Usa «Novo produto» para começar o catálogo.' : 'Os produtos aparecem aqui quando forem adicionados.');
+        : empty('Ainda não há produtos', canEdit ? 'Usa «Novo produto» para começar o catálogo.' : '');
     } else if (gallery) {
       results = `<ul class="product-gallery" role="list" aria-label="Produtos">${data.items.map(product => `
         <li class="product-card">
@@ -182,13 +182,13 @@ export function createViews(ctx) {
       <div class="catalogue-controls">${toolbar}${pagination}</div>
       ${results}
     </section>`;
-    return heading('', 'Catálogo de produtos', 'Códigos, unidades e estado dos produtos utilizados no planeamento.', newButton('Novo produto', 'product')) + catalogue;
+    return heading('', 'Catálogo de produtos', '', newButton('Novo produto', 'product')) + catalogue;
   }
 
   async function imports() {
     const data = await page('lots', '/lotes');
-    return heading('', 'Importação de dados', 'Importa CSV e acompanha a validação antes de utilizar os registos.', newButton('Importar CSV', 'import')) +
-      overviewHelp('Que dados posso importar?', 'Históricos alimentam as previsões. Realizados e operacionais permitem avaliar os planos publicados. Um lote com erros mantém os diagnósticos e não publica registos parciais.') +
+    return heading('', 'Importação de dados', '', newButton('Importar CSV', 'import')) +
+      overviewHelp('Que dados posso importar?', 'Para fazer previsões, importa o histórico de vendas ou consumo.<br>Para avaliar planos, importa a procura real e os dados operacionais.') +
       panel('Lotes recebidos', 'O original e o histórico de cada importação são conservados.', table(['Ficheiro / origem', 'Tipo', 'Registos', 'Estado', 'Recebido', ''], data.items.map(l => [`<strong>${esc(l.nomeFicheiro)}</strong><small>#${esc(l.id)} · ${esc(l.origem)}</small>`, esc(label(l.tipo)), esc(l.totalLinhas), badge(l.estado), esc(date(l.importadoEm)), `<a class="btn small" href="#/lote/${esc(l.id)}">Detalhes</a>`])) + pager(data, 'lots'));
   }
   async function lot(id) {
@@ -206,34 +206,35 @@ export function createViews(ctx) {
     return back('importacoes', 'Importações') + heading('Lote #' + esc(id), esc(lot.nomeFicheiro), 'Origem: ' + esc(lot.origem), badge(lot.estado) + forecastAction) +
       panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<details class="lot-technical">
         <summary>Detalhes técnicos</summary>
-        <p>O SHA-256 é a impressão digital do ficheiro CSV. Compara este código com o de outra cópia para confirmar se o conteúdo é o mesmo.</p>
+        <strong>SHA-256</strong>${termHelp('SHA-256')}
         <div class="lot-checksum">
           <code>${esc(lot.sha256)}</code>
-          ${b('Copiar SHA-256', 'copy-checksum', '', 'small')}
+          ${b('Copiar', 'copy-checksum', 'aria-label="Copiar SHA-256"', 'small')}
         </div>
       </details>`) +
-      panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', rejected ? 'Corrige o ficheiro e importa um lote novo.' : 'Consulta dos dados, sem alterar o lote.', table(headers, rows) + pager(data, rejected ? 'lotRowsErrors' : 'lotRows'));
+      (rejected ? info('Corrige os erros e volta a importar o ficheiro.', true) : '') +
+      panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', '', table(headers, rows) + pager(data, rejected ? 'lotRowsErrors' : 'lotRows'));
   }
 
   async function forecasts() {
     const data = await page('forecasts', '/execucoes-previsao');
-    return heading('', 'Previsões', 'Gera uma base reproduzível a partir de um histórico validado.', newButton('Gerar previsão', 'forecast') + '<a class="btn" href="#/backtests">Comparar modelos</a>') +
-      panel('Execuções de previsão', 'Cada execução conserva o histórico, a configuração e os resultados.', table(['Execução', 'Método', 'Último mês de treino', 'Horizonte', 'Produtos previstos', 'Estado', ''], data.items.map(e => [`<strong>#${esc(e.id)}</strong><small>Lote #${esc(e.loteHistoricoId)} · ${esc(e.tipoSerie)}</small>`, esc(label(e.metodo)), esc(month(e.ultimoPeriodoTreino)), esc(e.horizonteMeses) + ' meses', esc(e.produtosPrevistos), badge(e.estado), `<a class="btn small" href="#/previsao/${esc(e.id)}">Consultar</a>`])) + pager(data, 'forecasts'));
+    return heading('', 'Previsões', '', newButton('Gerar previsão', 'forecast') + '<a class="btn" href="#/backtests">Comparar modelos</a>') +
+      panel('Execuções de previsão', 'Abre uma previsão para consultar o histórico e os parâmetros usados.', table(['Execução', 'Método', 'Último mês de treino', 'Horizonte', 'Produtos previstos', 'Estado', ''], data.items.map(e => [`<strong>#${esc(e.id)}</strong><small>Lote #${esc(e.loteHistoricoId)} · ${esc(e.tipoSerie)}</small>`, esc(label(e.metodo)), esc(month(e.ultimoPeriodoTreino)), esc(e.horizonteMeses) + ' meses', esc(e.produtosPrevistos), badge(e.estado), `<a class="btn small" href="#/previsao/${esc(e.id)}">Consultar</a>`])) + pager(data, 'forecasts'));
   }
   async function forecast(id, params) {
     const [e, lines, diagnostics] = await Promise.all([api.get(`/execucoes-previsao/${id}`), detailLines('forecastLines', `/execucoes-previsao/${id}/linhas`, params), page('diagnostics', `/execucoes-previsao/${id}/diagnosticos`)]);
     const chartRows = await api.all(`/execucoes-previsao/${id}/linhas`);
-    return back('previsoes', 'Previsões') + heading('Previsão #' + esc(id), esc(label(e.metodo)) + ' · ' + e.horizonteMeses + ' meses', 'Histórico e parâmetros fixos para esta execução.', badge(e.estado) + `<a class="btn primary" href="#/cenarios?execucaoId=${esc(id)}">Explorar cenários ${icon('arrow', 16)}</a>`) +
+    return back('previsoes', 'Previsões') + heading('Previsão #' + esc(id), esc(label(e.metodo)) + ' · ' + e.horizonteMeses + (e.horizonteMeses === 1 ? ' mês' : ' meses'), '', badge(e.estado) + `<a class="btn primary" href="#/cenarios?execucaoId=${esc(id)}">Explorar cenários ${icon('arrow', 16)}</a>`) +
       panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ...(e.parametros?.produtoId ? [['Produto', esc(chartRows[0]?.produto || diagnostics.items[0]?.produto || '#' + e.parametros.produtoId)]] : []), ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
       charts.render('forecast-' + id, chartRows, ({ first, points, control }) =>
         panel('Procura prevista' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Previsão base', values: points.map(p => p.quantidadeBase) }]) : empty('Sem previsões disponíveis')))) +
-      selectionNotice(lines) + panel('Quantidades base', 'Valores por produto e mês.', table(['Produto', 'Mês', 'Horizonte', 'Quantidade', 'Unidade'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.horizonte), q(l.quantidadeBase), esc(l.unidade)])) + pager(lines, 'forecastLines')) +
-      panel('Qualidade do cálculo', 'Históricos insuficientes e métodos de recurso ficam identificados.', table(['Produto', 'Estado', 'Método aplicado', 'Diagnóstico'], diagnostics.items.map(d => [esc(d.produto), badge(d.estado), esc(d.metodoAplicado || 'Indisponível'), esc(d.diagnostico || 'Sem restrições assinaladas')])) + pager(diagnostics, 'diagnostics'));
+      selectionNotice(lines) + panel('Quantidades base', '', table(['Produto', 'Mês', 'Horizonte', 'Quantidade', 'Unidade'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.horizonte), q(l.quantidadeBase), esc(l.unidade)])) + pager(lines, 'forecastLines')) +
+      panel('Qualidade do cálculo', '', table(['Produto', 'Estado', 'Método aplicado', 'Diagnóstico'], diagnostics.items.map(d => [esc(d.produto), badge(d.estado), esc(d.metodoAplicado || 'Indisponível'), esc(d.diagnostico || 'Sem restrições assinaladas')])) + pager(diagnostics, 'diagnostics'));
   }
 
   async function backtests() {
     const data = await page('backtests', '/backtests');
-    return heading('', 'Comparação de modelos', 'Média Móvel e ETS sobre os mesmos cortes históricos, sem confundir simulação com plano publicado.', newButton('Novo backtest', 'backtest')) +
+    return heading('', 'Comparação de modelos', '', newButton('Novo backtest', 'backtest')) +
       panel('Simulações retrospetivas', 'Parâmetros estimados apenas com os dados anteriores a cada corte.', table(['Simulação', 'Histórico', 'Cortes', 'Horizonte', 'Células', 'Estado', ''], data.items.map(t => [`#${esc(t.id)}`, `Lote #${esc(t.loteHistoricoId)}`, `${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, esc(t.horizonteMeses), esc(t.totalCelulas), badge(t.estado), `<a class="btn small" href="#/backtest/${esc(t.id)}">Comparar</a>`])) + pager(data, 'backtests'));
   }
   async function backtest(id) {
@@ -243,9 +244,9 @@ export function createViews(ctx) {
       g.produtoId === previous.selected?.produtoId && g.horizonte === previous.selected.horizonte)) || comparison.items[0];
     const html = back('backtests', 'Comparação de modelos') +
       heading(`Simulação #${esc(id)} · Lote #${esc(t.loteHistoricoId)} · ${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, 'Precisão dos modelos',
-        `Cortes de treino de ${esc(month(t.primeiroCorte))} a ${esc(month(t.ultimoCorte))}. Horizonte até ${t.horizonteMeses} ${t.horizonteMeses === 1 ? 'mês' : 'meses'}. A Média Móvel usa uma janela de ${t.parametros.janelaMediaMovel} ${t.parametros.janelaMediaMovel === 1 ? 'mês' : 'meses'} e o ETS usa até ${t.parametros.historicoEtsMeses} meses.`, badge(t.estado)) +
+        `Horizonte até ${t.horizonteMeses} ${t.horizonteMeses === 1 ? 'mês' : 'meses'} · Média Móvel de ${t.parametros.janelaMediaMovel} ${t.parametros.janelaMediaMovel === 1 ? 'mês' : 'meses'} · ETS até ${t.parametros.historicoEtsMeses} meses`, badge(t.estado)) +
       modelPanel(comparison, selected, writer()) +
-      panel('Células da simulação', 'Detalhe do realizado e das previsões por corte.', table(['Produto', 'Corte', 'Mês previsto', 'Realizado', 'Média Móvel', 'ETS', 'Comparável'], cells.items.map(c => [esc(c.produto), esc(month(c.corte)), esc(month(c.periodo)), q(c.realizado), q(c.previsaoMediaMovel), q(c.previsaoEts), c.comparavel ? 'Sim' : 'Não'])) + pager(cells, 'backtestCells'));
+      panel('Resultados por mês', '', table(['Produto', 'Corte', 'Mês previsto', 'Realizado', 'Média Móvel', 'ETS', 'Comparável'], cells.items.map(c => [esc(c.produto), esc(month(c.corte)), esc(month(c.periodo)), q(c.realizado), q(c.previsaoMediaMovel), q(c.previsaoEts), c.comparavel ? 'Sim' : 'Não'])) + pager(cells, 'backtestCells'));
     return { html, context: { modelComparison: { test: t, groups: comparison.items, selected } } };
   }
 
@@ -253,7 +254,7 @@ export function createViews(ctx) {
     const executions = (await api.all('/execucoes-previsao')).filter(e => e.estado === 'CONCLUIDA' && e.totalLinhas > 0);
     const id = params.get('execucaoId') || state.executionId || executions[0]?.id;
     if (state.executionId !== id) { state.compareIds = []; state.compareNames = {}; state.comparison = null; state.executionId = id; state.pages.scenarios = 0; }
-    if (!id) return heading('', 'Cenários', 'Uma previsão base, várias decisões possíveis.') + panel('Começar um cenário', '', empty('Ainda não há previsões elegíveis', 'Gera uma previsão concluída com linhas antes de criar cenários.') + '<div class="panel-body"><a class="btn primary" href="#/previsoes">Ir para previsões</a></div>');
+    if (!id) return heading('', 'Cenários', '') + panel('Começar um cenário', '', empty('Ainda não há previsões elegíveis', 'Gera uma previsão concluída com linhas antes de criar cenários.') + '<div class="panel-body"><a class="btn primary" href="#/previsoes">Ir para previsões</a></div>');
     const data = await page('scenarios', `/cenarios?execucaoId=${encodeURIComponent(id)}`);
     state.compareNames ||= {};
     for (const c of data.items) state.compareNames[c.ultimaRevisaoId] = c.nome;
@@ -263,7 +264,7 @@ export function createViews(ctx) {
       const revisions = await Promise.all(comparison.revisoes.map(async r => ({ ...r, cenarioNome: state.compareNames[r.id] || (await api.get(`/cenarios/${r.cenarioId}`)).nome })));
       const headers = ['Produto / mês', 'Previsão base', ...revisions.map(r => `${esc(r.cenarioNome)}<br><small>${esc(revisionCaption(r))}</small>`)];
       const first = comparison.produtos.items[0];
-      result = panel('Comparação de cenários', 'Compara as quantidades finais das revisões selecionadas. Os desvios são calculados face à previsão base.', (first ? charts.render('comparison-' + id, first.periodos, ({ points, control }) =>
+      result = panel('Comparação de cenários', 'Os desvios indicam a diferença face à previsão base.', (first ? charts.render('comparison-' + id, first.periodos, ({ points, control }) =>
         control + lineChart(points.map(p => p.periodo), [
           { name: 'Previsão base · ' + first.produto, values: points.map(p => p.quantidadeBase) },
           ...revisions.map((r, i) => ({ name: r.cenarioNome + ' · revisão #' + r.id, values: points.map(p => p.cenarios[i].quantidadeFinal) })),
@@ -272,8 +273,8 @@ export function createViews(ctx) {
     }
     const source = `<div class="scenario-source">${field('Previsão de origem', select('scenarioExecution', executions.map(e => [e.id, `#${e.id} · ${label(e.metodo)} · treino até ${e.ultimoPeriodoTreino}`]), id))}<a class="btn small" href="#/previsao/${esc(id)}">Ver previsão</a></div>`;
     const needsSecond = data.totalElements === 1 && !['busca', 'desde', 'ate'].some(k => state.tableFilters?.scenarios?.[k]);
-    const guidance = needsSecond ? `<p class="comparison-tip">${writer() ? 'Cria um segundo cenário para poder comparar.' : 'A comparação exige pelo menos dois cenários para a mesma previsão.'}</p>` : '';
-    return heading('', 'Cenários', 'Cria hipóteses de procura e compara-as com a previsão base.', newButton('Novo cenário', 'scenario', `data-execution="${esc(id)}"`)) +
+    const guidance = needsSecond ? `<p class="comparison-tip">${writer() ? 'Cria um segundo cenário para comparar.' : 'A comparação exige pelo menos dois cenários para a mesma previsão.'}</p>` : '';
+    return heading('', 'Cenários', '', newButton('Novo cenário', 'scenario', `data-execution="${esc(id)}"`)) +
       panel('Cenários da previsão #' + esc(id), 'Seleciona de 2 a 5 cenários. A comparação usa a última revisão de cada um.', table(['Comparar', 'Cenário', 'Tipo', 'Revisões guardadas', 'Criado', ''], data.items.map(c => [`<label class="compare-control"><input aria-label="Comparar última revisão de ${esc(c.nome)}" type="checkbox" data-compare="${esc(c.ultimaRevisaoId)}" ${state.compareIds.includes(c.ultimaRevisaoId) ? 'checked' : ''}></label>`, `<strong>${esc(c.nome)}</strong><small>Cenário #${esc(c.id)}</small>`, esc(label(c.tipo)), esc(c.numeroRevisoes), esc(date(c.criadoEm)), `<a class="btn small" href="#/revisao/${esc(c.ultimaRevisaoId)}">Ver cenário</a>`])) + pager(data, 'scenarios') + `<div class="panel-body">${guidance}<div class="actions">${state.compareIds.map(r => b(esc(state.compareNames[r] || 'Revisão #' + r) + ' ×', 'remove-compare', `data-id="${esc(r)}"`, 'small')).join('')}${needsSecond ? newButton('Criar segundo cenário', 'scenario', `data-execution="${esc(id)}"`) : b('Comparar selecionadas', 'compare', state.compareIds.length < 2 ? 'disabled' : '', 'primary')}</div></div>`, '', source) + result;
   }
   async function scenario(id, params) {
@@ -287,8 +288,8 @@ export function createViews(ctx) {
       } catch (error) { if (![400, 404].includes(error.status)) throw error; }
     }
     const actions = `<a class="btn primary" href="#/revisao/${esc(returnId)}">Voltar ao cenário</a>` + (writer() ? b('Novo cenário', 'dialog', `data-kind="scenario" data-execution="${esc(c.execucaoId)}"`) : '');
-    return back(`cenarios?execucaoId=${c.execucaoId}`, 'Cenários da mesma previsão') + heading('Cenário #' + esc(id), esc(c.nome), `${esc(label(c.tipo))} · Previsão #${esc(c.execucaoId)} · ${c.numeroRevisoes} revisões guardadas`, actions) +
-      panel('Histórico de revisões', 'Cada revisão tem um ID único. A versão indica a ordem em que foi guardada neste cenário.', table(['Revisão', 'Fator', 'Estado', 'Ajustes locais', 'Criada', ''], revisions.items.map(r => [`<strong>Revisão #${esc(r.id)}</strong><small>${r.numero}.ª versão deste cenário</small>`, q(factorValue(r.fator)), badge(r.estado), esc(r.totalAjustesLocais), esc(date(r.criadoEm)), `<a class="btn small" href="#/revisao/${esc(r.id)}">Abrir</a>`])) + pager(revisions, 'revisions'));
+    return back(`cenarios?execucaoId=${c.execucaoId}`, 'Cenários da mesma previsão') + heading('Cenário #' + esc(id), esc(c.nome), `${esc(label(c.tipo))} · Previsão #${esc(c.execucaoId)} · ${c.numeroRevisoes} ${c.numeroRevisoes === 1 ? 'revisão guardada' : 'revisões guardadas'}`, actions) +
+      panel('Histórico de revisões', '', table(['Revisão', 'Fator', 'Estado', 'Ajustes locais', 'Criada', ''], revisions.items.map(r => [`<strong>Revisão #${esc(r.id)}</strong><small>${r.numero}.ª versão deste cenário</small>`, q(factorValue(r.fator)), badge(r.estado), esc(r.totalAjustesLocais), esc(date(r.criadoEm)), `<a class="btn small" href="#/revisao/${esc(r.id)}">Abrir</a>`])) + pager(revisions, 'revisions'));
   }
   async function revision(id) {
     const [r, lines, adjustments, events] = await Promise.all([api.get(`/revisoes/${id}`), page('revisionLines', `/revisoes/${id}/linhas`), api.all(`/revisoes/${id}/ajustes?incluirHerdados=true`), page('events', `/revisoes/${id}/eventos`)]);
@@ -298,33 +299,33 @@ export function createViews(ctx) {
     const actions = (writer() ? b('Novo cenário', 'dialog', `data-kind="scenario" data-execution="${esc(r.execucaoId)}"`) + b('Criar nova revisão', 'dialog', 'data-kind="copy" title="Guardar outra versão deste mesmo cenário"') : '') + (writer() && r.estado === 'RASCUNHO' ? b('Enviar para aprovação', 'dialog', 'data-kind="submit"', 'primary') : '') +
       (canDecide && r.estado === 'EM_REVISAO' ? b('Devolver', 'dialog', 'data-kind="return"', 'danger') + b('Aprovar e publicar', 'dialog', 'data-kind="approve"', 'primary') : '');
     const chartRows = await api.all(`/revisoes/${id}/linhas`);
-    let note = r.estado === 'RASCUNHO' ? info('Rascunho · Ajusta com justificação e envia para aprovação.') : info('Revisão congelada · Cria uma nova revisão para alterar quantidades.');
-    if (ctx.approver() && !canDecide && r.estado === 'EM_REVISAO') note += info('A decisão exige outro aprovador: criaste esta revisão ou participaste nos ajustes que ela conserva.', true);
+    let note = writer() && r.estado !== 'RASCUNHO' ? info('Para alterar as quantidades, cria uma nova revisão.') : '';
+    if (ctx.approver() && !canDecide && r.estado === 'EM_REVISAO') note += info('Outro aprovador terá de decidir porque criaste a revisão ou fizeste ajustes que ela inclui.', true);
     return { context: { revision: r, adjustments, revisionCells: lines.items, currentScenario: c }, html: back(`cenarios?execucaoId=${r.execucaoId}`, 'Cenários da mesma previsão') + heading('Revisão #' + esc(r.id), esc(c.nome), `Cenário #${esc(c.id)} · ${r.numero}.ª versão deste cenário · ${esc(label(c.tipo))}`, actions, `data-revision-id="${esc(r.id)}" data-revision-version="${esc(r.versao)}"`) + note +
       panel('Pressupostos desta revisão', '', meta([['Estado', badge(r.estado)], ['Fator', q(factorValue(r.fator))], ['Previsão', '#' + esc(r.execucaoId)], ['Origem', r.revisaoOrigemId ? `<a href="#/revisao/${esc(r.revisaoOrigemId)}">Revisão #${esc(r.revisaoOrigemId)}</a>` : 'Previsão base'], ['Enviada para aprovação', esc(date(r.submetidoEm))]]) + `<p class="detail-description">${esc(r.pressupostos.descricao)}</p><div class="panel-body"><a class="btn small" href="#/cenario/${esc(c.id)}?revisaoId=${esc(r.id)}">Histórico de revisões deste cenário</a></div>`) +
       charts.render('revision-' + id, chartRows, ({ first, points, control }) =>
         panel('Evolução do cenário' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Base', values: points.map(p => p.quantidadeBase) }, { name: 'Calculada', values: points.map(p => p.quantidadeCalculada) }, { name: 'Final', values: points.map(p => p.quantidadeFinal) }]) : empty('Sem linhas')))) +
-      panel('Quantidades por mês', 'Ajustes disponíveis apenas em rascunho.', table(['Produto / mês', 'Base', 'Calculada', 'Final', 'Desvio', ''], lines.items.map((l, i) => [`<strong>${esc(l.produto)}</strong><small>${esc(month(l.periodo))} · ${esc(l.unidade)}</small>`, q(l.quantidadeBase), q(l.quantidadeCalculada), `<strong class="num">${q(l.quantidadeFinal)}</strong>`, percent(l.desvioPercentual), writer() && r.estado === 'RASCUNHO' ? b('Ajustar', 'adjust', `data-index="${i}"`, 'small') : '<span class="muted">Consulta</span>'])) + pager(lines, 'revisionLines')) +
-      panel('Auditoria dos ajustes', 'Inclui os ajustes herdados que foram conservados no momento da cópia.', table(['Mês / produto', 'Anterior → novo', 'Justificação', 'Autor', 'Origem'], audit.items.map(a => [esc(month(a.periodo)) + '<small>Produto #' + esc(a.produtoId) + '</small>', `<span class="num">${q(a.valorAnterior)} → ${q(a.valorNovo)}</span>`, esc(a.justificacao), esc(a.autorNome) + '<small>' + esc(date(a.ocorridoEm)) + '</small>', a.herdado ? `<a href="#/revisao/${esc(a.revisaoId)}">Herdado · #${esc(a.revisaoId)}</a>` : 'Esta revisão'])) + pager(audit, 'audit'), '', ) +
-      panel('Linha temporal', 'Eventos locais desta revisão.', (events.items.length ? `<div class="timeline">${events.items.map(e => `<div class="event"><i class="dot"></i><div><p><strong>${esc(label(e.tipo))}</strong> · ${esc(e.autorNome)}</p><small>${esc(e.motivo || '')}</small></div><time>${esc(date(e.ocorridoEm))}</time></div>`).join('')}</div>` : empty('Sem eventos')) + pager(events, 'events')) };
+      panel('Quantidades por mês', '', table(['Produto / mês', 'Base', 'Calculada', 'Final', 'Desvio', ''], lines.items.map((l, i) => [`<strong>${esc(l.produto)}</strong><small>${esc(month(l.periodo))} · ${esc(l.unidade)}</small>`, q(l.quantidadeBase), q(l.quantidadeCalculada), `<strong class="num">${q(l.quantidadeFinal)}</strong>`, percent(l.desvioPercentual), writer() && r.estado === 'RASCUNHO' ? b('Ajustar', 'adjust', `data-index="${i}"`, 'small') : '<span class="muted">Consulta</span>'])) + pager(lines, 'revisionLines')) +
+      panel('Auditoria dos ajustes', 'Inclui os ajustes copiados de revisões anteriores.', table(['Mês / produto', 'Anterior → novo', 'Justificação', 'Autor', 'Origem'], audit.items.map(a => [esc(month(a.periodo)) + '<small>Produto #' + esc(a.produtoId) + '</small>', `<span class="num">${q(a.valorAnterior)} → ${q(a.valorNovo)}</span>`, esc(a.justificacao), esc(a.autorNome) + '<small>' + esc(date(a.ocorridoEm)) + '</small>', a.herdado ? `<a href="#/revisao/${esc(a.revisaoId)}">Herdado · #${esc(a.revisaoId)}</a>` : 'Esta revisão'])) + pager(audit, 'audit'), '', ) +
+      panel('Linha temporal', '', (events.items.length ? `<div class="timeline">${events.items.map(e => `<div class="event"><i class="dot"></i><div><p><strong>${esc(label(e.tipo))}</strong> · ${esc(e.autorNome)}</p><small>${esc(e.motivo || '')}</small></div><time>${esc(date(e.ocorridoEm))}</time></div>`).join('')}</div>` : empty('Sem eventos')) + pager(events, 'events')) };
   }
 
   async function plans() {
     const data = await page('plans', '/planos');
-    return heading('', 'Planos publicados', 'Uma versão estável, com aprovação identificada e exportação para outras ferramentas.') +
-      panel('Publicações', 'Rascunhos e revisões em preparação não aparecem nesta lista.', table(['Plano', 'Cenário / revisão', 'Publicação', 'Linhas', ''], data.items.map(p => [`<strong>Plano #${esc(p.id)}</strong>`, `Cenário #${esc(p.cenarioId)}<small>Revisão #${esc(p.revisaoId)}</small>`, esc(date(p.publicadoEm)), esc(p.totalLinhas), `<div class="actions"><a class="btn small" href="#/plano/${esc(p.id)}">Consultar</a>${rowAction('CSV', 'download', p.id)}</div>`])) + pager(data, 'plans'));
+    return heading('', 'Planos publicados', '') +
+      panel('Publicações', '', table(['Plano', 'Cenário / revisão', 'Publicação', 'Linhas', ''], data.items.map(p => [`<strong>Plano #${esc(p.id)}</strong>`, `Cenário #${esc(p.cenarioId)}<small>Revisão #${esc(p.revisaoId)}</small>`, esc(date(p.publicadoEm)), esc(p.totalLinhas), `<div class="actions"><a class="btn small" href="#/plano/${esc(p.id)}">Consultar</a>${rowAction('CSV', 'download', p.id)}</div>`])) + pager(data, 'plans'));
   }
   async function plan(id, params) {
     const [p, lines] = await Promise.all([api.get(`/planos/${id}`), detailLines('planLines', `/planos/${id}/linhas`, params)]);
-    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), 'Os valores publicados e a exportação usam a mesma cópia preservada.', b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
+    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
       panel('Informação de aprovação', '', meta([['Revisão', '#' + esc(p.revisaoId)], ['Cenário', '#' + esc(p.cenarioId)], ['Aprovado por', 'Utilizador #' + esc(p.aprovadoPor)], ['Aprovação', esc(date(p.aprovadoEm))], ['Publicação', esc(date(p.publicadoEm))]])) +
-      selectionNotice(lines) + panel('Células publicadas', 'A consulta é paginada; o CSV inclui todas as linhas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
+      selectionNotice(lines) + panel('Quantidades publicadas', 'O CSV inclui todas as páginas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
   }
 
   async function monitoring() {
     const data = await page('assessments', '/avaliacoes');
-    return heading('', 'Monitorização', 'Avalia o plano com realizados conhecidos num corte explícito. Precisão e operação mantêm a sua cobertura.', newButton('Nova avaliação', 'assessment')) +
-      panel('Avaliações guardadas', 'Novos lotes ou cortes criam outra avaliação e preservam as anteriores.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a>`])) + pager(data, 'assessments'));
+    return heading('', 'Monitorização', '', newButton('Nova avaliação', 'assessment')) +
+      panel('Avaliações guardadas', 'Se mudares os lotes ou a data de corte, a avaliação anterior fica guardada.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a>`])) + pager(data, 'assessments'));
   }
   async function assessment(id) {
     const path = `/avaliacoes/${id}`;
@@ -344,11 +345,11 @@ export function createViews(ctx) {
       ['Serviço / rutura', `${esc(op?.paresServico ?? 0)} / ${esc(op?.paresRutura ?? 0)} pares conhecidos`],
       ['Stock / perdas', `${esc(op?.paresStock ?? 0)} / ${esc(op?.registosPerdas ?? 0)} registos conhecidos`],
     ])}
-        <p>O ganho mede a redução do erro absoluto entre a previsão base e o plano aprovado. Só entram na comparação os meses elegíveis do produto selecionado. O detalhe abaixo inclui todos os produtos.</p>
+        <p>O ganho indica quanto diminuiu o erro absoluto nos meses comparáveis do produto selecionado.</p>
         <a class="back" href="#/monitorizacao">Voltar à monitorização</a></details>`;
     const horizon = selected => `<details class="secondary-details"><summary>Precisão por horizonte · avaliação completa</summary>${table(['Horizonte', 'Pares / candidatos', 'MAE base', 'MAE aprovado', 'MAPE base', 'MAPE aprovado', 'Cobertura'], (selected?.porHorizonte || []).map(h => [esc(h.horizonte) + ' meses', `${h.metricas.paresMae} / ${h.metricas.candidatos}`, q(h.metricas.maeBase), q(h.metricas.maeAprovado), percent(h.metricas.mapeBase), percent(h.metricas.mapeAprovado), percent(h.metricas.coberturaPercentagem)]))}</details>`;
     return resultSummary(a, id, groups, groups[0], allCells, operations, charts, context, horizon) +
-      panel('Detalhe e cobertura', 'Todas as células da avaliação, incluindo exclusões. Os indicadores operacionais exigem dados próprios.', table(['Produto / mês', 'Base / aprovado', 'Realizado', 'Elegibilidade da precisão', 'Serviço / rutura', 'Excesso / perdas'], cells.items.map(c => [`<strong>${esc(c.produto)}</strong><small>${esc(month(c.periodo))} · ${esc(c.unidade)}</small>`, `${q(c.quantidadeBase)} / ${q(c.quantidadeAprovada)}`, q(c.quantidadeRealizada), c.elegivelPrecisao ? badge('VALIDADO').replace('Validado', 'Elegível') : `<span class="reason">${esc(label(c.motivoExclusao))}</span>`, c.operacional ? `${percent(c.operacional.nivelServicoPercentagem)} / ${percent(c.operacional.ruturaPercentagem)}` : `<span class="reason">${esc(label(c.motivoOperacional))}</span>`, c.operacional ? `${q(c.operacional.excessoStock)} / ${q(c.operacional.unidadesPerdidas)}` : 'Indisponível'])) + pager(cells, 'assessmentCells'), '', '<p class="result-scope">Todos os produtos · avaliação completa</p>');
+      panel('Detalhe e cobertura', 'Inclui todos os produtos, mesmo nos meses excluídos do cálculo.', table(['Produto / mês', 'Base / aprovado', 'Realizado', 'Elegibilidade da precisão', 'Serviço / rutura', 'Excesso / perdas'], cells.items.map(c => [`<strong>${esc(c.produto)}</strong><small>${esc(month(c.periodo))} · ${esc(c.unidade)}</small>`, `${q(c.quantidadeBase)} / ${q(c.quantidadeAprovada)}`, q(c.quantidadeRealizada), c.elegivelPrecisao ? badge('VALIDADO').replace('Validado', 'Elegível') : `<span class="reason">${esc(label(c.motivoExclusao))}</span>`, c.operacional ? `${percent(c.operacional.nivelServicoPercentagem)} / ${percent(c.operacional.ruturaPercentagem)}` : `<span class="reason">${esc(label(c.motivoOperacional))}</span>`, c.operacional ? `${q(c.operacional.excessoStock)} / ${q(c.operacional.unidadesPerdidas)}` : 'Indisponível'])) + pager(cells, 'assessmentCells'), '', '<p class="result-scope">Todos os produtos · avaliação completa</p>');
 
   }
 
@@ -362,7 +363,7 @@ export function createViews(ctx) {
     const [assessment, report] = await Promise.all([api.get(`/avaliacoes/${encodeURIComponent(id)}`), api.get(`/avaliacoes/${encodeURIComponent(id)}/analise-inteligente`)]);
     return {
       context: { insightAssessment: assessment, insightReport: report, insightOptions },
-      html: `<div class="insight-page">${back('avaliacao/' + esc(id + insightOptions.suffix), 'Voltar aos resultados do plano')}${heading('', 'Análise Inteligente', '', '<a class="btn" href="#/plano/' + esc(assessment.planoId) + '">Consultar plano #' + esc(assessment.planoId) + '</a>')}<p class="insight-introduction">Plano #${esc(assessment.planoId)} · avaliação #${esc(assessment.id)}. A análise abrange todos os produtos e meses do plano.</p><p class="visually-hidden" data-insight-live role="status" aria-live="polite"></p><div data-insight-report>${renderInsightContent(assessment, report, insightOptions)}</div></div>`
+      html: `<div class="insight-page">${back('avaliacao/' + esc(id + insightOptions.suffix), 'Voltar aos resultados do plano')}${heading('', 'Análise Inteligente', '', '<a class="btn" href="#/plano/' + esc(assessment.planoId) + '">Consultar plano #' + esc(assessment.planoId) + '</a>')}<p class="insight-introduction">Plano #${esc(assessment.planoId)} · avaliação #${esc(assessment.id)}. Todos os produtos e meses do plano.</p><p class="visually-hidden" data-insight-live role="status" aria-live="polite"></p><div data-insight-report>${renderInsightContent(assessment, report, insightOptions)}</div></div>`
     };
   }
 
@@ -377,12 +378,12 @@ export function createViews(ctx) {
       badge(!u.ativo ? 'INATIVO' : u.passwordDefinida ? 'ATIVO' : 'POR_ATIVAR'),
       rowAction('Consultar', 'lookup-user', u.id)
     ]);
-    return heading('', 'Equipa', 'Cria contas com os papéis necessários. A aprovação exige independência de quem preparou ou ajustou a revisão.', b(icon('plus', 16) + 'Criar utilizador', 'dialog', 'data-kind="user"', 'primary')) +
-      panel('Membros da equipa', 'Consulta reservada ao administrador.', table(headers, rows) + pager(users, 'team')) +
+    return heading('', 'Equipa', '', b(icon('plus', 16) + 'Criar utilizador', 'dialog', 'data-kind="user"', 'primary')) +
+      panel('Membros da equipa', '', table(headers, rows) + pager(users, 'team')) +
       `<details class="secondary-details">
         <summary>Responsabilidades por perfil</summary>
         <dl class="team-roles">
-          <div><dt>Administrador</dt><dd>Gere contas e prepara dados e planos. O papel de administrador por si só não permite aprovar.</dd></div>
+          <div><dt>Administrador</dt><dd>Gere contas, dados e planos. Para aprovar, precisa também do perfil de aprovador.</dd></div>
           <div><dt>Planeador</dt><dd>Importa dados, gera previsões, cria cenários e envia revisões para aprovação.</dd></div>
           <div><dt>Comercial</dt><dd>Consulta dados, cenários e resultados.</dd></div>
           <div><dt>Aprovador</dt><dd>Aprova ou devolve revisões em que não interveio.</dd></div>

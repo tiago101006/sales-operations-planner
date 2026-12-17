@@ -1,7 +1,7 @@
 import { monthChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { periodMetrics } from './period-metrics.mjs';
-import { summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
+import { termHelp, summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
 
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
 const fixed = n => q(n?.toFixed(4));
@@ -25,7 +25,7 @@ function precisionRow(name, base, approved, fmt, unit = null) {
     const ratio = known(base) && known(approved) && max > 0 ? Math.round(1000 * Number(v) / max) : 0;
     return `<td>${fmt(v)}<svg height="3" viewBox="0 0 1000 3" preserveAspectRatio="none" aria-hidden="true"><rect x="${1000-ratio}" width="${ratio}" height="3" fill="currentColor"/></svg></td>`;
   };
-  return `<tr class="metric"><th scope="row">${name}<span class="visually-hidden"> base / aprovado</span>${unit ? ` <small>(${esc(unit)})</small>` : ''}</th>${cell(base)}${cell(approved)}</tr>`;
+  return `<tr class="metric"><th scope="row">${name}<span class="visually-hidden"> base / aprovado</span>${unit ? ` <small>(${esc(unit)})</small>` : ''}${termHelp(name)}</th>${cell(base)}${cell(approved)}</tr>`;
 }
 
 function resultsHeader(a, id, groups, selected, m, range) {
@@ -94,7 +94,7 @@ export function resultSummary(a, id, groups, initial, rows, operations, charts =
     const { metrics: m, operation: op } = partial ? periodMetrics(points) : { metrics: full, operation };
     const range = partial ? monthRange(points[0].periodo, points.at(-1).periodo) : fullRange;
     return `${resultsHeader(a, id, groups, selected, m, range)}
-      ${!Number(m?.paresMae) ? '<div class="info warn">Sem pares elegíveis para medir a precisão. Consulta o detalhe para ver se o mês já fechou, se o plano foi publicado a tempo e se há dados realizados.</div>' : ''}
+      ${!Number(m?.paresMae) ? '<div class="info warn">Não há meses comparáveis. Consulta os motivos em «Detalhe e cobertura».</div>' : ''}
       ${count > 3 ? `<div class="result-period">${control}${partial && full ? `<p class="full-period"><strong>Avaliação completa · ${esc(fullRange)}</strong> · ${esc(full.paresMae)}/${esc(full.candidatos)} meses elegíveis. ${conclusion(full)}</p>` : ''}</div>` : ''}
       <div class="result-pair">
         <section class="result-plot">${monthChart(points, selected?.unidade)}</section>

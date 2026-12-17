@@ -23,7 +23,7 @@ export function accountPage(user, revision) {
         <details class="profile-photo-editor">
           <summary>Alterar fotografia</summary>
           <form id="account-photo-form" class="profile-form">
-            <p class="profile-help">A fotografia aparece no cabeçalho e na lista da Equipa, consultada por administradores.</p>
+            <p class="profile-help">Os administradores também veem a fotografia na lista da equipa.</p>
             <div class="profile-photo-fields">
               ${field('Fotografia', '<input name="foto" type="file" accept="image/jpeg,image/png" required>', 'JPEG ou PNG, até 2 MB e 4096 × 4096 px.')}
             </div>
@@ -47,7 +47,7 @@ export function accountPage(user, revision) {
         <section class="profile-security" aria-labelledby="account-password-title">
           <h2 id="account-password-title">Segurança</h2>
           <div class="profile-password-start">
-            <div><h3>Palavra-passe</h3><p class="profile-help">Confirma a atual para definir uma nova.</p></div>
+            <div><h3>Palavra-passe</h3></div>
             <button class="btn" type="button" data-action="open-account-password">Alterar palavra-passe</button>
           </div>
           <div id="account-password-editor"></div>
@@ -58,7 +58,7 @@ export function accountPage(user, revision) {
                 ${field('Nova palavra-passe', input('novaPassword', 'password', '', newPasswordAttrs), 'Pelo menos 12 caracteres e até 72 bytes UTF-8.')}
                 ${field('Confirmar nova palavra-passe', input('confirmacao', 'password', '', newPasswordAttrs))}
               </div>
-              <p class="profile-help">Ao guardar, vais ter de voltar a entrar com a nova palavra-passe.</p>
+              <p class="profile-help">Depois de guardares, volta a entrar com a nova palavra-passe.</p>
               <div class="form-error" role="alert"></div>
               <div class="profile-actions"><button class="btn primary" type="submit">Guardar nova palavra-passe</button>${button('Cancelar', 'cancel-account-password')}</div>
             </form>

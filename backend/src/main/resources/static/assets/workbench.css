@@ -42,8 +42,7 @@
 .app-footer{gap:10px;justify-content:space-between;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding:19px 0 24px}
 .app-footer span:first-child{color:var(--ink);font-weight:730;font-size:16px;letter-spacing:-.5px}
 .page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:34px 0 27px}
-.heading-reference,.heading-context,.page-context{margin-top:7px;color:var(--muted);font-size:14px}
-.page-context summary{font-size:13px}
+.heading-reference,.heading-context{margin-top:7px;color:var(--muted);font-size:14px}
 .back{display:inline-block;margin-top:24px;font-size:14px;font-weight:600}
 .back+.page-heading{padding-top:14px}
 .content>:is(.info,.loading):first-child{margin-top:25px}
@@ -51,6 +50,8 @@
 .overview-columns .panel+.panel,.overview-disclosure,.comparison,.subheading,.workbench>.panel{margin-top:28px}
 .detail-meta,.work-summary,.metrics{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));padding:20px 0 24px}
 .detail-meta{border-bottom:1px solid var(--line)}
+.content>.panel:has(>.lot-technical)+:is(.panel,.info){margin-top:0}
+.lot-technical .lot-checksum{padding-bottom:18px}
 .detail-meta small,.work-summary span,.metric>p,.subheading{color:var(--muted);font-size:14px;font-weight:560}
 .detail-meta p{margin-top:6px;overflow-wrap:anywhere;font-weight:600}
 .work-summary,.metrics{border-block:1px solid var(--rule)}

@@ -76,8 +76,6 @@ export function createDisclosureController({ page = document, browser = window, 
       return result;
     }
 
-    // hidden retains absolutely positioned summary controls whose containing
-    // block is outside this details element (the panel-help layout).
     element.style.setProperty('overflow', 'hidden');
     const release = details.prepare?.();
     let animation;

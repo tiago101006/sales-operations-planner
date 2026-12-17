@@ -16,6 +16,47 @@ const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg wi
 const motion = createMotionController();
 const disclosures = createDisclosureController({ shouldAnimate: motion.allowed });
 
+// Keep definitions in the top layer so tables and disclosure animations cannot clip them.
+let preview;
+document.addEventListener('beforetoggle', event => {
+  const box = event.target;
+  if (!box.matches('.term-definition')) return;
+  if (event.newState === 'closed') {
+    if (preview === box) preview = null;
+    return;
+  }
+  const rect = box.previousElementSibling.getBoundingClientRect();
+  const below = rect.bottom + 160 < window.innerHeight;
+  box.style.left = Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - 292)) + 'px';
+  box.style.top = below ? rect.bottom + 'px' : 'auto';
+  box.style.bottom = below ? 'auto' : window.innerHeight - rect.top + 'px';
+}, true);
+document.addEventListener('pointerover', event => {
+  const trigger = event.target.closest('.term-help');
+  if (event.pointerType !== 'mouse' || !trigger || trigger.contains(event.relatedTarget)) return;
+  const box = trigger.popoverTargetElement;
+  if (!box || box.matches(':popover-open')) return;
+  box.showPopover();
+  preview = box;
+});
+document.addEventListener('pointerout', event => {
+  if (!preview) return;
+  const next = event.relatedTarget;
+  if (!preview.previousElementSibling?.contains(next)) preview.hidePopover();
+});
+document.addEventListener('click', event => {
+  // Mouse clicks must never pin the preview. Keep native activation for touch and keyboard.
+  const trigger = event.target.closest('.term-help');
+  if (trigger && (event.pointerType === 'mouse' || (preview && trigger === preview.previousElementSibling))) {
+    event.preventDefault();
+  }
+});
+function closeTermHelp() {
+  document.querySelector('.term-definition:popover-open')?.hidePopover();
+}
+window.addEventListener('resize', closeTermHelp);
+document.addEventListener('scroll', closeTermHelp, true);
+
 const api = new Api();
 const root = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -143,12 +184,12 @@ function activationView(loggedIn = false) {
 function showInvitation(invite) {
   const url = new URL('/', location.origin);url.hash = '/ativar?token=' + encodeURIComponent(invite.token);
   modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">Convite preparado</h2><button type="button" class="close" data-action="close-dialog" aria-label="Fechar">×</button></div>
-    <div class="invitation-content"><p>Entrega este link a <strong>${esc(invite.utilizador.nome)}</strong>, através de um canal privado. O funcionário escolhe a sua palavra-passe.</p>
+    <div class="invitation-content"><p>Envia este link em privado a <strong>${esc(invite.utilizador.nome)}</strong> para definir a palavra-passe.</p>
       ${field('Link de ativação', `<textarea name="invitationLink" rows="3" readonly spellcheck="false">${esc(url.href)}</textarea>`)}
       ${b('Copiar link', 'copy-invitation')}
       <div class="invitation-meta">
         <p>Válido até <strong>${esc(new Date(invite.expiraEm).toLocaleString('pt-PT'))}</strong>.</p>
-        <small>O link só aparece aqui. Podes gerar outro na ficha do utilizador.</small>
+        <small>Copia o link antes de fechar. Podes gerar outro na ficha do utilizador.</small>
       </div>
     </div>
     <div class="form-actions invitation-actions">${b('Concluir', 'close-dialog')}</div>`;
@@ -446,13 +487,13 @@ async function dialog(kind, data = {}) {
     case 'delete-product': case 'archive-product': {
       const product = await api.get('/produtos/' + encodeURIComponent(data.id));
       const archive = kind === 'archive-product';
-      const content = `<div class="form-span"><p><strong>${esc(product.nome)}</strong> · ${esc(product.codigo)}</p><p class="product-retire-help">${archive ? 'O produto sai do catálogo ativo. Os dados e o histórico ficam disponíveis para consulta.' : 'A eliminação é definitiva e exige um produto sem histórico. Podes arquivar o produto para o retirar do catálogo ativo.'}</p>${!archive && product.ativo ? b('Arquivar produto', 'archive-product', `data-id="${esc(product.id)}"`) : ''}</div>`;
+      const content = `<div class="form-span"><p><strong>${esc(product.nome)}</strong> · ${esc(product.codigo)}</p><p class="product-retire-help">${archive ? 'O produto sai do catálogo ativo. Podes continuar a consultar o histórico.' : 'A eliminação é definitiva e exige um produto sem histórico. Podes arquivar o produto para o retirar do catálogo ativo.'}</p>${!archive && product.ativo ? b('Arquivar produto', 'archive-product', `data-id="${esc(product.id)}"`) : ''}</div>`;
       formHtml(kind, archive ? 'Arquivar produto' : 'Eliminar produto', content, archive ? 'Arquivar produto' : 'Eliminar definitivamente', { product }, 'danger');
       break;
     }
     case 'import': {
       const lots = (await api.all('/lotes')).filter(l => l.estado === 'VALIDADO');
-      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Nova cópia completa do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Exemplos ilustrativos: usa códigos do catálogo, meses AAAA-MM, ponto nas casas decimais e datas de disponibilidade em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
+      formHtml(kind, 'Importar dados CSV', field('Tipo de dados', select('tipo', [['HISTORICO', 'Histórico de vendas / consumo'], ['REALIZADOS', 'Procura realizada'], ['OPERACIONAL', 'Resultados operacionais']], 'HISTORICO')) + field('Origem', input('origem', 'text', '', 'required maxlength="160" placeholder="Ex.: sistema de vendas"')) + field('Ficheiro CSV', '<input name="ficheiro" type="file" accept=".csv,text/csv" required>', 'UTF-8 · separador ; · até 10 MiB. Os produtos devem existir no catálogo.') + field('Corrige um lote anterior', select('substituiLoteId', [], '', false), 'Opcional. Envia o ficheiro completo do mesmo tipo. O lote anterior fica guardado.') + `<div class="info csv-help"><details><summary>Consultar o formato esperado</summary><div class="csv-help-content"><p id="csv-description"></p><div class="csv-caption">Cabeçalho (primeira linha)</div><pre class="csv-snippet"><code id="csv-format"></code></pre><div class="csv-caption">Exemplo de uma linha de dados</div><pre class="csv-snippet"><code id="csv-example"></code></pre><p class="csv-note">Usa códigos do catálogo, meses AAAA-MM, ponto decimal e datas em UTC (Z).</p></div></details></div>`, 'Importar e validar', { lots });updateImportFormat();break;
     }
     case 'model-forecast': {
       const { test, selected } = state.modelComparison;
@@ -476,7 +517,7 @@ async function dialog(kind, data = {}) {
       if (data.history && !selectedLot) throw new Error('Este lote já não está disponível como histórico validado. Escolhe outro na página de previsões.');
       let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', kind === 'forecast' ? '12' : '3', 'required min="1" max="12"'));
       if (kind === 'forecast') content += field('Último mês de treino', input('ultimoPeriodoTreino', 'month', lastMonth(), 'required')) + field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.') + field('Método', select('metodo', [['ETS', 'ETS com tendência aditiva'], ['MEDIA_MOVEL', 'Média Móvel recursiva']], 'ETS')) + `<div data-method="MEDIA_MOVEL">${field('Janela da média móvel', input('janela', 'number', '3', 'required min="1" max="36"'))}</div><div data-method="ETS">${field('Máximo de meses de treino ETS', input('historicoMeses', 'number', '24', 'required min="6" max="120"'))}</div><div data-method="ETS">${field('Recurso para séries curtas', select('recurso', [['SEM_RECURSO', 'Assinalar como insuficiente'], ['MEDIA_MOVEL', 'Usar Média Móvel (janela 3)']], 'SEM_RECURSO'))}</div>`;
-      else content += field('Primeiro corte de treino', input('primeiroCorte', 'month', '', 'required')) + field('Último corte de treino', input('ultimoCorte', 'month', '', 'required')) + field('Janela da Média Móvel', input('janelaMediaMovel', 'number', '3', 'required min="1" max="36"')) + field('Máximo de meses ETS', input('historicoEtsMeses', 'number', '24', 'required min="6" max="120"')) + '<div class="info">Os cortes são sugeridos a partir do histórico e do horizonte selecionados. Cada corte identifica o último mês de treino.</div>';
+      else content += field('Primeiro corte de treino', input('primeiroCorte', 'month', '', 'required')) + field('Último corte de treino', input('ultimoCorte', 'month', '', 'required')) + field('Janela da Média Móvel', input('janelaMediaMovel', 'number', '3', 'required min="1" max="36"')) + field('Máximo de meses ETS', input('historicoEtsMeses', 'number', '24', 'required min="6" max="120"')) + '<div class="info">Cada corte corresponde ao último mês de treino.</div>';
       formHtml(kind, kind === 'forecast' ? 'Gerar previsão' : 'Comparar os modelos', content, kind === 'forecast' ? 'Gerar previsão' : 'Executar backtest', { historyLots: lots });
       updateHistoryPicker();
       if (selectedLot) closeHistoryPicker();
@@ -484,16 +525,16 @@ async function dialog(kind, data = {}) {
     }
     case 'scenario': {
       const execution = data.execution || state.executionId;
-      formHtml(kind, 'Novo cenário', `<div class="info">Cria outra hipótese de procura a partir da previsão #${esc(execution)}. O cenário começa com a sua primeira revisão.</div><div class="form-span">` + field('Nome', input('nome', 'text', '', 'required maxlength="120" placeholder="Ex.: Campanha de inverno"')) + '</div>' + field('Tipo', select('tipo', [['OTIMISTA', 'Otimista'], ['CONSERVADOR', 'Conservador'], ['BASE', 'Base'], ['PERSONALIZADO', 'Personalizado']], 'OTIMISTA')) + field('Fator', decimalInput('fator', '1.10', 6, 6), '1,10 = mais 10%; 0,90 = menos 10%. Aceita até 6 casas decimais quando necessário.') + field('Pressupostos', textArea('descricao'), 'Explica a hipótese que sustenta este cenário.'), 'Criar cenário', { execution });break;
+      formHtml(kind, 'Novo cenário', `<div class="info">Previsão de origem #${esc(execution)}</div><div class="form-span">` + field('Nome', input('nome', 'text', '', 'required maxlength="120" placeholder="Ex.: Campanha de inverno"')) + '</div>' + field('Tipo', select('tipo', [['OTIMISTA', 'Otimista'], ['CONSERVADOR', 'Conservador'], ['BASE', 'Base'], ['PERSONALIZADO', 'Personalizado']], 'OTIMISTA')) + field('Fator', decimalInput('fator', '1.10', 6, 6), '1,10 aumenta a previsão em 10% e 0,90 reduz em 10%. Até 6 casas decimais.') + field('Pressupostos', textArea('descricao'), 'O que justifica este cenário?'), 'Criar cenário', { execution });break;
     }
-    case 'copy': formHtml(kind, 'Criar nova revisão', `<div class="info">Vais criar outra versão do cenário <strong>${esc(state.currentScenario.nome)}</strong>, a partir de <strong>${esc(revisionCaption(r))}</strong>. A versão anterior fica guardada. Sem mudar o fator, os valores e a auditoria relevante são conservados.</div><label class="check-group"><input name="recalcular" type="checkbox">Recalcular a partir da base com outro fator</label><div id="new-factor" class="display-none">${field('Novo fator', decimalInput('fator', factorValue(r.fator), 6, 6))}<p class="info warn">Um fator diferente recalcula as quantidades e deixa de herdar os ajustes anteriores.</p></div>${field('Pressupostos', textArea('descricao', r.pressupostos.descricao))}`, 'Criar revisão', { revision: r });modal.querySelector('[name=fator]').disabled = true;break;
+    case 'copy': formHtml(kind, 'Criar nova revisão', `<div class="info"><strong>${esc(state.currentScenario.nome)}</strong> · ${esc(revisionCaption(r))}<br>A versão anterior fica guardada. A cópia mantém os ajustes se o fator não mudar.</div><label class="check-group"><input name="recalcular" type="checkbox">Recalcular a partir da base com outro fator</label><div id="new-factor" class="display-none">${field('Novo fator', decimalInput('fator', factorValue(r.fator), 6, 6))}<p class="info warn">Um fator diferente recalcula as quantidades e deixa de herdar os ajustes anteriores.</p></div>${field('Pressupostos', textArea('descricao', r.pressupostos.descricao))}`, 'Criar revisão', { revision: r });modal.querySelector('[name=fator]').disabled = true;break;
     case 'adjust': {
       const cell = data.cell;
-      formHtml(kind, 'Ajustar quantidade', `<div class="info"><strong>${esc(cell.produto)} · ${esc(cell.periodo)} · ${esc(cell.unidade)}</strong><br>Base: ${q(cell.quantidadeBase)} · Calculada: ${q(cell.quantidadeCalculada)} · Atual: ${q(cell.quantidadeFinal)}</div>` + field('Nova quantidade final', decimalInput('quantidade', cell.quantidadeFinal), 'Substitui a quantidade atual. Aceita ponto ou vírgula e até quatro casas decimais.') + field('Justificação', textArea('justificacao', '', 1000), 'Indica o motivo de negócio desta alteração.'), 'Guardar ajuste', { revision: r, cell });break;
+      formHtml(kind, 'Ajustar quantidade', `<div class="info"><strong>${esc(cell.produto)} · ${esc(cell.periodo)} · ${esc(cell.unidade)}</strong><br>Base: ${q(cell.quantidadeBase)} · Calculada: ${q(cell.quantidadeCalculada)} · Atual: ${q(cell.quantidadeFinal)}</div>` + field('Nova quantidade final', decimalInput('quantidade', cell.quantidadeFinal), 'Usa ponto ou vírgula e até quatro casas decimais.') + field('Justificação', textArea('justificacao', '', 1000), 'Indica o motivo de negócio desta alteração.'), 'Guardar ajuste', { revision: r, cell });break;
     }
     case 'submit': case 'return': case 'approve': {
       const title = kind === 'submit' ? 'Enviar para aprovação' : kind === 'return' ? 'Devolver a revisão' : 'Aprovar e publicar';
-      const desc = kind === 'submit' ? 'As quantidades ficam congeladas enquanto se aguarda a decisão de um aprovador independente.' : kind === 'return' ? 'A revisão fica preservada com o motivo da devolução. A correção é feita numa revisão nova.' : 'A aprovação publica uma cópia estável das quantidades finais. O plano fica disponível por consulta e CSV.';
+      const desc = kind === 'submit' ? 'Depois do envio, só podes alterar quantidades numa nova revisão. A decisão cabe a um aprovador independente.' : kind === 'return' ? 'O motivo fica registado. As correções exigem uma nova revisão.' : 'Ao aprovar, publicas as quantidades finais para consulta e exportação em CSV.';
       formHtml(kind, title, `<div class="info"><strong>${esc(state.currentScenario.nome)} · ${esc(revisionCaption(r))}</strong><br>${r.totalLinhas} quantidades previstas.<br>${desc}</div>` + (kind === 'return' ? field('Motivo da devolução', textArea('motivo', '', 1000)) : ''), title, { revision: r }, kind === 'return' ? 'danger' : 'primary');break;
     }
     case 'assessment': {
@@ -503,20 +544,20 @@ async function dialog(kind, data = {}) {
       const ops = lots.filter(l => l.tipo === 'OPERACIONAL' && l.estado === 'VALIDADO');
       if (!realized.length) throw new Error('Importa primeiro um lote de realizados validado.');
       const id = data.plan || plans[0].id;
-      formHtml(kind, 'Nova avaliação', field('Plano publicado', select('planoId', plans.map(p => [p.id, `Plano #${p.id} · revisão #${p.revisaoId}`]), id)) + field('Lote de realizados', select('loteRealizadosId', lotOptions(realized), realized[0].id)) + field('Lote operacional', select('loteOperacionalId', lotOptions(ops), '', false)) + field('Resultados conhecidos até', input('corteRealizados', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio; o corte fica preservado.') + field('Primeiro mês', input('periodoInicio', 'month', '', 'required')) + field('Último mês', input('periodoFim', 'month', '', 'required')) + '<div class="info">Meses ainda não fechados, publicação tardia e dados em falta ficam identificados na cobertura. Uma métrica indisponível não equivale a zero.</div>', 'Criar avaliação');await suggestWindow(id);break;
+      formHtml(kind, 'Nova avaliação', field('Plano publicado', select('planoId', plans.map(p => [p.id, `Plano #${p.id} · revisão #${p.revisaoId}`]), id)) + field('Lote de realizados', select('loteRealizadosId', lotOptions(realized), realized[0].id)) + field('Lote operacional', select('loteOperacionalId', lotOptions(ops), '', false)) + field('Resultados conhecidos até', input('corteRealizados', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Por defeito, usa a hora de envio.') + field('Primeiro mês', input('periodoInicio', 'month', '', 'required')) + field('Último mês', input('periodoFim', 'month', '', 'required')) + '<div class="info">Só contam os meses fechados com previsão publicada a tempo e procura real conhecida.</div>', 'Criar avaliação');await suggestWindow(id);break;
     }
     case 'user-status': {
       const member = await api.get('/utilizadores/' + encodeURIComponent(data.id));
       if (member.id === user.id && member.ativo) throw new Error('Não podes desativar a tua própria conta.');
       const title = member.ativo ? 'Desativar utilizador' : 'Reativar utilizador';
-      formHtml(kind, title, `<div class="info form-span"><strong>${esc(member.nome)}</strong><br>${esc(member.email)}<br><br>${member.ativo ? 'Esta conta deixa de poder entrar. As sessões existentes perdem o acesso no pedido seguinte. O histórico de ajustes e aprovações fica preservado.' : 'Esta conta volta a poder entrar com a palavra-passe e os perfis existentes. As sessões antigas continuam inválidas.'}</div>`, title, { member }, member.ativo ? 'danger' : 'primary');
+      formHtml(kind, title, `<div class="info form-span"><strong>${esc(member.nome)}</strong><br>${esc(member.email)}<br><br>${member.ativo ? 'A conta perde o acesso, incluindo nas sessões abertas. O histórico de ajustes e aprovações fica guardado.' : 'A conta mantém a palavra-passe e os perfis. É preciso voltar a iniciar sessão.'}</div>`, title, { member }, member.ativo ? 'danger' : 'primary');
       break;
     }
     case 'user-invite': {
       const member = await api.get('/utilizadores/' + encodeURIComponent(data.id));
       formHtml(kind, 'Gerar novo convite', `<div class="info form-span">Vais preparar um novo link para <strong>${esc(member.nome)}</strong>. Os links anteriores deixam de funcionar. O novo convite é válido durante 24 horas.</div>`, 'Gerar convite', { member });break;
     }
-    case 'user': formHtml(kind, 'Criar utilizador', field('Nome', input('nome', 'text', '', 'required maxlength="120" autocomplete="name"')) + field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="off"')) + `<div><label>Papéis atribuídos</label><div class="check-group">${['PLANEADOR', 'COMERCIAL', 'APROVADOR', 'CONSUMIDOR', 'ADMIN'].map(p => `<label><input name="papeis" type="checkbox" value="${p}" ${p === 'PLANEADOR' ? 'checked' : ''}>${label(p)}</label>`).join('')}</div></div><p class="info form-span">Será gerado um convite para o funcionário escolher a própria palavra-passe.</p>`, 'Criar conta');break;
+    case 'user': formHtml(kind, 'Criar utilizador', field('Nome', input('nome', 'text', '', 'required maxlength="120" autocomplete="name"')) + field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="off"')) + `<div><label>Papéis atribuídos</label><div class="check-group">${['PLANEADOR', 'COMERCIAL', 'APROVADOR', 'CONSUMIDOR', 'ADMIN'].map(p => `<label><input name="papeis" type="checkbox" value="${p}" ${p === 'PLANEADOR' ? 'checked' : ''}>${label(p)}</label>`).join('')}</div></div><p class="info form-span">O utilizador define a palavra-passe através de um convite.</p>`, 'Criar conta');break;
     default: throw new Error('Operação desconhecida.');
   }
 }

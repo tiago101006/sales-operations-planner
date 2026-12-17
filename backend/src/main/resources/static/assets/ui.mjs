@@ -100,9 +100,23 @@ export const field = (text, input, help = '') => {
 };
 export const input = (name, type = 'text', value = '', attrs = '') => `<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`;
 export const select = (name, items, selected = '', required = true) => `<select name="${name}" ${required ? 'required' : ''}><option value="">${required ? 'Selecionar…' : 'Nenhum'}</option>${items.map(([id, text]) => `<option value="${esc(id)}" ${String(id) === String(selected) ? 'selected' : ''}>${esc(text)}</option>`).join('')}</select>`;
-export const empty = (title, detail = '') => `<div class="empty">${icon('layers', 30)}<h3>${esc(title)}</h3><p>${esc(detail)}</p></div>`;
+const definitions = {
+  'SHA-256': 'Identifica o conteúdo do ficheiro. Se duas cópias tiverem códigos diferentes, o conteúdo mudou.',
+  MAE: 'Erro médio absoluto. Indica, em unidades do produto, quanto a previsão se afasta em média da procura real.',
+  MAPE: 'Erro percentual absoluto médio. Mede o erro em percentagem da procura real. Exclui os meses com procura zero.',
+};
+let helpId = 0;
+function helpButton(label, description) {
+  const id = 'help-' + ++helpId;
+  return `<button type="button" class="term-help" aria-label="${esc(label)}" aria-describedby="${id}" popovertarget="${id}">${icon('info', 16)}</button><span class="term-definition" role="tooltip" id="${id}" popover>${esc(description)}</span>`;
+}
+export function termHelp(term) {
+  return helpButton(`O que significa ${term}?`, definitions[term]);
+}
+
+export const empty = (title, detail = '') => `<div class="empty">${icon('layers', 30)}<h3>${esc(title)}</h3>${detail ? `<p>${esc(detail)}</p>` : ''}</div>`;
 const numericHeaders = new Set(['Registos', 'Linhas', 'Células', 'Horizonte', 'Produtos previstos', 'Revisões guardadas', 'Ajustes locais', 'Fator', 'Quantidade', 'Quantidade aprovada', 'Previsão base', 'Base', 'Calculada', 'Final', 'Desvio', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAE base', 'MAE aprovado', 'MAPE base', 'MAPE aprovado', 'MAPE MM', 'MAPE ETS', 'Solicitadas / satisfeitas', 'Dias observados / sem stock', 'Stock / limite', 'Perdas', 'Realizado', 'Média Móvel', 'ETS', 'Base / aprovado', 'Serviço / rutura', 'Excesso / perdas']);
-export const table = (headers, rows, title = 'Ainda não há registos', detail = 'Os registos aparecem aqui depois de serem criados.') => rows.length ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col"${numericHeaders.has(h) ? ' class="numeric"' : ''}>${h || '<span class="visually-hidden">Ações</span>'}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<td${numericHeaders.has(headers[i]) ? ' class="numeric"' : ''}>${cell ?? 'Indisponível'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty(title, detail);
+export const table = (headers, rows, title = 'Ainda não há registos', detail = '') => rows.length ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col"${numericHeaders.has(h) ? ' class="numeric"' : ''}>${h || '<span class="visually-hidden">Ações</span>'}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<td${numericHeaders.has(headers[i]) ? ' class="numeric"' : ''}>${cell ?? 'Indisponível'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty(title, detail);
 export const panel = (title, subtitle, content, actions = '', beforeFilters = '') => {
   const context = subtitle && subtitle.length <= 80 && !/[.!?]$/.test(subtitle);
   const help = subtitle && !context;
@@ -111,7 +125,7 @@ export const panel = (title, subtitle, content, actions = '', beforeFilters = ''
   if (filters.some(form => /value="[^"<>]+"/.test(form)) && content.includes('class="empty"')) {
     content = content.replace(/<div class="empty">[\s\S]*?<\/div>/g, empty('Nenhum resultado para estes filtros', 'Altera a pesquisa ou usa Limpar filtros.'));
   }
-  return `<section class="panel"><div class="panel-head${help ? ' has-context' : ''}"><div><h2>${title}</h2>${context ? `<p class="panel-caption">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div>${help ? `<details class="panel-context"><summary aria-label="Sobre esta secção: ${esc(title)}" title="Sobre esta secção">${icon('info', 16)}<span>Sobre esta secção</span></summary><p>${subtitle}</p></details>` : ''}</div>${beforeFilters}${filters.join('')}${content}</section>`;
+  return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2>${context ? `<p class="panel-caption">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div>${help ? helpButton('Sobre esta secção: ' + title, subtitle) : ''}</div>${beforeFilters}${filters.join('')}${content}</section>`;
 };
 export const metric = (name, value, note, tone = '') => `<article class="metric ${tone}"><p>${esc(name)}</p><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`;
 const tableSearch = search => {

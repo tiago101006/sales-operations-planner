@@ -128,7 +128,7 @@ modelo nos meses comparáveis. Consultar também o MAPE e a cobertura na tabela.
 
 Com menos de três meses comparáveis ou em caso de empate, a aplicação não
 recomenda um modelo. Quando a cobertura é parcial, verificar os meses em falta
-nas células da simulação. Os resultados históricos não garantem o desempenho futuro.
+em **Resultados por mês**. Os resultados históricos não garantem o desempenho futuro.
 
 Para iniciar uma previsão como administrador ou planeador, escolher **Prever com ETS**
 ou **Prever com Média Móvel**. Confirmar o produto, o lote, o método, o horizonte
@@ -237,8 +237,9 @@ indisponíveis e não originam pontos artificiais.
 
 Os gráficos identificam o produto/unidade no contexto; alguns mostram apenas o
 primeiro produto da página. Consultar a tabela para os restantes registos.
-As ajudas **Sobre esta área**, os ícones de informação e as explicações expansíveis
-podem ser abertas quando necessário. A tabela e a auditoria mantêm o detalhe.
+Para consultar o significado de MAE, MAPE ou SHA-256, passa o rato sobre o
+ícone de informação ou seleciona-o. A tecla Escape fecha a ajuda.
+O código SHA-256 está em **Detalhes técnicos**, na página de cada lote.
 
 ## Encontrar registos nas tabelas
 
