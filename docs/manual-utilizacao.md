@@ -11,7 +11,7 @@ Cada novo login abre a Visão geral do respetivo perfil. Atualizar uma página c
 sessão válida mantém essa página. Terminar sessão antes de trocar de conta.
 
 No computador, a barra superior dá acesso às áreas disponíveis para o teu
-perfil. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
+perfil. Passa o rato sobre um grupo para abrir as opções. Com o teclado, usa Enter para abrir e Escape para fechar. **Dados** agrupa produtos, importações e qualidade. **Previsão** reúne as previsões e a comparação de modelos. **Decisão** inclui cenários e planos publicados. Em **Operações** encontras a capacidade, os stocks e o calendário. **Resultados** reúne a monitorização e os alertas. Quando só existe uma opção disponível num grupo, a ligação aparece diretamente na barra. No telemóvel, **Abrir navegação** apresenta as áreas por etapa.
 **Equipa** é exclusiva do administrador.
 
 | Perfil | Trabalho principal |
@@ -230,6 +230,17 @@ Em **Capacidade**, escolhe o plano e consulta **Simulações guardadas**. A pág
 * Para testar outro horário, escolhe **Duplicar**. A cópia inclui os valores em edição. Altera o nome e as horas e guarda a cópia para a acrescentar à lista. O original mantém-se intacto.
 * Em **Comparar capacidades**, escolhe a simulação de referência. Os valores em edição aparecem ao lado dos valores guardados. Abre **Horas em falta por mês** para localizar diferenças. A folga num centro não compensa a falta de horas noutro.
 * Em **Histórico de versões**, escolhe **Comparar** para consultar as diferenças face a uma versão anterior. **Carregar versão** repõe os valores no editor e mantém o nome atual da simulação. Só ao guardar é que se cria uma nova versão. As anteriores ficam disponíveis.
+
+### Gerir stocks e planear o aprovisionamento
+
+Em **Operações > Stocks e aprovisionamento**, escolhe um plano publicado e um produto. Abre **Stock por produto** para pesquisar em todo o plano e ver o saldo inicial e as próximas encomendas guardadas. Um produto por configurar não tem saldo conhecido. Os valores de exemplo servem apenas para simular.
+
+1. Indica o stock disponível no início do mês escolhido, na unidade do produto. O saldo é introduzido manualmente para esse plano. Não há ligação em tempo real ao armazém.
+2. Define o prazo do fornecedor e os dias de reserva. A procura diária corresponde à quantidade aprovada dividida pelos dias do mês. O stock de segurança cobre os dias de reserva. O ponto de encomenda acrescenta a procura esperada durante o prazo de entrega.
+3. Compara a reposição mensal com a cobertura para dois ou três meses. Se o saldo final sem a entrega ficar abaixo da reserva, a sugestão cobre o período escolhido e a reserva do mês. Para unidades inteiras, a quantidade sugerida é arredondada por excesso. A projeção termina ao fim de 12 meses ou no fim do plano, consoante o que ocorrer primeiro.
+4. Confirma os prazos. As entregas são previstas para o primeiro dia do mês, descontando o prazo em dias de calendário para determinar quando encomendar. Confirma à parte quaisquer encomendas em trânsito. A aplicação não as desconta nem efetua compras.
+5. **Guardar** atualiza os dados do produto nesse plano e substitui a estratégia anterior. Os administradores e planeadores podem guardar. Os restantes perfis internos podem simular. As datas sugeridas ficam no calendário e os riscos de rutura e excesso aparecem em **Resultados > Alertas**. Alterar a estratégia guardada atualiza essas sugestões.
+6. Para obter o relatório do produto em PDF, seleciona **Imprimir / PDF** e escolhe **Guardar como PDF** no navegador. O relatório reflete os valores apresentados, incluindo simulações por guardar.
 
 ## 8. Monitorizar os resultados
 

@@ -1,0 +1,71 @@
+@media(min-width:1001px){
+ #main-navigation .nav-group{display:block;position:relative}
+ .nav-trigger{display:flex;align-items:center;gap:8px;font:inherit;font-weight:550;color:var(--nav-text);background:none;border:0;height:48px;padding:0}
+ .nav-trigger svg{transform:rotate(90deg);transition:transform .16s}
+ .nav-trigger[aria-expanded=true] svg{transform:rotate(-90deg)}
+ .nav-group:has(.active) .nav-trigger{box-shadow:inset 0 -4px var(--accent);font-weight:700}
+ .nav-group:has(.active) .nav-trigger,.nav-trigger:hover,.nav-trigger[aria-expanded=true]{color:var(--accent)}
+ .nav-dropdown{display:none;position:absolute;z-index:80;top:100%;left:-16px;min-width:215px;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #13292220}
+ .nav-group:nth-last-child(-n+2) .nav-dropdown{right:-16px;left:auto}
+ .nav-trigger[aria-expanded=true]~.nav-dropdown{display:block}
+ #main-navigation .nav-dropdown .nav-link{padding:0 12px;height:42px;font-size:14px;border-radius:6px}
+ .nav-dropdown .nav-link:is(:hover,.active){background:var(--wash)}
+ .nav-dropdown .nav-link:before,.nav-dropdown .nav-selection:after{display:none}
+}
+@media(max-width:1000px){
+ .nav-trigger{display:none}
+ .nav-dropdown{display:contents}
+ .nav-dropdown .nav-link{max-width:100%;white-space:normal;height:auto;min-height:40px}
+}
+.stocks .sim-source{margin-bottom:26px}
+.stocks [data-state]{margin-left:auto;font-size:14px}
+.stocks [data-caption],.stocks .sim-controls p,.stock-options span{color:var(--muted);font-size:14px}
+.stocks .sim-controls [data-error]:empty{display:none}
+.stocks [data-chart]{--plot-height:225px}
+.stocks .sim-metrics strong{font-size:clamp(21px,1.8vw,32px)}
+.stock-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.stock-options button{display:grid;gap:6px;border-radius:10px;padding:18px;text-align:left;background:var(--paper);border:1px solid var(--line);font:inherit;color:var(--ink)}
+.stock-options button:is(:hover,[aria-pressed=true]){border-color:var(--accent);background:var(--wash)}
+.stock-options button[aria-pressed=true]{box-shadow:inset 4px 0 var(--accent)}
+.stock-options b{color:var(--accent)}
+.stock-options strong{font:500 25px STIX,serif}
+.stock-table{overflow:auto}
+.stock-table :is(td,th){text-align:right;font-variant-numeric:tabular-nums}
+.stock-table th:first-child{text-align:left}
+.stock-help,.stock-notices{padding:16px 0}
+.stock-alert{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+.stock-notices{max-height:300px;overflow:auto}
+@media(max-width:760px){
+ .stock-options{grid-template-columns:1fr}
+ .stocks .sim-source label{display:grid;width:100%;min-width:0}
+ .stocks [data-state]{margin:0}
+}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ body:has(.stocks){--ink:#203935;--text:#203935;--muted:#475953;--bg:white;--paper:white;--wash:#f6f5ee;--accent:#136b62;--line:#ccc;background:white;color:#203935}
+ body:has(.stocks) :is(.app-header,.app-footer,.actions,.sim-source,.sim-controls,.stock-help,.location-bar,.skip){display:none!important}
+ body:has(.stocks) :is(.shell,.workspace,.content,.cap-layout){display:block;margin:0;padding:0;width:100%;max-width:none}
+ .stocks:before{content:'NexoPlan   /   Planeamento estratégico';color:#136b62;font-weight:bold}
+ .stocks .page-heading,.stocks .sim-metrics{margin:8px 0;padding:6px 0}
+ .stocks h1{font-size:25pt}.stocks h2{font-size:16pt}
+ .stocks .sim-metrics{grid-template-columns:repeat(4,1fr)}
+ .stocks .sim-metrics strong,.stock-options strong{font-size:13pt}
+ .stocks .cap-section{break-inside:avoid}
+ .stocks .stock-options{grid-template-columns:repeat(3,1fr)}
+ .stocks .stock-options button{padding:8px}
+ .stocks .stock-table{overflow:visible}
+ .stocks .stock-table table{min-width:0;width:100%;table-layout:fixed}
+ .stocks .stock-table :is(td,th){font-size:9pt;white-space:normal;overflow-wrap:anywhere;padding:6px 3px}
+ .stocks *{animation:none!important;transition:none!important}
+}
+@media print{
+ body:has(.stocks),body:has(.stocks) .workspace{background:white!important}
+ .stocks .stock-table :is(td,th){border-bottom:1px solid #ccc;padding:9px 5px}
+ .stocks .stock-table th:nth-child(5){width:15%}
+ .stocks .stock-table th:nth-child(8){width:16%}
+ .stocks .stock-table th:first-child{width:10%}
+ .stocks .month-cursor button{display:none}
+}
+.stock-list{margin:0 0 24px}
+.stock-list label{display:block;max-width:380px;margin:12px 0}
+.stock-list [data-inventory]{max-height:430px}

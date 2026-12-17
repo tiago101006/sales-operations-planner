@@ -1,9 +1,10 @@
+import { stockEvents } from './stocks.mjs';
 import { esc, icon, empty } from './ui.mjs';
 
 const manual = { REUNIAO:'Reunião', PRAZO:'Prazo', ENTREGA:'Entrega', CAMPANHA:'Campanha', REVISAO:'Revisão' };
-const automatic = { LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
+const automatic = { STOCK:'Encomenda sugerida', LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
 const labels = { ...manual, ...automatic };
-const routes = { LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
+const routes = { STOCK:'stocks', LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
 const option = ([key,label]) => `<option value="${key}">${label}</option>`;
 const pad = n => String(n).padStart(2,'0');
 const iso = date => date.toISOString().slice(0,10);
@@ -46,7 +47,12 @@ function editor() {
 
 export async function calendar(ctx, id, params, heading) {
   const requested = params.get('dia');
-  const load = day => ctx.api.get('/agenda' + (day ? '?dia=' + encodeURIComponent(day) : ''));
+  const suggestions=ctx.internal()?await stockEvents(ctx.api):[];
+  const load = async day => {
+    const data=await ctx.api.get('/agenda' + (day ? '?dia=' + encodeURIComponent(day) : ''));
+    data.eventos.push(...suggestions);
+    return data;
+  };
   let data = await load(requested);
   let selected = requested || data.hoje;
   if (id) {
@@ -92,7 +98,7 @@ function mount(root,ctx,data,selected,load) {
 
   function entry(e) {
     if (!task(e)) return `<a class="cal-event" href="#/${routes[e.categoria]}/${esc(e.id)}">
-      <small>${labels[e.categoria]} · ${esc(e.hora)}</small><strong>${esc(e.titulo)} ${icon('arrow',14)}</strong></a>`;
+      <small>${labels[e.categoria]}${e.hora?' · '+esc(e.hora):''}</small><strong>${esc(e.titulo)} ${icon('arrow',14)}</strong></a>`;
     const state = taskStatus(e,data.hoje);
     return `<article class="cal-event">
       <small>${labels[e.categoria]} · ${e.hora ? esc(e.hora)+' · ' : ''}<b class="${state === 'Em atraso' ? 'cal-late' : ''}">${state}</b></small>

@@ -109,7 +109,7 @@ const routes = [
   ['importacoes', 'Importações', 'upload', internal], ['qualidade', 'Qualidade', 'chart', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
-  ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
+  ['stocks', 'Stocks e aprovisionamento', 'box', internal], ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
   ['conta', 'A minha conta', 'people', () => true],
@@ -248,7 +248,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'capacidade', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [['Dados', ['produtos', 'importacoes', 'qualidade']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Operações', ['capacidade', 'stocks', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -268,7 +268,9 @@ function shell() {
         ${navLink('visao')}
         ${groups.map(([title, keys]) => {
           const links = keys.map(navLink).join('');
-          return links ? `<div class="nav-group" role="group" aria-label="${title}"><span class="nav-stage">${title}</span>${links}</div>` : '';
+          if (!links || keys.filter(k=>routes.find(r=>r[0]===k)?.[3]()).length===1) return links;
+          return `<div class="nav-group"><button class="nav-trigger" aria-expanded="false" aria-controls="group-${keys[0]}">${title} ${icon('chevron',14)}</button>
+            <span class="nav-stage">${title}</span><div class="nav-dropdown" id="group-${keys[0]}">${links}</div></div>`;
         }).join('')}
         ${role(state.user, 'ADMIN') ? navLink('equipa') : ''}
       </nav></div>
@@ -279,6 +281,23 @@ function shell() {
       <footer class="app-footer"><span>NexoPlan</span><span>Planeamento estratégico de vendas e operações</span></footer>
     </div>
   </div>`;
+  root.querySelectorAll('.nav-group').forEach(group=>{
+    const trigger=group.querySelector('.nav-trigger');
+    let leaveTimer;
+    group.addEventListener('pointerenter',event=>{
+      if(event.pointerType!=='mouse' || !trigger.getClientRects().length) return;
+      clearTimeout(leaveTimer);
+      closeGroups(trigger);
+      trigger.setAttribute('aria-expanded','true');
+    });
+    group.addEventListener('pointerleave',event=>{
+      if(event.pointerType!=='mouse') return;
+      // Allow diagonal movement from the trigger to the wider list of links.
+      leaveTimer=setTimeout(()=>{
+        if(!group.querySelector(':focus-visible')) trigger.setAttribute('aria-expanded','false');
+      },140);
+    });
+  });
   inbox?.dispose();
   inbox = mountInbox(root.querySelector('.inbox'), {
     api, userId: state.user.id, notify, closeMenu: () => setNavigation(false),
@@ -1098,7 +1117,25 @@ modal.addEventListener('close', () => {
 });
 window.addEventListener('pagehide', () => { closePasswordEditor();disposeInsight(); });
 window.addEventListener('pageshow', event => { closePasswordEditor();if (event.persisted && state.user && route().name === 'analise') render(); });
-window.addEventListener('hashchange', () => { if (modal.querySelector('[data-busy]')) return;closeDialog();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });
+function closeGroups(except) {
+  document.querySelectorAll('.nav-trigger[aria-expanded=true]').forEach(button=>{
+    if(button!==except) button.setAttribute('aria-expanded','false');
+  });
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('.nav-trigger');
+  closeGroups(button);
+  if(button) {
+    const mouse=e.pointerType==='mouse' && e.detail>0;
+    button.setAttribute('aria-expanded',String(mouse || button.getAttribute('aria-expanded')!=='true'));
+  }
+});
+document.addEventListener('focusin',e=>closeGroups(e.target.closest('.nav-group')?.querySelector('.nav-trigger')));
+document.addEventListener('keydown',e=>{
+  const open=document.querySelector('.nav-trigger[aria-expanded=true]');
+  if(e.key==='Escape' && open) { closeGroups(); open.focus(); }
+});
+window.addEventListener('hashchange', () => { if (modal.querySelector('[data-busy]')) return;closeDialog();closeGroups();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !modal.open && document.querySelector('.sidebar.open')) {
     setNavigation(false);document.querySelector('[data-action=toggle-nav]')?.focus();

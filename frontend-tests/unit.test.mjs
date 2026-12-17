@@ -546,11 +546,12 @@ test('calendário abre o mês do lembrete e limita os controlos ao perfil', asyn
   const calls=[];
   const api={get:async path=>{
     calls.push(path);
+    if(path==='/stocks') return [];
     return {hoje:'2026-12-29',mes:'2026-12',tarefas:[{id:'4',dia:'2027-01-02'}],eventos:[]};
   }};
   const page = write=>calendar({api,writer:()=>write,internal:()=>write},'4',new URLSearchParams(),(a,b,c,d)=>d);
   assert.match((await page(true)).html,/Novo compromisso/);
-  assert.deepEqual(calls,['/agenda','/agenda?dia=2027-01-02']);
+  assert.deepEqual(calls,['/stocks','/agenda','/agenda?dia=2027-01-02']);
   assert.doesNotMatch((await page(false)).html,/Novo compromisso|Reunião/);
 });
 
@@ -643,4 +644,41 @@ test('capacity comparison keeps shortages even when another centre has spare hou
   setup.centros[0].horas['2026-03']=1;
   setup.centros.push({nome:'Outro',horas:{'2026-03':10}});
   assert.deepEqual(workload(rows,setup),[{period:'2026-03',available:11,required:2,shortage:1}]);
+});
+
+test('stock usa dias de calendário, reserva, saldo inicial e prazos entre anos', async()=>{
+  const {projectStock}=await import('../backend/src/main/resources/static/assets/stocks.mjs');
+  const rows=['2026-01','2026-02','2026-03'].map(periodo=>({periodo,unidade:'un',quantidade:'310'}));
+  const p={inicio:'2026-01',saldo:100,prazo:10,reserva:5,cobertura:1};
+  const [a,b]=projectStock(rows,p);
+  assert.deepEqual([a.due,a.safety,a.point,a.order,a.shortage,a.balance,a.without],['2025-12-22',50,150,260,210,50,-210]);
+  assert.equal(b.safety,56);
+  assert.equal(b.order,316);
+  const two=projectStock(rows,{...p,cobertura:2,reserva:0});
+  assert.equal(two[0].order,520);
+  assert.equal(two[1].order,0);
+  assert.equal(two[2].order,310);
+});
+
+test('stock limita a projeção a doze meses, sem criar procura fora do plano',async()=>{
+  const {projectStock}=await import('../backend/src/main/resources/static/assets/stocks.mjs');
+  const rows=Array.from({length:15},(_,i)=>({periodo:new Date(Date.UTC(2025,i,1)).toISOString().slice(0,7),quantidade:'0.3',unidade:'kg'}));
+  const result=projectStock(rows,{inicio:'2025-02',saldo:0.9,prazo:0,reserva:0,cobertura:1});
+  assert.equal(result.length,12);
+  assert.equal(result[0].excess,0.6);
+  assert.equal(result[2].order,0);
+  assert.equal(result[3].order,0.3);
+});
+
+test('as encomendas guardadas abrem o produto correto no calendário e nos alertas',async()=>{
+  const {stockAlerts,stockEvents}=await import('../backend/src/main/resources/static/assets/stocks.mjs');
+  const policy={inicio:'2026-03',saldo:0,prazo:10,reserva:0,cobertura:1};
+  const api={get:async()=>[{planoId:'42',produtoId:'7',produto:'A&B',unidade:'un',periodo:policy.inicio,quantidade:'10',politica:policy}]};
+  const [event]=await stockEvents(api);
+  assert.equal(event.dia,'2026-02-19');
+  assert.equal(event.id,'42?produto=7');
+  assert.match(await stockAlerts(api),/href="#\/stocks\/42\?produto=7".*A&amp;B.*Risco de rutura/);
+  policy.saldo=30;
+  assert.deepEqual(await stockEvents(api),[]);
+  assert.match(await stockAlerts(api),/Excesso de 20 un/);
 });

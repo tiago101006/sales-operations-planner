@@ -10,6 +10,11 @@ const login = async (page, email, credential = password) => {
   await expect(page.locator('.shell')).toBeVisible();
   await expect(page).toHaveURL(/#\/visao$/);
 };
+async function openSection(page,section) {
+  const link=page.locator('#main-navigation [data-nav="'+section+'"]');
+  if(!await link.isVisible()) await link.locator('xpath=ancestor::div[contains(@class,"nav-group")]').locator('.nav-trigger').click();
+  await link.click();
+}
 const logout = async page => {
   await page.getByRole('button', { name: 'Terminar sessão' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar na aplicação' })).toBeVisible();
@@ -39,9 +44,24 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.locator('.page-heading').getByRole('link', { name: 'Gerir equipa', exact: true })).toHaveCount(0);
     await expect(navigation.getByRole('link', { name: 'Equipa', exact: true })).toBeVisible();
   });
+  await test.step('os menus abrem ao passar o rato e fecham ao sair', async () => {
+    const trigger=page.locator('.nav-trigger').filter({hasText:'Operações'});
+    const stocks=page.locator('[data-nav=stocks]');
+    await trigger.hover();
+    await expect(trigger).toHaveAttribute('aria-expanded','true');
+    await stocks.hover();
+    await expect(stocks).toBeVisible();
+    await page.mouse.move(10,350);
+    await expect(stocks).toBeHidden();
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(stocks).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(stocks).toBeHidden();
+  });
   await test.step('catálogo e texto não interpretado como HTML', async () => {
-    await page.getByRole('link', { name: 'Produtos', exact: true }).click();
-    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Produtos', exact: true })).toHaveAttribute('aria-current', 'page');
+    await openSection(page,'produtos');
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' }).locator('[data-nav=produtos]')).toHaveAttribute('aria-current', 'page');
     await page.getByRole('button', { name: 'Novo produto', exact: true }).click();
     await modal(page).getByLabel('Código', { exact: true }).fill('UI_XSS');
     await modal(page).getByLabel('Nome do produto', { exact: true }).fill('<img src=x onerror="window.pwned=1">');
@@ -117,7 +137,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     expect(await page.getByRole('alert').count()).toBe(0);
     expect((await context.request.get('/api/v1/utilizadores/1')).status()).toBe(403);
     expect((await context.request.get('/api/v1/utilizadores?busca=admin')).status()).toBe(403);
-    await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+    await openSection(page,'produtos');
     await expect(page.getByRole('heading', { name: 'Catálogo de produtos', exact: true })).toBeVisible();
     await page.reload();
     await expect(page).toHaveURL(/#\/produtos$/);
@@ -135,7 +155,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page).toHaveURL(/#\/importacoes$/);
   });
   await test.step('importação rejeitada com diagnósticos e importação válida', async () => {
-    await page.getByRole('link', { name: 'Importações', exact: true }).click();
+    await openSection(page,'importacoes');
     await page.getByRole('button', { name: 'Importar CSV', exact: true }).click();
     await modal(page).getByText('Consultar o formato esperado', { exact: true }).click();
     await expect(modal(page).getByText('Cabeçalho (primeira linha)', { exact: true })).toBeVisible();
@@ -186,7 +206,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(bell).toBeFocused();
     await expect(inbox).toBeHidden();
     await expect(page.getByRole('button', { name: 'Gerar previsão', exact: true })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Importações', exact: true }).click();
+    await openSection(page,'importacoes');
     await page.getByRole('button', { name: 'Importar CSV', exact: true }).click();
     await modal(page).getByLabel('Origem', { exact: true }).fill('Histórico do ensaio');
     await modal(page).locator('input[type=file]').setInputFiles(process.env.SOP_UI_HISTORY);
@@ -226,7 +246,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
 
   });
   await test.step('outro histórico com o mesmo conteúdo e identificação comprida', async () => {
-    await page.getByRole('link', { name: 'Importações', exact: true }).click();
+    await openSection(page,'importacoes');
     await page.getByRole('button', { name: 'Importar CSV', exact: true }).click();
     await modal(page).getByLabel('Origem', { exact: true }).fill(longHistoryOrigin);
     await modal(page).locator('input[type=file]').setInputFiles({ name: longHistoryName, mimeType: 'text/csv', buffer: await readFile(process.env.SOP_UI_HISTORY) });
@@ -249,7 +269,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await modal(page).getByRole('button', { name: 'Cancelar', exact: true }).click();
   });
   await test.step('pesquisa e seleção diretas num único controlo, por rato e teclado', async () => {
-    await page.getByRole('link', { name: 'Previsões', exact: true }).click();
+    await openSection(page,'previsoes');
     const sectionHelp = page.getByRole('button', { name: 'Sobre esta secção: Execuções de previsão' });
     const tip = page.locator('.panel-head > .term-definition').first();
     const tableTop = () => page.locator('.table-search').first().evaluate(el => el.getBoundingClientRect().top);
@@ -347,7 +367,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.locator('.dashboard-chart')).toContainText(`Execução #${executionId}`);
   });
   await test.step('backtesting com sugestões e resultados por horizonte', async () => {
-    await page.getByRole('link', { name: 'Comparar modelos', exact: true }).click();
+    await openSection(page,'backtests');
     await page.getByRole('button', { name: 'Nova comparação', exact: true }).click();
     await expect(modal(page).getByRole('combobox', { name: 'Histórico validado', exact: true })).toHaveValue('');
     await expect(modal(page).getByLabel('Primeiro corte de treino', { exact: true })).toHaveValue('');
@@ -785,7 +805,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.getByRole('link', { name: 'Visão geral', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Acompanhamento comercial', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Comparar cenários', exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Previsões', exact: true }).click();
+    await openSection(page,'previsoes');
     await expect(page.getByRole('heading', { name: 'Execuções de previsão', exact: true })).toBeVisible();
     expect(await page.getByRole('button', { name: 'Gerar previsão', exact: true }).count()).toBe(0);
     await page.goto('/#/lote/' + historyId);
@@ -797,9 +817,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.getByRole('link', { name: 'Visão geral', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Planos e resultados', exact: true })).toBeVisible();
     expect((await context.request.get('/api/v1/revisoes?estado=EM_REVISAO')).status()).toBe(403);
-    expect(await page.getByRole('link', { name: 'Importações', exact: true }).count()).toBe(0);
+    expect(await page.locator('[data-nav=importacoes]').count()).toBe(0);
     expect(await page.getByRole('link', { name: 'Equipa', exact: true }).count()).toBe(0);
-    await page.getByRole('link', { name: 'Planos publicados', exact: true }).click();
+    await openSection(page,'planos');
     await expect(page.getByRole('heading', { name: 'Planos publicados', exact: true })).toBeVisible();
     await expect(page.getByText(`Plano #${planId}`, { exact: true })).toBeVisible();
     await page.goto('/#/cenarios');await expect(page.getByRole('alert')).toContainText('O teu perfil não tem acesso');
@@ -971,7 +991,7 @@ test('login móvel e navegação por teclado sem deslocação horizontal', async
   await expect(navigation).toBeHidden();
   await expect(toggle).toBeFocused();
   await toggle.click();
-  await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+  await openSection(page,'produtos');
   await expect(page).toHaveURL(/#\/produtos$/);
   await expect(navigation).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -1014,7 +1034,7 @@ test('fotos opcionais no catálogo e avatares de perfil na equipa', async ({ pag
   await page.goto('/');
   await login(page, 'admin@ui.test');
   await test.step('criação e edição de produtos com e sem foto', async () => {
-    await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+    await openSection(page,'produtos');
     const search = page.locator('#product-search');
     const filterExamples = async () => {
       await search.getByLabel('Procurar no catálogo', { exact: true }).fill('UI_FOTO');
@@ -1151,7 +1171,7 @@ test('catálogo alterna entre lista e galeria mantendo a pesquisa', async ({ pag
     expect(response.status()).toBe(201);
   }
 
-  await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+  await openSection(page,'produtos');
   const toolbar = page.locator('#product-search');
   const input = toolbar.getByRole('searchbox');
   const search = toolbar.getByRole('button', { name: 'Pesquisar', exact: true });
@@ -1214,7 +1234,7 @@ test('catálogo alterna entre lista e galeria mantendo a pesquisa', async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await logout(page);
   await login(page, 'commercial@ui.test');
-  await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+  await openSection(page,'produtos');
   await expect(gallery).toHaveAttribute('aria-pressed', 'true');
   await expect(cards).toHaveCount(8);
   await expect(cards.getByRole('button', { name: 'Editar' })).toHaveCount(0);
@@ -1244,7 +1264,7 @@ test('administrador elimina produtos sem histórico e arquiva os que já foram u
   });
   expect(history.status()).toBe(201);
 
-  await page.getByRole('link', { name: 'Produtos', exact: true }).click();
+  await openSection(page,'produtos');
   const toolbar = page.locator('#product-search');
   const query = toolbar.getByRole('searchbox');
   const search = toolbar.getByRole('button', { name: 'Pesquisar', exact: true });
@@ -1340,4 +1360,29 @@ test('tempos por produto paginam e alteram apenas a seleção entre páginas', a
   await expect(field('rate').last()).toHaveValue('3');
   await field('mark-all').click();
   await expect(field('selected')).toContainText('100 selecionados');
+});
+
+test('a lista de stocks e o plano mensal mantêm-se independentes', async ({page})=>{
+  await page.route('**/stock-test',route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await page.goto('/stock-test');
+  await page.evaluate(async()=>{
+    const {stockView}=await import('/assets/stocks.mjs');
+    const rows=Array.from({length:24},(_,i)=>({produtoId:String(i+1),produto:'NX-'+(i+1),periodo:'2026-03',unidade:'un',quantidade:'60'}));
+    const api={all:path=>path==='/planos'?[{id:'1',revisaoId:'2'}]:rows,get:async()=>[]};
+    const view=await stockView({api,writer:()=>true},'1',new URLSearchParams(),(a,b,c,actions)=>actions);
+    const main=document.querySelector('main');
+    main.innerHTML=view.html;
+    view.mount(main);
+  });
+  const monthly=page.locator('.cap-section .stock-table tbody tr');
+  await expect(monthly).toBeVisible();
+  await expect(monthly).toContainText('Risco de rutura');
+  await page.locator('.stock-list summary').click();
+  const inventory=page.locator('[data-inventory] tbody tr');
+  await expect(inventory).toHaveCount(10);
+  await page.locator('[data-find-stock]').fill('NX-24');
+  await expect(inventory).toHaveCount(1);
+  await page.locator('input[name=saldo]').fill('300');
+  await expect(monthly).toContainText('Excesso');
+  await expect(inventory).toContainText('NX-24');
 });

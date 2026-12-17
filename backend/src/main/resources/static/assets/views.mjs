@@ -1,3 +1,4 @@
+import { stockView, stockAlerts } from './stocks.mjs';
 import { capacityView } from './capacity.mjs';
 import { quality } from './quality.mjs';
 import { calendar } from './calendar.mjs';
@@ -325,13 +326,13 @@ export function createViews(ctx) {
   }
   async function plan(id, params) {
     const [p, lines] = await Promise.all([api.get(`/planos/${id}`), detailLines('planLines', `/planos/${id}/linhas`, params)]);
-    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', (ctx.internal() ? `<a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a><a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '') + pdfButton('planos',id) + b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
+    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', (ctx.internal() ? `<a class="btn" href="#/stocks/${esc(id)}">Stocks</a><a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a><a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '') + pdfButton('planos',id) + b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
       panel('Informação de aprovação', '', meta([['Revisão', '#' + esc(p.revisaoId)], ['Cenário', '#' + esc(p.cenarioId)], ['Aprovado por', 'Utilizador #' + esc(p.aprovadoPor)], ['Aprovação', esc(date(p.aprovadoEm))], ['Publicação', esc(date(p.publicadoEm))]])) +
       selectionNotice(lines) + panel('Quantidades publicadas', 'O CSV inclui todas as páginas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
   }
 
-  function alerts(id) {
-    return alertCenter(api, id, back('monitorizacao', 'Monitorização') + heading('', 'Centro de alertas', ''));
+  async function alerts(id) {
+    return alertCenter(api, id, back('monitorizacao', 'Monitorização') + heading('', 'Centro de alertas', '') + (ctx.internal() && !id ? await stockAlerts(api) : ''));
   }
   async function monitoring() {
     const data = await page('assessments', '/avaliacoes');
@@ -403,5 +404,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

@@ -109,6 +109,25 @@ class PlanWorkflowTests {
     private static final String INBOX = "/api/v1/notificacoes";
 
     @Test
+    void stockPoliciesAreVersionedAndRestrictedToInternalUsers() throws Exception {
+        String revision=rev(create());
+        submit(revision,0);
+        String plan=approve(revision,1).get("planoId").asText();
+        String path="/api/v1/stocks/"+plan;
+        var policy=Map.of("produtoId",product,"inicio","2026-11","saldo",50,"prazo",14,"reserva",7,"cobertura",1,"versao",0);
+        response(consumer.request("GET","/api/v1/stocks",null,false),403);
+        response(commercial.request("PUT",path,policy,true),403);
+        response(planner.request("PUT",path,policy,false),403);
+        response(planner.request("PUT",path,policy,true),200);
+        response(planner.request("PUT",path,policy,true),409);
+        var saved=commercial.get(path);
+        assertThat(saved.size()).isEqualTo(3);
+        assertThat(saved.get(0).get("politica").get("inicio").asText()).isEqualTo("2026-11");
+        response(admin.request("PUT",path,Map.of("produtoId",product,"inicio","2026-12","saldo",20,"prazo",1,"reserva",3,"cobertura",2,"versao",1),true),200);
+        assertThat(planner.get(path).size()).isEqualTo(2);
+    }
+
+    @Test
     void capacityIsSeparateFromPublishedQuantitiesAndRejectsStaleUpdates() throws Exception {
         String revision=rev(create());
         submit(revision,0);
