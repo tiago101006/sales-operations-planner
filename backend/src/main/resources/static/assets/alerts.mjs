@@ -37,7 +37,7 @@ export function buildAlerts(assessment, groups, operations = []) {
       if (!m?.paresMae) continue;
     }
     if (m.paresMape > 0 && Number(m.mapeAprovado) >= limits.mape)
-      add('error', `O erro percentual médio absoluto (MAPE) do plano foi de ${pct(m.mapeAprovado)}.`);
+      add('error', `O erro percentual absoluto médio (MAPE) do plano foi de ${pct(m.mapeAprovado)}.`);
     if (!known(m.maeBase) || !known(m.maeAprovado)) continue;
     const base = Number(m.maeBase), approved = Number(m.maeAprovado);
     if (approved > base)

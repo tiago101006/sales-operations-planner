@@ -553,3 +553,23 @@ test('calendário abre o mês do lembrete e limita os controlos ao perfil', asyn
   assert.deepEqual(calls,['/agenda','/agenda?dia=2027-01-02']);
   assert.doesNotMatch((await page(false)).html,/Novo compromisso|Reunião/);
 });
+
+test('PDF export scopes monitoring to the selected months and uses the existing analysis', async () => {
+  const paths = [];
+  const api = new Api(async path => {
+    paths.push(path);
+    return new Response('pdf', { headers: {
+      'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="NexoPlan-avaliacao-4.pdf"'
+    } });
+  });
+  api.saveFile = (_, filename) => filename;
+  const file = await api.downloadPdf('avaliacoes', 4, { detail: true, product: 104, start: '2025-01', end: '2025-03' });
+  assert.equal(file, 'NexoPlan-avaliacao-4.pdf');
+  await api.downloadPdf('analise', 4, { detail: false });
+  assert.deepEqual(paths, [
+    '/api/v1/avaliacoes/4/relatorio.pdf?detalhe=true&analise=false&produtoId=104&inicio=2025-01&fim=2025-03',
+    '/api/v1/avaliacoes/4/relatorio.pdf?detalhe=false&analise=true'
+  ]);
+  const invalid = new Api(async () => Response.json({}));
+  await assert.rejects(invalid.downloadPdf('planos', 5, { detail: false }), /gerar o PDF/);
+});

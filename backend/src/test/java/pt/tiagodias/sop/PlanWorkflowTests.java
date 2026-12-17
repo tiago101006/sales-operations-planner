@@ -109,6 +109,22 @@ class PlanWorkflowTests {
     private static final String INBOX = "/api/v1/notificacoes";
 
     @Test
+    void consumerCanDownloadPublishedPlanButNotInternalRevision() throws Exception {
+        String revision=rev(create());
+        submit(revision,0);
+        String plan=approve(revision,1).get("planoId").asText();
+        response(consumer.request("GET","/api/v1/revisoes/"+revision+"/relatorio.pdf",null,false),403);
+        var uri=URI.create("http://localhost:"+port+"/api/v1/planos/"+plan+"/relatorio.pdf?detalhe=true");
+        var result=consumer.client.send(HttpRequest.newBuilder(uri).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
+        assertThat(result.statusCode()).isEqualTo(200);
+        assertThat(result.headers().firstValue("Content-Type")).contains("application/pdf");
+        try (var document=org.apache.pdfbox.Loader.loadPDF(result.body())) {
+            var text=new org.apache.pdfbox.text.PDFTextStripper().getText(document);
+            assertThat(text).contains("Plano publicado #"+plan,"Detalhe por produto e mês","Página 1 de");
+        }
+    }
+
+    @Test
     void calendarEnforcesPermissionsAndClearsCompletedReminders() throws Exception {
         String url="/api/v1/agenda";
         var day=LocalDate.now(java.time.ZoneId.of("Europe/Lisbon")).plusDays(7);

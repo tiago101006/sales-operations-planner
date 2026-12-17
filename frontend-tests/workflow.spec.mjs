@@ -60,7 +60,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await modal(page).getByRole('button', { name: 'Criar conta', exact: true }).click();
     const value = await (await created).json();
     await expect(modal(page).getByRole('heading', { name: 'Convite preparado' })).toBeVisible();
-    const invitationLink = await modal(page).getByLabel('Link de ativação').inputValue();
+    const invitationLink = await modal(page).getByLabel('Endereço de ativação').inputValue();
     expect(invitationLink).toContain('#/ativar?token=');
     await modal(page).getByRole('button', { name: 'Concluir', exact: true }).click();
     await expect(page.getByRole('row').filter({ hasText: 'planner@ui.test' })).toContainText('Por ativar');
@@ -342,7 +342,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   });
   await test.step('backtesting com sugestões e resultados por horizonte', async () => {
     await page.getByRole('link', { name: 'Comparar modelos', exact: true }).click();
-    await page.getByRole('button', { name: 'Novo backtest', exact: true }).click();
+    await page.getByRole('button', { name: 'Nova comparação', exact: true }).click();
     await expect(modal(page).getByRole('combobox', { name: 'Histórico validado', exact: true })).toHaveValue('');
     await expect(modal(page).getByLabel('Primeiro corte de treino', { exact: true })).toHaveValue('');
     await modal(page).getByRole('combobox', { name: 'Histórico validado', exact: true }).fill('Histórico do ensaio');
@@ -356,7 +356,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(modal(page).getByLabel('Primeiro corte de treino', { exact: true })).not.toHaveValue('');
     await expect(modal(page).locator('.form-error')).not.toBeVisible();
     const response = postResponse(page, '/backtests');
-    await modal(page).getByRole('button', { name: 'Executar backtest', exact: true }).click();
+    await modal(page).getByRole('button', { name: 'Comparar modelos', exact: true }).click();
     const value = await (await response).json();expect(value.totalCelulas).toBeGreaterThan(0);
     await expect(page.getByRole('heading', { name: 'Média Móvel vs. ETS', exact: true })).toBeVisible();
     const groups = await (await context.request.get(`/api/v1/backtests/${value.id}/comparacao`)).json();

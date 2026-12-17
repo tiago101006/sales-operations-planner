@@ -2,7 +2,7 @@ import { buildAlerts } from './alerts.mjs';
 import { monthChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { periodMetrics } from './period-metrics.mjs';
-import { termHelp, summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
+import { pdfButton, termHelp, summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
 
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
 const fixed = n => q(n?.toFixed(4));
@@ -103,7 +103,8 @@ export function resultSummary(a, id, groups, initial, rows, operations, charts =
         <section class="result-plot">${monthChart(points, selected?.unidade)}</section>
         <section class="month-detail">
           <div class="month-title"><h2>Detalhe mensal <small>em ${selected?.unidade === 'un' ? 'unidades' : esc(selected?.unidade)}</small></h2>
-            ${button(ai + 'Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')}</div>
+            <div class="actions">${pdfButton('avaliacoes', id, points.length ? `data-product="${esc(selected.produtoId)}" data-code="${esc(selected.produto)}" data-start="${esc(points[0].periodo)}" data-end="${esc(points.at(-1).periodo)}"` : '')}
+            ${button(ai + 'Análise Inteligente', 'intelligent-analysis', `data-id="${esc(id)}"`, 'primary')}</div></div>
           ${monthly(points, m, size < count)}
         </section>
       </div>

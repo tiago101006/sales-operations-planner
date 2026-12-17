@@ -1,4 +1,4 @@
-import { termHelp, esc, date, month, monthRange, quantity as q, percent, label, icon, button as b } from './ui.mjs';
+import { pdfButton, termHelp, esc, date, month, monthRange, quantity as q, percent, label, icon, button as b } from './ui.mjs';
 import { revealContent } from './motion.mjs';
 
 const statusCopy = {
@@ -37,7 +37,7 @@ export function renderInsightContent(assessment, report, { error = '', productId
     <div class="insight-playback"><button type="button" class="btn small" data-insight-skip hidden>Mostrar texto completo</button></div>
     <article class="insight-reading" aria-label="Relatório da análise inteligente">
       <header class="insight-reading-header"><h2 tabindex="-1">${esc(report.analise.titulo)}</h2><p>Gerado em ${esc(date(report.geradoEm))} · avaliação #${esc(assessment.id)}</p></header>
-      <div class="insight-review"><p class="insight-review-note">A IA local ordena as recomendações.</p></div>
+      <div class="insight-review"><p class="insight-review-note">A IA local ordena as recomendações.</p>${pdfButton('analise',assessment.id)}</div>
       ${sections.map((section, i) => `<section class="insight-section" aria-labelledby="insight-section-${i}"><h3 id="insight-section-${i}" tabindex="-1" data-insight-line><span>${esc(section.titulo)}</span></h3>${(section.paragrafos || []).map(paragraph => `<p data-insight-line><span>${esc(paragraph)}</span></p>`).join('')}</section>`).join('')}
       <section class="insight-evidence" aria-labelledby="insight-section-evidence"><h3 id="insight-section-evidence" tabindex="-1">Conferir os dados</h3><p>Inclui toda a avaliação, sem os filtros da monitorização.</p><div data-insight-evidence>${renderInsightEvidence(products, productId, page, period)}</div></section>
       <details class="insight-provenance"><summary>Origem e método da análise</summary><dl><div><dt>Modelo local</dt><dd>${esc(report.modelo)}</dd></div><div><dt>Versão da análise</dt><dd>${esc(report.versaoPrompt)}</dd></div><div><dt>Versão do cálculo</dt><dd>${esc(assessment.versaoCalculo)}</dd></div><div><dt>Referência dos dados</dt><dd class="insight-fingerprint">${esc(report.hashDados)}</dd></div></dl><p>Esta análise refere-se à avaliação guardada. Novos dados ou um novo corte exigem outra avaliação. Não são alteradas previsões, quantidades ou aprovações.</p></details>

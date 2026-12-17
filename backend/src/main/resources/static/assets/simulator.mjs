@@ -190,7 +190,7 @@ function mountSimulator(root, api, plan, products) {
     button.textContent = 'A guardar…';
     error.textContent = '';
     const p = selected();
-    const description = `Plano #${plan.id}. Procura ${signed(settings.demand)}%, produção ${signed(settings.production)}%, stock inicial de ${settings.days} dias. `
+    const description = `Plano #${plan.id}. Procura ${signed(settings.demand)}%, produção ${signed(settings.production)}%, stock inicial de ${settings.days} ${Number(settings.days) === 1 ? 'dia' : 'dias'}. `
       + (settings.delay ? `Entrega de ${month(settings.period)} com atraso de ${settings.delay} ${settings.delay === 1 ? 'mês' : 'meses'}.` : 'Sem atrasos.')
       + (cost.value ? ` Custo unitário de ${p.produto}: ${cost.value.replace('.', ',')} €.` : '');
     try {

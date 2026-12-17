@@ -6,7 +6,7 @@ Não existe registo público.
 
 ## Entrar e encontrar a área de trabalho
 
-Abrir o endereço da instalação no navegador e introduzir email e password.
+Abrir o endereço da instalação no navegador e introduzir email e palavra-passe.
 Cada novo login abre a Visão geral do respetivo perfil. Atualizar uma página com
 sessão válida mantém essa página. Terminar sessão antes de trocar de conta.
 
@@ -117,7 +117,7 @@ Uma lacuna no histórico não equivale a procura zero.
 
 ## 4. Comparar os modelos
 
-Em **Comparar modelos**, criar um backtest e confirmar histórico,
+Em **Comparar modelos**, selecionar **Nova comparação** e confirmar histórico,
 horizonte e cortes sugeridos. Cada corte identifica o último mês de treino.
 A comparação usa os mesmos pares elegíveis para Média Móvel e ETS.
 
@@ -227,6 +227,14 @@ a exclusão por publicação tardia.
 As fórmulas e condições completas estão em [monitorização](monitorizacao.md).
 Não somar quantidades de produtos com unidades diferentes.
 
+## Exportar relatórios em PDF
+
+Abre uma previsão com resultados, uma revisão de cenário, um plano publicado, uma avaliação ou uma Análise Inteligente concluída. Escolhe **Exportar PDF**, seleciona **Resumo executivo** ou **Resumo e detalhe mensal por produto** e clica em **Descarregar PDF**.
+
+Na monitorização, o relatório usa por defeito o produto e os meses visíveis no gráfico. Os indicadores são recalculados para esse período. Escolhe **Avaliação completa** para incluir todos os produtos e meses. A exportação da Análise Inteligente inclui sempre a avaliação completa e usa o texto já gerado.
+
+Os filtros e a paginação das tabelas não limitam o PDF. Os resultados são agrupados por unidade de medida. A indicação "n/d" assinala um valor indisponível. O limite é de 10 000 registos mensais no documento de origem, antes da seleção do produto.
+
 ## Ler os gráficos e obter ajuda
 
 Mover o rato dentro da área do gráfico seleciona o mês mais próximo na horizontal.
@@ -275,9 +283,9 @@ usa **Reativar utilizador**; a pessoa terá de iniciar sessão novamente.
 Não é possível desativar a própria conta: essa ação exige outro administrador.
 
 Em **Equipa → Criar utilizador**, indica o nome, o email e o perfil do funcionário.
-Depois de criar a conta, copia o link de ativação e entrega-o por um canal privado.
-O funcionário abre o link, escolhe e confirma a password e entra com o email indicado.
+Depois de criar a conta, copia o endereço de ativação e entrega-o por um canal privado.
+O funcionário abre o endereço, escolhe e confirma a palavra-passe e entra com o email indicado.
 
 O convite expira ao fim de 24 horas e só pode ser usado uma vez. Em **Consultar**,
-usa **Gerar novo convite** para substituir o link de uma conta por ativar.
-Para experimentar localmente, abre o link numa janela privada no mesmo computador.
+usa **Gerar novo convite** para substituir o endereço de uma conta por ativar.
+Para experimentar localmente, abre o endereço numa janela privada no mesmo computador.

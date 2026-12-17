@@ -41,9 +41,25 @@ export class Api {
   }
   async download(id) {
     const response = await this.request(`/planos/${encodeURIComponent(id)}/exportacao.csv`);
+    return this.saveFile(response, `plano-${id}.csv`);
+  }
+  async downloadPdf(report, id, options) {
+    const resource = report === 'analise' ? 'avaliacoes' : report;
+    const query = new URLSearchParams({ detalhe: options.detail, analise: report === 'analise' });
+    if (options.product) {
+      query.set('produtoId', options.product);
+      query.set('inicio', options.start);
+      query.set('fim', options.end);
+    }
+    const response = await this.request(`/${resource}/${encodeURIComponent(id)}/relatorio.pdf?${query}`);
+    if (!response.headers.get('Content-Type')?.startsWith('application/pdf')) throw new Error('Não foi possível gerar o PDF.');
+    const filename = response.headers.get('Content-Disposition')?.match(/filename="([\w-]+\.pdf)"/i)?.[1];
+    return this.saveFile(response, filename || `NexoPlan-${report}-${id}.pdf`);
+  }
+  async saveFile(response, filename) {
     const url = URL.createObjectURL(await response.blob());
     const anchor = document.createElement('a');
-    anchor.href = url; anchor.download = `plano-${id}.csv`; document.body.append(anchor); anchor.click(); anchor.remove();
+    anchor.href = url; anchor.download = filename; document.body.append(anchor); anchor.click(); anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }

@@ -35,10 +35,10 @@ public class BootstrapAdmin implements ApplicationRunner {
         var request = new BootstrapRequest("Administrador", environment.getRequiredProperty("SOP_ADMIN_EMAIL"),
                 environment.getRequiredProperty("SOP_ADMIN_PASSWORD"));
         if (!validator.validate(request).isEmpty()) {
-            throw new IllegalArgumentException("Email inválido ou password fora dos limites (12 caracteres a 72 bytes UTF-8).");
+            throw new IllegalArgumentException("Email inválido ou palavra-passe fora dos limites (12 caracteres a 72 bytes UTF-8).");
         }
         service.createFirstAdmin(request.nome(), request.email(), request.password());
-        System.out.println("Primeira conta ADMIN criada. Nenhuma password foi apresentada ou guardada em texto simples.");
+        System.out.println("Primeira conta ADMIN criada. Nenhuma palavra-passe foi apresentada ou guardada em texto simples.");
         context.close();
     }
 }

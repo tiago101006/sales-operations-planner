@@ -59,7 +59,7 @@ public class IdentityService {
 
     static void validatePassword(String password) {
         if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "A password exige pelo menos 12 caracteres e no máximo 72 bytes UTF-8.");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "A palavra-passe deve ter pelo menos 12 caracteres e ocupar, no máximo, 72 bytes em UTF-8.");
         }
     }
 

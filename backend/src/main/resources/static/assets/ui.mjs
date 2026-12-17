@@ -48,6 +48,7 @@ export function badge(value) {
   return `<span class="badge ${tone}"><span></span>${esc(label(value))}</span>`;
 }
 const paths = {
+  pdf: '<path d="M5 3h10l4 4v14H5zM14 3v5h5M12 10v7m-3-3 3 3 3-3"/>',
   bell: '<path d="M18 9a6 6 0 0 0-12 0c0 5-2.5 6-2.5 8h17C20.5 15 18 14 18 9ZM10 20a2.4 2.4 0 0 0 4 0M12 2v1"/>',
   undo: '<path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 6 6v3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
@@ -92,6 +93,8 @@ export function productThumbnail(product, { current = false, gallery = false } =
 }
 
 export const button = (text, action, data = '', style = '') => `<button type="button" class="btn ${style}" data-action="${action}" ${data}>${text}</button>`;
+export const pdfButton = (report, id, selection = '') => button(icon('pdf',16) + 'Exportar PDF', 'report-pdf',
+  `data-report="${report}" data-id="${esc(id)}" ${selection}`);
 let fieldId = 0;
 export const field = (text, input, help = '') => {
   const id = 'field-' + (++fieldId);

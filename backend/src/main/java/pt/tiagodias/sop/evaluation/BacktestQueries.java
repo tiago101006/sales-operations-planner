@@ -29,7 +29,7 @@ public class BacktestQueries {
                 rs.getString("estado"),rs.getString("criado_por"),ImportQueries.instant(rs,"criado_em"),ImportQueries.instant(rs,"concluido_em"),rs.getLong("total"));
     }
     public BacktestDto get(long id) {
-        return jdbc.query(HEADER+"WHERE b.id=?",this::header,id).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Backtest não encontrado."));
+        return jdbc.query(HEADER+"WHERE b.id=?",this::header,id).stream().findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Comparação não encontrada."));
     }
     public Pagina<BacktestDto> list(int page,int size) {
 

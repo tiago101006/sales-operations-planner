@@ -560,3 +560,10 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
   .model-fill{transform-origin:left;animation:model-grow .85s cubic-bezier(.22,.75,.22,1) backwards}
   @keyframes model-grow{from{transform:scaleX(0)}}
 }
+
+.pdf-options{display:grid;gap:14px;padding-bottom:20px}
+.month-title:has([data-action=report-pdf]),.insight-review:has([data-action=report-pdf]){flex-wrap:wrap}
+@media(max-width:540px){
+ .month-title .actions{gap:7px}
+ .month-title .actions .btn{font-size:13px}
+}

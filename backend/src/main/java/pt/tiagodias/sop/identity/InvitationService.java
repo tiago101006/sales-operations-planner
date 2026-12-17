@@ -49,7 +49,7 @@ public class InvitationService {
         if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado.");
         var row = rows.get(0);
         if (!Boolean.TRUE.equals(row.get("ativo")) || Boolean.TRUE.equals(row.get("password_definida"))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Só podes gerar convites para contas ativas que ainda não escolheram a password.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Só podes enviar convites para contas ativas sem palavra-passe definida.");
         }
         if (((Number) row.get("versao_acesso")).longValue() != version) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta foi alterada. Consulta novamente o utilizador.");
@@ -70,7 +70,7 @@ public class InvitationService {
 
     @Transactional
     public void activate(String token, String password, String confirmation) {
-        if (!password.equals(confirmation)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "As passwords não coincidem.");
+        if (!password.equals(confirmation)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "As palavras-passe não coincidem.");
         IdentityService.validatePassword(password);
         if (token == null || !token.matches("[A-Za-z0-9_-]{43}")) throw invalid();
         String digest = hash(token);

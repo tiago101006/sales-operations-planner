@@ -180,18 +180,18 @@ function activationView(loggedIn = false) {
       ${field('Confirmar palavra-passe', input('confirmacao', 'password', '', 'required minlength="12" maxlength="72" autocomplete="new-password"'))}
       <div class="form-error" role="alert"></div>
       <button type="submit" class="btn primary">Ativar conta ${icon('arrow', 19)}</button>
-    </form>` : '<p class="login-help">Abre o link recebido do administrador. Se já não o tiveres, pede um novo convite.</p>'}
-    <p class="login-help"><a href="#/visao">Voltar ao login</a></p>`;
+    </form>` : '<p class="login-help">Abre o convite que recebeste do administrador. Se já não o tiveres, pede um novo convite.</p>'}
+    <p class="login-help"><a href="#/visao">Voltar ao início de sessão</a></p>`;
 }
 function showInvitation(invite) {
   const url = new URL('/', location.origin);url.hash = '/ativar?token=' + encodeURIComponent(invite.token);
   modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">Convite preparado</h2><button type="button" class="close" data-action="close-dialog" aria-label="Fechar">×</button></div>
-    <div class="invitation-content"><p>Envia este link em privado a <strong>${esc(invite.utilizador.nome)}</strong> para definir a palavra-passe.</p>
-      ${field('Link de ativação', `<textarea name="invitationLink" rows="3" readonly spellcheck="false">${esc(url.href)}</textarea>`)}
-      ${b('Copiar link', 'copy-invitation')}
+    <div class="invitation-content"><p>Envia este endereço em privado a <strong>${esc(invite.utilizador.nome)}</strong> para definir a palavra-passe.</p>
+      ${field('Endereço de ativação', `<textarea name="invitationLink" rows="3" readonly spellcheck="false">${esc(url.href)}</textarea>`)}
+      ${b('Copiar endereço', 'copy-invitation')}
       <div class="invitation-meta">
         <p>Válido até <strong>${esc(new Date(invite.expiraEm).toLocaleString('pt-PT'))}</strong>.</p>
-        <small>Copia o link antes de fechar. Podes gerar outro na ficha do utilizador.</small>
+        <small>Copia o endereço antes de fechar. Podes gerar outro na ficha do utilizador.</small>
       </div>
     </div>
     <div class="form-actions invitation-actions">${b('Concluir', 'close-dialog')}</div>`;
@@ -417,12 +417,12 @@ const textArea = (name, value = '', max = 2000, required = true) => `<textarea n
 const decimalInput = (name, value, digits = 14, fraction = 4) => input(name, 'text', value, `required inputmode="decimal" pattern="[0-9]{1,${digits}}([.,][0-9]{1,${fraction}})?"`);
 const decimal = value => value.trim().replace(',', '.');
 const localNow = () => { const d = new Date();return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
-const lotOptions = lots => lots.map(l => [l.id, `#${l.id} · ${l.nomeFicheiro} · ${l.totalLinhas} registos`]);
+const lotOptions = lots => lots.map(l => [l.id, `#${l.id} · ${l.nomeFicheiro} · ${l.totalLinhas} ${l.totalLinhas === 1 ? 'registo' : 'registos'}`]);
 const searchText = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-PT').trim();
 const historyInput = () => modal.querySelector('[name=historySearch]');
 const historyId = () => modal.querySelector('[name=loteHistoricoId]');
 const historyTitle = lot => lot.nomeFicheiro;
-const historyDescription = lot => `<strong>${esc(lot.nomeFicheiro)}</strong><span>${esc(lot.origem || 'Sem origem')}</span><small>${esc(date(lot.importadoEm))} · ${esc(lot.totalLinhas)} registos · Lote #${esc(lot.id)}${lot.id === dialogContext?.historyLots?.[0]?.id ? ' · Mais recente' : ''}</small>`;
+const historyDescription = lot => `<strong>${esc(lot.nomeFicheiro)}</strong><span>${esc(lot.origem || 'Sem origem')}</span><small>${esc(date(lot.importadoEm))} · ${esc(lot.totalLinhas)} ${lot.totalLinhas === 1 ? 'registo' : 'registos'} · Lote #${esc(lot.id)}${lot.id === dialogContext?.historyLots?.[0]?.id ? ' · Mais recente' : ''}</small>`;
 function updateHistoryPicker() {
   if (!dialogContext?.historyLots) return;
   const input = historyInput(), query = historyId().value ? '' : searchText(input.value);
@@ -530,7 +530,7 @@ async function dialog(kind, data = {}) {
       let content = `<div class="history-picker">${field('Histórico validado', input('historySearch', 'text', selectedLot ? historyTitle(selectedLot) : '', 'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="history-results" aria-describedby="history-matches" placeholder="Escolhe um histórico recente ou pesquisa pelo ficheiro" autocomplete="off" required'))}<input type="hidden" name="loteHistoricoId" value="${esc(selectedLot?.id || '')}"><p id="history-matches" role="status"></p><div id="history-results" class="history-results" role="listbox" aria-label="Históricos disponíveis" hidden></div><div id="history-details" class="history-details" hidden></div></div>` + field('Série', select('tipoSerie', [['VENDAS', 'Vendas'], ['CONSUMO', 'Consumo']], 'VENDAS')) + field('Horizonte (meses)', input('horizonteMeses', 'number', kind === 'forecast' ? '12' : '3', 'required min="1" max="12"'));
       if (kind === 'forecast') content += field('Último mês de treino', input('ultimoPeriodoTreino', 'month', lastMonth(), 'required')) + field('Dados conhecidos até', input('corteTemporal', 'datetime-local', localNow(), 'required step="1"'), 'Hora local. Sem alteração, usa o momento do envio.') + field('Método', select('metodo', [['ETS', 'ETS com tendência aditiva'], ['MEDIA_MOVEL', 'Média Móvel recursiva']], 'ETS')) + `<div data-method="MEDIA_MOVEL">${field('Janela da média móvel', input('janela', 'number', '3', 'required min="1" max="36"'))}</div><div data-method="ETS">${field('Máximo de meses de treino ETS', input('historicoMeses', 'number', '24', 'required min="6" max="120"'))}</div><div data-method="ETS">${field('Recurso para séries curtas', select('recurso', [['SEM_RECURSO', 'Assinalar como insuficiente'], ['MEDIA_MOVEL', 'Usar Média Móvel (janela 3)']], 'SEM_RECURSO'))}</div>`;
       else content += field('Primeiro corte de treino', input('primeiroCorte', 'month', '', 'required')) + field('Último corte de treino', input('ultimoCorte', 'month', '', 'required')) + field('Janela da Média Móvel', input('janelaMediaMovel', 'number', '3', 'required min="1" max="36"')) + field('Máximo de meses ETS', input('historicoEtsMeses', 'number', '24', 'required min="6" max="120"')) + '<div class="info">Cada corte corresponde ao último mês de treino.</div>';
-      formHtml(kind, kind === 'forecast' ? 'Gerar previsão' : 'Comparar os modelos', content, kind === 'forecast' ? 'Gerar previsão' : 'Executar backtest', { historyLots: lots });
+      formHtml(kind, kind === 'forecast' ? 'Gerar previsão' : 'Comparar os modelos', content, kind === 'forecast' ? 'Gerar previsão' : 'Comparar modelos', { historyLots: lots });
       updateHistoryPicker();
       if (selectedLot) closeHistoryPicker();
       if (kind === 'forecast') updateMethod();else await suggestBacktest();break;
@@ -567,7 +567,7 @@ async function dialog(kind, data = {}) {
     }
     case 'user-invite': {
       const member = await api.get('/utilizadores/' + encodeURIComponent(data.id));
-      formHtml(kind, 'Gerar novo convite', `<div class="info form-span">Vais preparar um novo link para <strong>${esc(member.nome)}</strong>. Os links anteriores deixam de funcionar. O novo convite é válido durante 24 horas.</div>`, 'Gerar convite', { member });break;
+      formHtml(kind, 'Gerar novo convite', `<div class="info form-span">Vais gerar um novo convite para <strong>${esc(member.nome)}</strong>. Os convites anteriores deixam de funcionar. O novo convite é válido durante 24 horas.</div>`, 'Gerar convite', { member });break;
     }
     case 'user': formHtml(kind, 'Criar utilizador', field('Nome', input('nome', 'text', '', 'required maxlength="120" autocomplete="name"')) + field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="off"')) + `<div><label>Papéis atribuídos</label><div class="check-group">${['PLANEADOR', 'COMERCIAL', 'APROVADOR', 'CONSUMIDOR', 'ADMIN'].map(p => `<label><input name="papeis" type="checkbox" value="${p}" ${p === 'PLANEADOR' ? 'checked' : ''}>${label(p)}</label>`).join('')}</div></div><p class="info form-span">O utilizador define a palavra-passe através de um convite.</p>`, 'Criar conta');break;
     default: throw new Error('Operação desconhecida.');
@@ -630,6 +630,11 @@ async function command(form, context) {
   const text = name => String(d.get(name) || '').trim();
   const instant = name => form.elements[name].dataset.initial === text(name) ? new Date().toISOString() : new Date(text(name)).toISOString();
   switch (kind) {
+    case 'pdf': {
+      await api.downloadPdf(context.report, context.id, { detail: text('content') === 'detail',
+        product: text('scope') === 'selection' ? context.product : null, start: context.start, end: context.end });
+      return { message: 'PDF preparado.' };
+    }
     case 'delete-product': case 'archive-product': {
       const product = context.product;
       const path = '/produtos/' + encodeURIComponent(product.id);
@@ -679,7 +684,7 @@ async function command(form, context) {
     }
     case 'backtest': {
       const value = await api.send('/backtests', { loteHistoricoId: text('loteHistoricoId'), tipoSerie: text('tipoSerie'), primeiroCorte: text('primeiroCorte'), ultimoCorte: text('ultimoCorte'), horizonteMeses: Number(text('horizonteMeses')), janelaMediaMovel: Number(text('janelaMediaMovel')), historicoEtsMeses: Number(text('historicoEtsMeses')) });
-      return { message: 'Backtest concluído.', route: 'backtest/' + value.id };
+      return { message: 'Comparação concluída.', route: 'backtest/' + value.id };
     }
     case 'scenario': {
       const value = await api.send('/cenarios', { execucaoId: context.execution, nome: text('nome'), tipo: text('tipo'), fator: decimal(text('fator')), pressupostos: { descricao: text('descricao') } });
@@ -746,7 +751,7 @@ document.addEventListener('submit', async event => {
   // Build the request before disabling controls; disabled fields are omitted from FormData.
   const submission = form.id === 'login-form' ? new FormData(form) : null;
   const submit = form.querySelector('button[type=submit]');if (submit) submit.disabled = true;
-  const busyLabels = { import: 'A validar…', forecast: 'A prever…', backtest: 'A comparar…', approve: 'A publicar…', user: 'A criar…' };
+  const busyLabels = { pdf: 'A gerar PDF…', import: 'A validar…', forecast: 'A prever…', backtest: 'A comparar…', approve: 'A publicar…', user: 'A criar…' };
   const busyLabel = form.id === 'login-form' ? 'A entrar…' : form.id === 'activation-form' ? 'A ativar…' : busyLabels[form.dataset.kind] || 'A guardar…';
   const finishBusyFeedback = startBusyFeedback(submit, { label: busyLabel });
   const removePhoto = form.querySelector('[data-action=remove-account-photo]');
@@ -794,6 +799,7 @@ document.addEventListener('submit', async event => {
       const result = await command(form, context);
       if (['approve', 'return', 'submit'].includes(context.kind)) inbox?.refresh();
       closeDialog();notify(result.message, 'success');
+      if (context.kind === 'pdf') return;
       if (result.photoRemoved) updateAccountPhoto(false);
       else if (result.route) navigate(result.route);
       else await render();
@@ -877,7 +883,19 @@ document.addEventListener('click', async event => {
         break;
       }
       case 'adjust': await dialog('adjust', { cell: state.revisionCells[Number(target.dataset.index)] });break;
-      case 'download': target.disabled = true;await api.download(target.dataset.id);notify('Download do CSV preparado.', 'success');break;
+      case 'report-pdf': {
+        const { report, id, product, code, start, end } = target.dataset;
+        const scope = product ? field('Dados a incluir', select('scope', [
+          ['selection', `${code} · ${month(start)} a ${month(end)}`], ['all','Avaliação completa']
+        ],'selection')) : '';
+        formHtml('pdf', 'Exportar PDF', `<div class="form-span pdf-options">
+          ${scope}
+          ${field('Conteúdo', select('content', [['summary','Resumo executivo'],['detail','Resumo e detalhe mensal por produto']], 'summary'))}
+          <small>${report === 'analise' ? 'Inclui a análise inteligente da avaliação completa.' : product ? 'Os indicadores são calculados para o período escolhido.' : 'Inclui todos os produtos e meses, independentemente dos filtros da tabela.'}</small>
+        </div>`, 'Descarregar PDF', { report, id, product, start, end });
+        break;
+      }
+      case 'download': target.disabled = true;await api.download(target.dataset.id);notify('Ficheiro CSV pronto a descarregar.', 'success');break;
       case 'reset-search': {
         const current = route();
         for (const key of [...current.params.keys()]) if (/^f_/.test(key)) current.params.delete(key);
@@ -907,8 +925,8 @@ document.addEventListener('click', async event => {
       }
       case 'copy-invitation': {
         const input = modal.querySelector('[name=invitationLink]');
-        try { await navigator.clipboard.writeText(input.value);notify('Link copiado.', 'success'); }
-        catch { input.focus();input.select();notify('Selecionámos o link. Usa Ctrl+C para copiar.'); }
+        try { await navigator.clipboard.writeText(input.value);notify('Endereço copiado.', 'success'); }
+        catch { input.focus();input.select();notify('Selecionámos o endereço. Usa Ctrl+C para copiar.'); }
         break;
       }
       case 'user-invite': await dialog('user-invite', { id: target.dataset.id });break;
