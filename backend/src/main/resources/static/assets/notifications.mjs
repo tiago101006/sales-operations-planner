@@ -2,6 +2,8 @@ import { latestAlertSummary } from './alerts.mjs';
 import { date, esc, icon } from './ui.mjs';
 
 const types = {
+  PRAZO: ['calendar', 'Compromisso nos próximos dias', 'Agenda', 'calendario'],
+  ATRASO: ['calendar', 'Compromisso em atraso', 'Agenda', 'calendario'],
   APROVACAO: ['layers', 'Aguarda a tua aprovação', 'Revisão', 'revisao'],
   DEVOLUCAO: ['undo', 'Devolvida para correção', 'Revisão', 'revisao'],
   PLANO: ['check', 'Novo plano publicado', 'Plano', 'plano'],

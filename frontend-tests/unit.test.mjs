@@ -517,3 +517,39 @@ test('o simulador respeita permissões e trata a falta de planos', async () => {
   assert.match((await simulator(api,'1',true,'')).html,/Guardar cenário/);
   assert.match(await simulator({all:async()=>[]},undefined,false,''),/Ainda não há planos/);
 });
+
+import { calendar, calendarDays, taskStatus } from '../backend/src/main/resources/static/assets/calendar.mjs';
+
+test('calendário apresenta semanas completas de segunda a domingo, incluindo anos bissextos', () => {
+  const leap = calendarDays('2024-02');
+  assert.equal(leap[0], '2024-01-29');
+  assert.ok(leap.includes('2024-02-29'));
+  assert.equal(leap.at(-1), '2024-03-03');
+  assert.equal(calendarDays('2026-03').length, 42);
+  assert.equal(calendarDays('2026-12').at(-1), '2027-01-03');
+});
+
+test('prazos usam o dia de Lisboa e deixam de estar em atraso após a conclusão', () => {
+  const today='2026-12-17';
+  assert.equal(taskStatus({dia:today},today),'Hoje');
+  assert.equal(taskStatus({dia:'2026-12-16'},today),'Em atraso');
+  assert.equal(taskStatus({dia:'2026-12-18'},today),'Agendado');
+  assert.equal(taskStatus({dia:'2026-12-16',concluido:true},today),'Concluído');
+  for(const tipo of ['PRAZO','ATRASO']) {
+    const link=noticeLink({tipo,referencia:'18',detalhe:'<Teste>',ocorridoEm:'2026-12-17T10:00:00Z'});
+    assert.match(link,/href="#\/calendario\/18"/);
+    assert.match(link,/&lt;Teste&gt;/);
+  }
+});
+
+test('calendário abre o mês do lembrete e limita os controlos ao perfil', async () => {
+  const calls=[];
+  const api={get:async path=>{
+    calls.push(path);
+    return {hoje:'2026-12-29',mes:'2026-12',tarefas:[{id:'4',dia:'2027-01-02'}],eventos:[]};
+  }};
+  const page = write=>calendar({api,writer:()=>write,internal:()=>write},'4',new URLSearchParams(),(a,b,c,d)=>d);
+  assert.match((await page(true)).html,/Novo compromisso/);
+  assert.deepEqual(calls,['/agenda','/agenda?dia=2027-01-02']);
+  assert.doesNotMatch((await page(false)).html,/Novo compromisso|Reunião/);
+});

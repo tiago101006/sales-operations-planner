@@ -67,16 +67,16 @@
 @media(max-width:480px){
   .scenario-source{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:16px}
 }
-@media(min-width:801px){
+@media(min-width:1001px){
   .nav-stage{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
   #main-navigation{display:grid;grid-auto-flow:column;grid-auto-columns:max-content}
   .nav-group{display:contents}
 }
-@media(min-width:801px) and (max-width:1150px){
+@media(min-width:1001px) and (max-width:1150px){
   #main-navigation{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:0 8px}
   .nav-link{font-size:clamp(11.5px,1.4vw,14px);height:45px}
 }
-@media(max-width:800px){
+@media(max-width:1000px){
   .topbar{height:64px;gap:8px}.account{gap:4px}.brand{font-size:23px;gap:5px}.brand svg{width:32px;height:32px}
   .account-name,.workspace-label,.sidebar:not(.open){display:none}
   .nav-toggle{display:flex}.sidebar{background:var(--bg)}
@@ -85,6 +85,8 @@
   .nav-stage{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:7px 0}
   .nav-link{width:max-content;height:40px;font-size:14px}.nav-link:before,.nav-selection:after{height:2px}
   .nav-link[data-nav=equipa]{grid-column:2;grid-row:1}
+}
+@media(max-width:800px){
   .page-heading{padding:25px 0 20px;gap:14px}
   .metrics,.work-summary,.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .metrics>.metric+.metric,.work-summary>div+div{padding-left:0;border-left:none}

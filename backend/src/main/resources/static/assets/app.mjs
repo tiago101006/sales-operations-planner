@@ -109,6 +109,7 @@ const routes = [
   ['importacoes', 'Importações', 'upload', internal], ['previsoes', 'Previsões', 'trend', internal],
   ['backtests', 'Comparar modelos', 'chart', internal], ['cenarios', 'Cenários', 'layers', internal],
   ['planos', 'Planos publicados', 'check', () => true], ['monitorizacao', 'Monitorização', 'chart', () => true],
+  ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
   ['conta', 'A minha conta', 'people', () => true],
@@ -247,7 +248,7 @@ function shell() {
     const content = `<span>${entry[1]}</span>`;
     return `<a class="nav-link" href="#/${entry[0]}" data-nav="${entry[0]}"><span class="nav-label">${content}</span><span class="nav-selection" aria-hidden="true">${content}</span></a>`;
   };
-  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos']], ['Resultados', ['monitorizacao', 'alertas']]];
+  const groups = [['Dados', ['produtos', 'importacoes']], ['Previsão', ['previsoes', 'backtests']], ['Decisão', ['cenarios', 'planos', 'calendario']], ['Resultados', ['monitorizacao', 'alertas']]];
   root.innerHTML = `<div class="shell">
     <header class="app-header">
       <div class="topbar">
@@ -307,7 +308,7 @@ function setNavigation(open) {
     const toggle = document.querySelector('[data-action=toggle-nav]');
     if (toggle) { toggle.setAttribute('aria-expanded', String(open));toggle.setAttribute('aria-label', open ? 'Fechar navegação' : 'Abrir navegação'); }
   };
-  if (sidebar && window.innerWidth <= 800 && sidebar.classList.contains('open') !== open) {
+  if (sidebar && window.innerWidth <= 1000 && sidebar.classList.contains('open') !== open) {
     disclosures.change(document.querySelector('.app-header'), change);
   } else change();
 }
@@ -340,7 +341,7 @@ async function render({ pagination, preserveFocus } = {}) {
   try {
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);
-    const views = createViews({ api, state, writer, internal, approver, charts });
+    const views = createViews({ api, state, writer, internal, approver, charts, refreshInbox: inbox.refresh });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
     const html = active === 'conta'

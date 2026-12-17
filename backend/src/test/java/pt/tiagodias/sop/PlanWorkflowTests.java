@@ -109,6 +109,36 @@ class PlanWorkflowTests {
     private static final String INBOX = "/api/v1/notificacoes";
 
     @Test
+    void calendarEnforcesPermissionsAndClearsCompletedReminders() throws Exception {
+        String url="/api/v1/agenda";
+        var day=LocalDate.now(java.time.ZoneId.of("Europe/Lisbon")).plusDays(7);
+        var data=new HashMap<String,Object>(Map.of("titulo","Reunião mensal","hora","14:30","categoria","REUNIAO","dia",day.toString(),
+                "responsavel","Equipa","notas","Teste","versao",0,"concluido",false));
+        response(consumer.post(url,data),403);
+        response(commercial.post(url,data),403);
+        response(admin.post(url,data),204);
+        String query=url+"?dia="+day;
+        var agenda=commercial.get(query);
+        assertThat(agenda.path("mes").asText()).isEqualTo(day.toString().substring(0,7));
+        assertThat(agenda.get("tarefas").get(0).get("hora").asText()).isEqualTo("14:30");
+        String id=agenda.get("tarefas").get(0).get("id").asText();
+        assertThat(consumer.get(query).get("tarefas").size()).isZero();
+        assertThat(commercial.get(INBOX).toString()).contains("PRAZO-"+id);
+        assertThat(consumer.get(INBOX).toString()).doesNotContain("PRAZO-"+id);
+        response(commercial.post(INBOX+"/leituras",Map.of("utilizadorId",commercial.get(INBOX).get("utilizadorId").asText(),"chave","PRAZO-"+id)),204);
+        data.put("dia",day.minusDays(8).toString());
+        response(admin.request("PUT",url+"/"+id,data,true),204);
+        assertThat(commercial.get(INBOX).toString()).contains("ATRASO-"+id);
+        response(admin.request("PUT",url+"/"+id,data,true),409);
+        data.put("versao",1);
+        data.put("concluido",true);
+        response(admin.request("PUT",url+"/"+id,data,true),204);
+        assertThat(commercial.get(INBOX).toString()).doesNotContain("ATRASO-"+id);
+        response(admin.request("DELETE",url+"/"+id+"?versao=2",null,true),204);
+        assertThat(commercial.get(query).get("tarefas").size()).isZero();
+    }
+
+    @Test
     void notificationsFollowDecisionsAndKeepReceiptsPrivate() throws Exception {
         response(new Browser().request("GET", INBOX, null, false), 401);
         String r = rev(create());

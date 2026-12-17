@@ -2,6 +2,8 @@ package pt.tiagodias.sop.notifications;
 
 import java.security.Principal;
 import java.time.Instant;
+import java.time.LocalDate;
+import static pt.tiagodias.sop.planning.CalendarController.LISBON;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -44,6 +46,13 @@ public class NotificationController {
                 FROM analise_inteligente ai JOIN avaliacao a ON a.id=ai.avaliacao_id
                 WHERE ai.criado_por=:user AND ai.estado='CONCLUIDA' AND ai.gerado_em IS NOT NULL
                 """);
+        if (roles.stream().anyMatch(role -> role!=Papel.CONSUMIDOR)) {
+            sources.add("""
+                    SELECT IF(dia<:today,'ATRASO','PRAZO'),id,atualizado_em,
+                           CONCAT(DATE_FORMAT(dia,'%d/%m/%Y'),' · ',titulo)
+                    FROM compromisso WHERE concluido=0 AND dia<=DATE_ADD(:today,INTERVAL 7 DAY)
+                    """);
+        }
         if (roles.contains(Papel.ADMIN) || roles.contains(Papel.PLANEADOR)) {
             sources.add("""
                     SELECT 'IMPORTACAO', id, importado_em, nome_ficheiro
@@ -70,7 +79,7 @@ public class NotificationController {
                       @RequestParam(defaultValue="false") boolean naoLidas, @RequestParam(defaultValue="0") int page) {
         if (page < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         var user = account(principal);
-        var params = Map.of("user", user.getId(), "offset", (long) page * PAGE_SIZE);
+        var params = Map.of("user", user.getId(), "today", LocalDate.now(LISBON), "offset", (long) page * PAGE_SIZE);
         String from = visible(user) + READS;
         String unread = " WHERE l.chave IS NULL";
         long count = jdbc.queryForObject("SELECT COUNT(*)" + from + unread, params, Long.class);
@@ -98,6 +107,7 @@ public class NotificationController {
         var params = new HashMap<String,Object>();
         params.put("user", user.getId());
         params.put("key", receipt.chave());
+        params.put("today", LocalDate.now(LISBON));
         // Selecting from the same authorized feed prevents forged receipts for private or future events.
         jdbc.update("INSERT INTO leitura_notificacao (utilizador_id,chave) SELECT :user," + KEY + visible(user)
                 + (all ? "" : " WHERE " + KEY + "=:key")

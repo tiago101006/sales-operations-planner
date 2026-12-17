@@ -1,3 +1,4 @@
+import { calendar } from './calendar.mjs';
 import { simulator } from './simulator.mjs';
 import { alertCenter } from './alerts.mjs';
 import { modelPanel } from './model-comparison.mjs';
@@ -400,5 +401,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { visao: overview, produtos: products, importacoes: imports, lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }
