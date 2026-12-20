@@ -1576,3 +1576,26 @@ test('ciclo mensal liga o planeamento à visão geral', async ({page})=>{
   await page.goto('/#/visao');
   await expect(page.locator('.cycle-strip')).toContainText('0 de 7 etapas');
 });
+
+test('matriz ABC/XYZ filtra produtos e abre o stock da referência escolhida',async({page})=>{
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  await page.route('**/api/v1/abcxyz',r=>r.fulfill({json:[{id:'4',inicio:'2025-01',fim:'2025-12',orcamento:true}]}));
+  await page.route('**/api/v1/abcxyz/4?*',r=>r.fulfill({json:{
+    versao:1,total:100,lote:'13',serie:'VENDAS',inicio:'2024-01',fim:'2024-12',
+    produtos:[{id:'1',nome:'Café',codigo:'NX-01',abc:'A',xyz:'X',cv:8,registos:12,peso:80,quantidade:40,custo:2,valor:80},
+    {id:'2',nome:'Leite',codigo:'NX-02',abc:'B',xyz:'Z',cv:40,registos:12,peso:20,quantidade:20,custo:1,valor:20}]
+  }}));
+  await openSection(page,'abcxyz');
+  await expect(page.locator('.seg-cell')).toHaveCount(9);
+  await page.locator('[data-group=BZ]').click();
+  await expect(page.locator('.seg-product')).toHaveCount(1);
+  await expect(page.locator('.seg-overview aside')).toContainText('Controlar a exposição');
+  await page.locator('.seg-product summary').click();
+  await expect(page.locator('.seg-product a')).toHaveAttribute('href','#/stocks/4?produto=2');
+  await page.locator('.seg-title [data-filter=""]').click();
+  await page.locator('.seg-filters input').fill('cafe');
+  await expect(page.locator('.seg-product')).toContainText('NX-01');
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

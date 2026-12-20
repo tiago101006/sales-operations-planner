@@ -1,0 +1,68 @@
+.segmentation{--gap:clamp(22px,4vw,70px)}
+.seg-controls,.seg-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr) auto;gap:18px;align-items:end;margin-bottom:24px}
+.seg-filters{grid-template-columns:minmax(0,2fr) minmax(200px,1fr)}
+.seg-controls span{font-size:14px;padding-block:12px}
+.segmentation :is(small,p),.seg-pages span,.seg-controls span{color:var(--muted)}
+.segmentation p{margin:8px 0 16px}
+.seg-notice{background:var(--wash);padding:14px 18px;border-left:3px solid var(--warn-mark)}
+.seg-overview,.seg-title{border-top:2px solid var(--ink);padding-top:20px}
+.seg-overview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:var(--gap);align-items:center}
+.seg-overview p{font-size:15px}
+.seg-matrix{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.seg-matrix>span{display:grid;align-content:center;text-align:center;font-size:15px;font-weight:650}
+.seg-matrix>span:nth-child(4n+1){text-align:left}
+.seg-matrix>span small{font-weight:450;font-size:13px}
+.seg-cell{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:11px 16px;background:var(--wash);color:var(--ink);border:1px solid transparent;border-radius:8px;cursor:pointer;transition:background .16s,border-color .16s}
+.seg-cell:nth-child(-n+8){background:var(--tint)}
+.seg-cell[data-group=BZ],.seg-cell[data-group=AZ]{background:var(--caution)}
+.seg-cell b,.seg-cell small{text-align:left;font-size:14px}
+.seg-cell strong{grid-row:1/3;grid-column:2;font:500 36px/1 var(--heading)}
+.seg-cell:hover{border-color:var(--green)}
+.seg-cell[aria-pressed=true],.seg-title button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.seg-cell[aria-pressed=true] small{color:inherit}
+.seg-overview aside{background:var(--band);border-radius:10px;padding:clamp(20px,2.4vw,40px);color:var(--on-band)}
+.seg-overview aside h2{color:inherit;margin:10px 0}
+.seg-overview aside small{color:var(--leaf);font-weight:650}
+.seg-overview aside p{color:var(--dim-band);line-height:1.55}
+.seg-overview aside a,.seg-title,.seg-pages{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.seg-overview aside a{color:var(--on-band);border-top:1px solid var(--band-line);padding:14px 0;font-size:15px;overflow-wrap:anywhere}
+.seg-overview aside a:hover{color:var(--leaf)}
+.seg-overview aside a:last-child{padding-bottom:0}
+.seg-help{margin:18px 0 24px}
+.seg-help p{max-width:90ch;font-size:15px;line-height:1.6}
+.seg-title{margin-bottom:20px}
+.seg-product{border-top:1px solid var(--line);margin:0}
+.seg-product summary{display:grid;grid-template-columns:minmax(0,1.5fr) .55fr 1fr .65fr .8fr 18px;align-items:center;gap:14px;padding:15px 10px;color:var(--text);font-size:15px;font-weight:450;list-style:none;overflow-wrap:anywhere}
+.seg-product summary:hover{background:var(--hover);text-decoration:none}
+.seg-product summary::before,.seg-product summary::-webkit-details-marker{display:none}
+.seg-product[open] summary svg{transform:rotate(180deg)}
+.seg-product small{display:block;font-size:13px}
+.seg-class{color:var(--green)}
+.seg-important{font-size:13px;color:var(--warn);background:var(--caution);padding:4px 8px;border-radius:5px}
+.seg-product>div{background:var(--wash);padding:16px;font-size:15px;overflow-wrap:anywhere}
+.seg-product>div p{margin:0 0 8px}
+.seg-pages{padding-top:18px;border-top:1px solid var(--rule)}
+.seg-pages span{font-size:14px;margin-right:auto}
+@media(max-width:950px){
+ .seg-overview,.seg-controls,.seg-filters{grid-template-columns:minmax(0,1fr)}
+ .seg-controls span{padding:0}
+}
+@media(max-width:700px){
+ .seg-matrix{gap:5px;grid-template-columns:42px repeat(3,minmax(0,1fr))}
+ .seg-cell{display:flex;flex-direction:column;padding:10px 2px;gap:4px}
+ .seg-cell strong{font-size:28px}
+ .seg-cell small,.seg-matrix>span small{font-size:11px}
+ .seg-product summary{grid-template-columns:1fr 1fr 20px;gap:10px}
+ .seg-product summary svg{grid-column:3;grid-row:1}
+ .seg-product summary span:nth-child(3){grid-column:1}
+ .seg-title .actions{flex-wrap:wrap}
+}
+.seg-notice,.seg-only .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.seg-notice{margin:0 0 24px}
+.seg-notice>div{flex:1 1 320px}
+.seg-notice p{margin:3px 0 0;font-size:14px}
+.seg-notice label{width:160px;font-size:14px}
+.seg-notice button,.seg-notice>a{align-self:flex-end}
+.seg-notice>a{line-height:42px}
+.seg-only .actions{margin-top:16px}
+.seg-only .btn[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}

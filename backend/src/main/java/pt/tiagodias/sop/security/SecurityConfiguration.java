@@ -68,7 +68,7 @@ public class SecurityConfiguration {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**").permitAll()
                         .requestMatchers("/api/v1/status", "/actuator/health", "/actuator/health/**", "/api/v1/auth/csrf", "/api/v1/auth/login", "/api/v1/auth/ativacao").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/capacidade/*","/api/v1/stocks","/api/v1/stocks/*","/api/v1/financeiro/*").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/abcxyz", "/api/v1/abcxyz/*", "/api/v1/capacidade/*","/api/v1/stocks","/api/v1/stocks/*","/api/v1/financeiro/*").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/capacidade/*","/api/v1/stocks/*","/api/v1/stocks/*/regras","/api/v1/financeiro/*").hasAnyRole("ADMIN","PLANEADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/reunioes/**").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/reunioes/*/decisoes", "/api/v1/reunioes/*/tarefas").hasAnyRole("ADMIN","PLANEADOR")

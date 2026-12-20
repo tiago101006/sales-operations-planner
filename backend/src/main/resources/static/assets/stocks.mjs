@@ -71,6 +71,7 @@ export async function stockView(ctx,id,params,heading) {
   const plans=await ctx.api.all('/planos');
   const plan=id?plans.find(p=>String(p.id)===String(id)):plans[0];
   const title=heading('', 'Stocks e aprovisionamento','',plan?`<a class="btn" href="#/plano/${plan.id}">Ver plano</a>
+    <a class="btn" href="#/abcxyz/${plan.id}">Análise ABC/XYZ</a>
     <button class="btn" data-print-stock>Imprimir / PDF</button>`:'');
   if(!plan) return title+empty('Escolhe um plano publicado para projetar o stock.');
   const path='/stocks/'+plan.id;

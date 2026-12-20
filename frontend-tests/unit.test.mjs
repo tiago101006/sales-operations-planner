@@ -819,3 +819,13 @@ test('o ciclo ordena prazos e exclui etapas concluídas dos atrasos',()=>{
   const etapas=[{prazo:'2027-01-03'},{prazo:'2027-01-01',feita:true},{prazo:'2027-01-02'}];
   assert.deepEqual(progress({etapas,hoje:'2027-01-03'}),{done:1,total:3,percent:33,overdue:1,next:etapas[2]});
 });
+
+import { subset } from '../backend/src/main/resources/static/assets/segmentation.mjs';
+test('ABC/XYZ cruza prioridades, classes parciais e pesquisa sem acentos',()=>{
+  const rows=[{codigo:'1',nome:'Água',abc:'A',xyz:'Y'},{codigo:'2',nome:'Sal',abc:'B',xyz:'Z'},
+    {codigo:'3',nome:'Chá',abc:null,xyz:'Z'}];
+  assert.deepEqual(subset(rows,'priority'),rows.slice(0,2));
+  assert.deepEqual(subset(rows,'missing'),rows.slice(2));
+  assert.deepEqual(subset(rows,'AY','agua'),[rows[0]]);
+  assert.deepEqual(subset(rows,'Z'),rows.slice(1));
+});

@@ -1,3 +1,4 @@
+import { segmentation } from './segmentation.mjs';
 import { cycleView, cycleSummary } from './cycles.mjs';
 import { activityView } from './activity.mjs';
 import { executivePanel, selectOverviewPlan } from './executive.mjs';
@@ -451,5 +452,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { ciclos: id => cycleView(ctx,heading,id), atividade: () => activityView(ctx,heading), visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { abcxyz: (id,params)=>segmentation(ctx,heading,id,params), ciclos: id => cycleView(ctx,heading,id), atividade: () => activityView(ctx,heading), visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

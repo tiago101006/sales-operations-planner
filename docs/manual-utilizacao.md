@@ -15,7 +15,7 @@ A barra principal mostra até cinco entradas, de acordo com o teu perfil.
 * **Visão geral** resume o trabalho da equipa.
 * **Dados** reúne os produtos, as importações e a qualidade dos dados.
 * **Planeamento** dá acesso às previsões, aos cenários, aos planos publicados e aos ciclos S&OP. Para comparar modelos, abre **Previsões** e escolhe **Comparar modelos**.
-* **Operações** inclui a capacidade, os stocks e aprovisionamento e o planeamento financeiro.
+* **Operações** inclui a capacidade, os stocks e aprovisionamento, a análise ABC/XYZ e o planeamento financeiro.
 * **Resultados** reúne a monitorização e os alertas.
 
 Passa o rato sobre um grupo para ver as opções ou usa Enter para abrir e Escape para fechar. Se só tiveres acesso a uma opção, podes abri-la diretamente. No telemóvel, toca em **Abrir navegação**.
@@ -46,6 +46,17 @@ Ao abrir a Visão geral, aparece o favorito. Se não tiveres favorito, aparece o
 * **Última avaliação** refere-se ao período indicado junto ao número da avaliação. O erro percentual absoluto médio (MAPE) pondera cada produto pelo número de pares válidos, excluindo os realizados iguais a zero. O serviço médio dá o mesmo peso a cada produto com dados. Os alertas seguem os critérios do centro de alertas. O perfil de consumidor vê apenas esta parte.
 
 Seleciona um indicador para abrir os detalhes. A prioridade apresentada dá precedência à primeira encomenda necessária, seguida da falta de capacidade, dos custos acima do limite mensal, do resultado negativo e dos alertas críticos da avaliação. As sugestões não alteram o plano nem enviam encomendas.
+
+## Análise ABC/XYZ dos produtos
+
+Em **Operações > Análise ABC/XYZ**, escolhe o plano publicado e o período de análise da procura. A lista apresenta primeiro os planos com orçamento guardado e, dentro de cada grupo, os mais recentes.
+
+* **ABC** mede o peso económico no horizonte do plano. A aplicação multiplica a quantidade aprovada pelo custo direto unitário do orçamento e ordena os produtos por valor decrescente. A classe depende da percentagem acumulada antes de cada grupo de produtos com o mesmo valor. Abaixo de 80% atribui A, de 80% até menos de 95% atribui B e a partir de 95% atribui C. Os empates podem deslocar os limites. Se o valor total for zero, a classificação ABC fica indisponível.
+* **XYZ** descreve a regularidade das vendas ou do consumo nos últimos 6 ou 12 meses até ao último mês de treino. Só contam os registos do lote original disponíveis à data de corte da previsão. O coeficiente de variação é o desvio padrão populacional dividido pela média. A classe X inclui valores até 10%, Y inclui valores acima de 10% até 25% e Z inclui valores superiores a 25%. A sazonalidade pode aumentar a variação mesmo quando existe um padrão previsível.
+
+Sem orçamento, podes consultar o XYZ ou escolher **Simular** para aplicar um custo de teste comum. Um custo uniforme dá mais peso às maiores quantidades, o que limita a comparação entre produtos com unidades diferentes. Para tomar decisões, guarda os custos de cada referência em **Orçamento**. A simulação não altera dados guardados.
+
+Seleciona uma célula da matriz para consultar a recomendação e os produtos dessa classe. A percentagem representa a parcela do custo do plano. A lista inclui também os produtos com dados insuficientes, por exemplo, quando faltam meses ou a média é nula. Usa **Prioritários** para acompanhar os produtos A e BZ. Abre um produto para consultar a sua regra de stock. As recomendações não geram encomendas nem alteram as reservas.
 
 ## Ciclos mensais de S&OP
 

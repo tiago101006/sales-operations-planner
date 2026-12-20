@@ -628,4 +628,37 @@ class PlanWorkflowTests {
         assertThat(admin.get(path).get("etapas").get(5).get("feita").asBoolean()).isTrue();
         response(admin.post(path+"/encerrar",Map.of("versao",3)),409);
     }
+
+    @Test
+    void segmentationIsInternalAndUsesOnlyObservationsAvailableAtForecastTime() throws Exception {
+        String revision=rev(create());
+        submit(revision,0);
+        String plan=approve(revision,1).get("planoId").asText();
+        String path="/api/v1/abcxyz/"+plan;
+        response(consumer.request("GET",path,null,false),403);
+        response(consumer.request("GET","/api/v1/abcxyz",null,false),403);
+        response(admin.request("GET",path+"?meses=7",null,false),400);
+        assertThat(planner.get("/api/v1/abcxyz").isArray()).isTrue();
+        for(int i=0;i<7;i++) {
+            jdbc.update("INSERT INTO observacao(lote_id,produto_id,periodo,tipo,quantidade,disponivel_em) VALUES (?,?,?,'VENDAS',100,?)",
+                lot,product,LocalDate.of(2026,10,1).minusMonths(i),i==6?"2027-01-01":"2026-11-01");
+        }
+        var missing=commercial.get(path).get("produtos").get(0);
+        assertThat(missing.get("registos").asInt()).isEqualTo(6);
+        assertThat(missing.get("xyz").isNull()).isTrue();
+        assertThat(missing.get("abc").isNull()).isTrue();
+        response(planner.request("GET",path+"?simulacao=-1",null,false),400);
+        var simulation=planner.get(path+"?meses=6&simulacao=2.5");
+        assertThat(simulation.get("total").asDouble()).isEqualTo(825);
+        assertThat(simulation.get("versao").asLong()).isZero();
+        assertThat(planner.get(path).get("produtos").get(0).get("abc").isNull()).isTrue();
+        var price=Map.of("preco",10,"custo",5,"armazenagem",0);
+        var budget=Map.of("fixos",0,"encomenda",0,"suplemento",0,"produtos",Map.of(""+product,price,""+zero,price));
+        response(admin.request("PUT","/api/v1/financeiro/"+plan,Map.of("versao",0,"parametros",budget),true),200);
+        var analysis=approver.get(path+"?meses=6");
+        assertThat(analysis.get("total").asDouble()).isEqualTo(1650);
+        var first=analysis.get("produtos").get(0);
+        assertThat(first.get("abc").asText()).isEqualTo("A");
+        assertThat(first.get("xyz").asText()).isEqualTo("X");
+    }
 }
