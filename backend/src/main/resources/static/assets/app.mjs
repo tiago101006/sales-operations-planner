@@ -1,3 +1,4 @@
+import { installPickers } from './picker.mjs';
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
 import { forecastPreset, modelDetail } from './model-comparison.mjs';
@@ -14,6 +15,7 @@ import { mountInsightPage } from './insight.mjs';
 
 const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><use href="/assets/brand.svg#mark"/></svg>NexoPlan</a>`;
 const motion = createMotionController();
+installPickers();
 const disclosures = createDisclosureController({ shouldAnimate: motion.allowed });
 
 // Keep definitions in the top layer so tables and disclosure animations cannot clip them.
@@ -866,6 +868,31 @@ document.addEventListener('click', async event => {
   const action = target.dataset.action;
   try {
     switch (action) {
+      case 'favorite-plan': {
+        const remove = target.getAttribute('aria-pressed') === 'true';
+        const picker = target.closest('.exec-picker');
+        const select = picker.querySelector('[name=overviewPlan]');
+        select.disabled = true;
+        target.setAttribute('aria-busy','true');
+        try {
+          const prefs = await api.send('/planos/preferencias', {
+            acao: remove ? 'REMOVER' : 'FAVORITO', planoId: target.dataset.id
+          }, 'PUT');
+          if (!target.isConnected) break;
+          for (const option of picker.querySelectorAll('[role=option]')) {
+            option.querySelector('.plan-star').hidden = option.dataset.value !== String(prefs.favorito);
+          }
+          const active = target.dataset.id === prefs.favorito;
+          target.setAttribute('aria-pressed',String(active));
+          target.title = active ? 'Remover dos favoritos' : 'Definir como plano favorito';
+          target.setAttribute('aria-label',target.title);
+          notify(remove ? 'Favorito removido.' : 'Plano #' + target.dataset.id + ' definido como favorito.', 'success');
+        } finally {
+          select.disabled = false;
+          target.removeAttribute('aria-busy');
+        }
+        break;
+      }
       case 'toggle-nav': setNavigation(target.getAttribute('aria-expanded') !== 'true');break;
       case 'close-dialog': if (!modal.querySelector('[data-busy]')) closeDialog();break;
       case 'refresh': await render();break;
@@ -1100,7 +1127,25 @@ document.addEventListener('change', async event => {
       await render({ preserveFocus: { trigger: target, selector: '[name="productStatus"]' } });return;
     }
     if (target.name === 'overviewPlan') {
-      history.replaceState(history.state, '', '#/visao?plano=' + encodeURIComponent(target.value));
+      const button = target.closest('.exec-picker').querySelector('[data-action=favorite-plan]');
+      if (target.getAttribute('aria-busy') === 'true') return;
+      const selected = target.value;
+      target.setAttribute('aria-busy','true');
+      button.disabled = true;
+      try {
+        await api.send('/planos/preferencias', {acao:'SELECIONAR', planoId:selected}, 'PUT');
+      } catch {
+        if (target.isConnected) notify('Não foi possível guardar a escolha do plano.', 'error');
+      } finally {
+        target.removeAttribute('aria-busy');
+        button.disabled = false;
+      }
+      if (!target.isConnected || route().name !== 'visao') return;
+      if (selected !== target.value) {
+        target.dispatchEvent(new Event('change', {bubbles:true}));
+        return;
+      }
+      history.replaceState(history.state, '', '#/visao?plano=' + encodeURIComponent(selected));
       await render({ preserveFocus: { trigger: target, selector: '[name=overviewPlan]' } });return;
     }
     if (target.name === 'sortOrder') {

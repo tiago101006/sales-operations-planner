@@ -23,7 +23,9 @@ public class PlanQueries {
             """;
     private static final String HEADER="""
             SELECT p.*,r.cenario_id,r.execucao_id,e.autor_id,e.ocorrido_em,
-            (SELECT COUNT(*) FROM linha_plano l WHERE l.plano_id=p.id) total_linhas
+            (SELECT COUNT(*) FROM linha_plano l WHERE l.plano_id=p.id) total_linhas,
+            (SELECT MIN(l.periodo) FROM linha_plano l WHERE l.plano_id=p.id) periodo_inicio,
+            (SELECT MAX(l.periodo) FROM linha_plano l WHERE l.plano_id=p.id) periodo_fim
             """+FROM;
     private static final String LINES="SELECT * FROM linha_plano WHERE plano_id=? ORDER BY codigo_produto,periodo,produto_id";
     private final JdbcTemplate jdbc;
@@ -33,7 +35,8 @@ public class PlanQueries {
     private PlanoDto mapPlan(ResultSet rs,int n)throws SQLException {
         return new PlanoDto(rs.getString("id"),rs.getString("revisao_id"),rs.getString("cenario_id"),rs.getString("execucao_id"),
                 rs.getString("versao_contrato"),rs.getString("autor_id"),ImportQueries.instant(rs,"ocorrido_em"),
-                ImportQueries.instant(rs,"publicado_em"),rs.getLong("total_linhas"));
+                ImportQueries.instant(rs,"publicado_em"),rs.getLong("total_linhas"),
+                rs.getString("periodo_inicio").substring(0,7),rs.getString("periodo_fim").substring(0,7));
     }
     private LinhaPlanoDto mapLine(ResultSet rs,int n)throws SQLException {
         return new LinhaPlanoDto(rs.getString("produto_id"),rs.getString("codigo_produto"),

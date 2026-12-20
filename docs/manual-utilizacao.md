@@ -38,7 +38,9 @@ seus. O backend verifica estas condições mesmo que o endereço seja aberto dir
 
 ## Indicadores executivos na Visão geral
 
-Quando existe um plano publicado, a Visão geral mostra os indicadores do plano mais recente. Se houver vários planos, usa o seletor para mudar de plano. Na vista de administrador, o gráfico acompanha essa escolha. Alterar o produto ou os meses do gráfico não altera os indicadores do plano.
+O seletor identifica cada plano pelo número e pelos meses abrangidos. Seleciona a estrela para definir o plano favorito da tua conta. Para o substituir, escolhe outro plano e marca a estrela. Para o remover, volta a selecionar a estrela preenchida.
+
+Ao abrir a Visão geral, aparece o favorito. Se não tiveres favorito, aparece o último plano que escolheste no seletor ou, na primeira visita, o plano publicado mais recentemente. Uma ligação direta abre o plano indicado sem alterar as tuas preferências. Na vista de administrador, o gráfico acompanha essa escolha. Alterar o produto ou os meses do gráfico não altera os indicadores do plano.
 
 * **Projeção do plano** usa o orçamento, a capacidade e os stocks guardados. O resultado corresponde às vendas previstas menos os custos. Quando ainda não há nenhuma configuração guardada, vês o número de produtos e de quantidades mensais acima ou abaixo da previsão base. A indicação «Custos parciais» significa que faltam dados de capacidade ou de stocks. As horas em falta somam os défices de cada centro por mês. O risco de rutura conta os produtos que ficariam sem stock antes de receber a reposição sugerida. A fração indica quantos produtos foram analisados face ao total do plano.
 * **Última avaliação** refere-se ao período indicado junto ao número da avaliação. O erro percentual absoluto médio (MAPE) pondera cada produto pelo número de pares válidos, excluindo os realizados iguais a zero. O serviço médio dá o mesmo peso a cada produto com dados. Os alertas seguem os critérios do centro de alertas. O perfil de consumidor vê apenas esta parte.

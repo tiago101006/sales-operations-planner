@@ -178,7 +178,6 @@
 .panel:has(.comparison) h2{scroll-margin-top:28px}
 .chart-view:has(.result-ribbon)>.secondary-details{margin-block:18px}
 .chart-view:has(.result-ribbon)+.panel{margin-top:26px}
-.plan-picker{width:auto;min-height:36px;font-size:14px;padding-block:6px}
 @media(min-width:901px){
  .admin-dashboard .planning-hero{padding-block:22px}
  .admin-dashboard .hero-copy h2{font-size:clamp(38px,3.55vw,56px)}
@@ -229,7 +228,7 @@
 .result-controls a+a,.result-controls span{padding-left:16px;border-left:1px solid var(--band-line)}
 .result-controls label{position:relative;color:var(--on-band);max-width:100%}
 .result-controls label svg{position:absolute;left:11px;pointer-events:none}
-.result-controls select{max-width:min(240px,100%);background:var(--band);border-color:color-mix(in srgb,var(--dim-band) 64%,var(--band));min-height:37px;width:auto;padding:5px 8px 5px 36px;color:inherit;color-scheme:dark;font-weight:560}
+.result-controls select{max-width:min(260px,100%);min-height:40px;width:auto;padding-block:5px;padding-inline-start:36px}
 .result-ribbon :focus-visible,.planning-hero :focus-visible{outline-color:var(--leaf)}
 .precision{min-width:0}
 .precision table{font-size:15px}
@@ -586,7 +585,6 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
 .work-summary + .executive,.planning-route + .executive{margin-top:24px}
 .executive header,.executive footer,.executive h3{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .executive h2{color:inherit;margin-right:auto;font-size:clamp(26px,2.1vw,36px)}
-.executive .plan-picker{background:var(--band);color:var(--on-band);border-color:var(--dim-band);color-scheme:dark;max-width:100%}
 .executive a{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
 .executive a{color:var(--leaf)}
 .executive :focus-visible{outline-color:var(--leaf)}
@@ -618,4 +616,98 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
   .exec-metric strong{grid-area:1/2/3/3;text-align:right;font-size:22px}
   .exec-metric small{grid-column:1}
   .exec-notice{min-height:0}
+}
+.exec-picker{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+.exec-picker [data-action=favorite-plan]{display:grid;place-items:center;flex:0 0 40px;height:40px;color:var(--dim-band);border-radius:7px}
+.exec-picker [data-action=favorite-plan]:is(:hover,[aria-pressed=true]){color:var(--leaf);background:rgb(255 255 255 / .08)}
+.exec-picker [data-action=favorite-plan][aria-pressed=true] svg{fill:currentColor}
+.exec-picker button:disabled,.exec-picker [aria-busy=true]{cursor:progress;opacity:.65}
+
+/* Seleção simples, com o mesmo controlo em formulários e barras de ferramentas. */
+select:not([multiple],[size]){
+  --caret:var(--green);
+  appearance:none;
+  padding-inline-end:44px;
+  max-width:100%;
+  border-radius:9px;
+  border-color:color-mix(in srgb,var(--edge) 80%,var(--paper));
+  font-weight:500;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  background-image:linear-gradient(45deg,transparent 42%,var(--caret) 43% 62%,transparent 63%),
+                   linear-gradient(-45deg,transparent 42%,var(--caret) 43% 62%,transparent 63%);
+  background-repeat:no-repeat;
+  background-size:6px 6px;
+  background-position:right 19px center,right 14px center;
+}
+.result-controls select{
+  --caret:var(--leaf);
+  background-color:color-mix(in srgb,var(--band) 93%,var(--on-band));
+  color:var(--on-band);
+  color-scheme:dark;
+  border-color:color-mix(in srgb,var(--band) 50%,var(--on-band));
+  font-weight:560;
+}
+select:not(:disabled):is(:hover,:focus-visible){border-color:var(--caret)}
+select[aria-expanded=true]{border-color:var(--caret);background-position:right 14px center,right 19px center}
+@media(prefers-reduced-motion:no-preference){
+  select{transition:background-color .16s,border-color .16s}
+}
+@media(forced-colors:active){
+  select:not([multiple],[size]){appearance:auto;background-image:none;padding-inline-end:8px}
+}
+
+/* Pesquisa de históricos com o mesmo destaque das listas de seleção. */
+.history-results{gap:5px;border:1px solid var(--line);border-radius:13px;padding:6px;background:var(--paper)}
+.history-results:empty{display:none}
+.history-results .history-option{border:0;border-radius:8px}
+.history-option:not([aria-selected=true]):is(:hover,.is-active){background:var(--hover)}
+.history-option[aria-selected=true]{color:var(--green)}
+
+/* Seleção do plano nos indicadores executivos */
+.plan-picker{
+  display:grid;grid-template-columns:max-content minmax(max-content,1fr) 17px;
+  align-items:center;gap:12px;min-width:260px;min-height:42px;padding:8px 14px;text-align:left;
+  color:var(--on-band);background:rgb(255 255 255 / .07);border:1px solid rgb(255 255 255 / .36);
+  border-radius:9px;font-size:14px;font-weight:650;white-space:nowrap
+}
+.plan-picker .plan-period{border-left:1px solid rgb(255 255 255 / .24);padding-left:12px;color:var(--dim-band)}
+.plan-period{font-weight:500;font-size:13px}
+.plan-picker svg{grid-column:3;color:var(--leaf);transform:rotate(90deg)}
+.plan-picker:is(:hover,[aria-expanded=true]){border-color:var(--leaf);background:rgb(255 255 255 / .11)}
+.plan-picker[aria-expanded=true] svg{transform:rotate(-90deg)}
+.picker-options{
+  position:fixed;inset:auto;margin:0;width:min(342px,100vw - 16px);padding:6px;overflow:auto;
+  border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);
+  box-shadow:0 12px 34px rgb(var(--shadow) / .2),0 2px 6px rgb(var(--shadow) / .08);
+  overscroll-behavior:contain;scroll-padding:6px
+}
+.picker-options [role=option]{
+  display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:12px;overflow-wrap:anywhere;align-items:center;
+  padding:12px 10px;min-height:48px;cursor:pointer;font-size:14px;font-weight:650;border-radius:8px
+}
+.picker-options [role=option] + [role=option]{margin-top:5px}
+.picker-options.plan-options [role=option]{grid-template-columns:78px 1fr 20px 18px;gap:6px}
+.picker-options:not(.plan-options){width:max-content;max-width:min(520px,100vw - 16px)}
+.picker-options:not(.plan-options) [role=option]{min-height:42px;padding:10px 12px;font-weight:520;text-align:left}
+.picker-options [aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.picker-options.keyboard .highlight{outline:2px solid var(--green);outline-offset:-2px}
+.picker-options .plan-period{color:var(--muted)}
+.plan-star{grid-column:3;color:var(--green);display:flex}
+.plan-star svg{fill:currentColor;width:16px;height:16px}
+.plan-check{grid-column:-2;visibility:hidden}
+.picker-options:not(.keyboard) [role=option]:not([aria-disabled=true]):hover,.picker-options.keyboard .highlight{background:var(--hover)}
+.picker-options [role=option][aria-selected=true]{background:var(--tint);color:var(--green)}
+.picker-options [aria-selected=true] .plan-check{visibility:visible}
+@media(max-width:440px){
+  .plan-picker{grid-template-columns:minmax(0,1fr) 17px;gap:4px 16px;min-width:0;flex:1;white-space:normal;overflow-wrap:anywhere}
+  .plan-picker svg{grid-column:2;grid-row:1/3}
+  .plan-picker .plan-period{border:0;padding:0;white-space:normal;text-align:left}
+  .exec-picker{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .plan-picker svg{transition:transform .18s ease}
+  .picker-options:popover-open{animation:plan-open .15s ease-out}
+  @keyframes plan-open{from{opacity:0;transform:translateY(-4px)}}
 }

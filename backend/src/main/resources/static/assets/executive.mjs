@@ -118,7 +118,42 @@ function projected(id, rows, snapshots) {
   return {html,priority,totals,scope};
 }
 
-export async function executivePanel(api, plans, plan, internal, lines) {
+export function selectOverviewPlan(plans, requested, preferences = {}) {
+  for (const id of [requested, preferences.favorito, preferences.ultimo]) {
+    if (id == null) continue;
+    const match = plans.find(p => String(p.id) === String(id));
+    if (match) return match;
+  }
+  return plans[0];
+}
+
+function planPicker(plans, plan, favorite) {
+  const active = String(plan.id) === String(favorite);
+  const title = active ? 'Remover dos favoritos' : 'Definir como plano favorito';
+  const star = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2 15 8.5 22 9.3 16.8 14.3 18.2 21.5 12 18 5.8 21.5 7.2 14.3 2 9.3 9 8.5Z"/>
+      </svg>`;
+  const caption = p => `<span>Plano #${esc(p.id)}</span>${p.periodoInicio && p.periodoFim
+    ? `<span class="plan-period">${esc(monthRange(p.periodoInicio,p.periodoFim))}</span>` : ''}`;
+  const options = plans.map((p,i) => `
+    <div role="option" id="overview-plan-${i}" data-value="${esc(p.id)}" aria-selected="${p === plan}">
+      ${caption(p)}
+      <span class="plan-star" role="img" aria-label="Favorito" ${String(p.id) === String(favorite) ? '' : 'hidden'}>${star}</span>
+      <svg class="plan-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+    </div>`).join('');
+  return `<div class="exec-picker">
+    <button type="button" class="plan-picker" role="combobox" name="overviewPlan" value="${esc(plan.id)}"
+      aria-label="Plano dos indicadores" aria-expanded="false" aria-controls="overview-plans">
+      ${caption(plan)}${icon('chevron',17)}
+    </button>
+    <div id="overview-plans" class="picker-options plan-options" popover="auto" role="listbox" aria-label="Planos publicados">${options}</div>
+    <button type="button" data-action="favorite-plan" data-id="${esc(plan.id)}" aria-pressed="${active}" aria-label="${title}" title="${title}">
+      ${star}
+    </button>
+  </div>`;
+}
+
+export async function executivePanel(api, plans, plan, internal, lines, favorite) {
   if (!plan) return '';
   const id = plan.id;
   const measured = observed(api,id).catch(() => ({html:notice('Não foi possível consultar a avaliação.', 'monitorizacao','Abrir monitorização')}));
@@ -128,8 +163,7 @@ export async function executivePanel(api, plans, plan, internal, lines) {
   ]).then(([rows,snapshots]) => projected(id,rows,snapshots))
     .catch(() => ({html:notice('Não foi possível calcular a projeção.', 'plano/'+id,'Ver plano')})) : null;
   const [actual, future] = await Promise.all([measured,projection]);
-  const picker = plans.length > 1 ? `<select class="plan-picker" aria-label="Plano dos indicadores" name="overviewPlan">${plans.map(p =>
-    `<option value="${esc(p.id)}"${p === plan ? ' selected' : ''}>Plano #${esc(p.id)}</option>`).join('')}</select>` : 'Plano #' + esc(id);
+  const picker = planPicker(plans,plan,favorite);
   const priority = future?.priority ?? (actual.critical ? ['Há alertas críticos na última avaliação.',actual.alerts,'Consultar alertas'] : null);
   return `<section class="executive" aria-label="Indicadores executivos">
     <header><h2>Indicadores executivos</h2>${picker}${link('plano/'+id,'Ver plano')}</header>

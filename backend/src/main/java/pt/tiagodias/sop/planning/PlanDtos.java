@@ -12,7 +12,7 @@ public final class PlanDtos {
     public record Aprovacao(String planoId,String revisaoId,long versaoAtual) {}
     public record PlanoDto(String id,String revisaoId,String cenarioId,String execucaoId,
                            String versaoContrato,String aprovadoPor,Instant aprovadoEm,
-                           Instant publicadoEm,long totalLinhas) {}
+                           Instant publicadoEm,long totalLinhas,String periodoInicio,String periodoFim) {}
     public record LinhaPlanoDto(String produtoId,String produto,String periodo,String unidade,
                                 String quantidadeBase,String quantidade) {}
 }

@@ -86,6 +86,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/v1/avaliacoes", "/api/v1/avaliacoes/**").denyAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/revisoes/*/submissao").hasAnyRole("ADMIN", "PLANEADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/revisoes/*/aprovacao", "/api/v1/revisoes/*/devolucao").hasRole("APROVADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/planos/preferencias").hasAnyRole("ADMIN", "PLANEADOR", "COMERCIAL", "APROVADOR", "CONSUMIDOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/planos", "/api/v1/planos/**").hasAnyRole("ADMIN", "PLANEADOR", "COMERCIAL", "APROVADOR", "CONSUMIDOR")
                         .requestMatchers("/api/v1/planos", "/api/v1/planos/**").denyAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/cenarios", "/api/v1/cenarios/**", "/api/v1/revisoes", "/api/v1/revisoes/**", "/api/v1/comparacao-cenarios")

@@ -1,4 +1,4 @@
-import { executivePanel } from './executive.mjs';
+import { executivePanel, selectOverviewPlan } from './executive.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from './bulk.mjs';
 import { financeView } from './finance.mjs';
 import { stockView, stockAlerts } from './stocks.mjs';
@@ -71,11 +71,18 @@ export function createViews(ctx) {
   }).join('')}</div>` : empty(decision ? 'Sem revisões à espera de decisão' : 'Sem revisões neste estado');
   const overviewHelp = (summary, text) => `<details class="overview-disclosure"><summary>${summary}</summary><p>${text}</p></details>`;
 
+  async function overviewSelection(plans) {
+    if (!plans.items.length) return {options: []};
+    const [options, preferences] = await Promise.all([
+      plans.totalPages > 1 ? api.all('/planos') : plans.items,
+      api.get('/planos/preferencias').catch(() => ({}))
+    ]);
+    return {options, plan: selectOverviewPlan(options, state.overviewPlan, preferences), favorite: preferences.favorito};
+  }
+
   async function overviewIndicators(plans) {
-    if (!plans.items.length) return '';
-    const options = plans.totalPages > 1 ? await api.all('/planos') : plans.items;
-    const plan = options.find(p => String(p.id) === state.overviewPlan) || options[0];
-    return executivePanel(api, options, plan, ctx.internal());
+    const {options, plan, favorite} = await overviewSelection(plans);
+    return executivePanel(api, options, plan, ctx.internal(), undefined, favorite);
   }
 
   async function approvalOverview() {
@@ -126,8 +133,7 @@ export function createViews(ctx) {
       api.get('/produtos?size=1&ativo=true'), api.get('/execucoes-previsao?size=5'),
       api.get('/cenarios?size=1'), api.get('/planos?size=5'), api.get('/lotes?size=4'),
     ]);
-    const availablePlans = plans.totalPages > 1 ? await api.all('/planos') : plans.items;
-    const latestPlan = availablePlans.find(plan => String(plan.id) === state.overviewPlan) || availablePlans[0];
+    const {options: availablePlans, plan: latestPlan, favorite} = await overviewSelection(plans);
     const execution = executions.items.find(e => e.estado === 'CONCLUIDA' && e.totalLinhas > 0);
     let indicators = '';
     let chart = empty('O teu planeamento começa aqui', 'Importa um histórico e gera uma previsão.');
@@ -135,7 +141,7 @@ export function createViews(ctx) {
     if (latestPlan || execution) {
       const source = latestPlan ? `/planos/${latestPlan.id}` : `/execucoes-previsao/${execution.id}`;
       const lines = api.all(source + '/linhas');
-      const [rows, summary] = await Promise.all([lines, executivePanel(api, availablePlans, latestPlan, true, lines)]);
+      const [rows, summary] = await Promise.all([lines, executivePanel(api, availablePlans, latestPlan, true, lines, favorite)]);
       indicators = summary;
       if (rows.length) {
         chartSubtitle = latestPlan ? 'Plano #' + esc(latestPlan.id) : 'Execução #' + esc(execution.id);

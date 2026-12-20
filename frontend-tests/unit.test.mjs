@@ -730,7 +730,7 @@ test('um consumidor consulta apenas a avaliação do plano escolhido', async () 
   const api = {get:async path=>{ calls.push(path);return {items:[]}; }};
   const html = await executivePanel(api,plans,plans[1],false);
   assert.deepEqual(calls,['/avaliacoes?planoId=3&size=1']);
-  assert.match(html,/value="3" selected/);
+  assert.match(html,/data-value="3" aria-selected="true"/);
   assert.match(html,/Ainda não há uma avaliação/);
   assert.doesNotMatch(html,/financeiro|stocks|capacidade/);
 });
@@ -767,4 +767,15 @@ test('planos sem configurações mostram ajustes mensais sem inventar valores fi
   assert.match(html,/Abaixo da base[^]*?<strong>1<\/strong>/);
   assert.match(html,/financeiro\/8/);
   assert.doesNotMatch(html,/Resultado previsto|€/);
+});
+
+test('a Visão geral respeita a ligação direta, o favorito, a última escolha e a ordem de publicação', async () => {
+  const { selectOverviewPlan } = await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const plans = [{id:'3'}, {id:'5'}, {id:'4'}];
+  const prefs = {favorito:'5', ultimo:'4'};
+  assert.equal(selectOverviewPlan(plans,'3',prefs).id,'3');
+  assert.equal(selectOverviewPlan(plans,null,prefs).id,'5');
+  assert.equal(selectOverviewPlan(plans,'99',{...prefs,favorito:'98'}).id,'4');
+  assert.equal(selectOverviewPlan(plans,null,{ultimo:'40'}).id,'3');
+  assert.equal(selectOverviewPlan([],null,prefs),undefined);
 });
