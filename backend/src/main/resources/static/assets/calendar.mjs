@@ -3,9 +3,9 @@ import { stockEvents } from './stocks.mjs';
 import { esc, icon, empty } from './ui.mjs';
 
 const manual = { REUNIAO:'Reunião', PRAZO:'Prazo', ENTREGA:'Entrega', CAMPANHA:'Campanha', REVISAO:'Revisão' };
-const automatic = { TAREFA:'Tarefa S&OP', STOCK:'Encomenda sugerida', LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
+const automatic = { CICLO:'Etapa do ciclo', TAREFA:'Tarefa S&OP', STOCK:'Encomenda sugerida', LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
 const labels = { ...manual, ...automatic };
-const routes = { STOCK:'stocks', LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
+const routes = { CICLO:'ciclos', STOCK:'stocks', LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
 const option = ([key,label]) => `<option value="${key}">${label}</option>`;
 const pad = n => String(n).padStart(2,'0');
 const iso = date => date.toISOString().slice(0,10);

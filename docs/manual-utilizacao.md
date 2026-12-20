@@ -14,7 +14,7 @@ A barra principal mostra até cinco entradas, de acordo com o teu perfil.
 
 * **Visão geral** resume o trabalho da equipa.
 * **Dados** reúne os produtos, as importações e a qualidade dos dados.
-* **Planeamento** dá acesso às previsões, aos cenários e aos planos publicados. Para comparar modelos, abre **Previsões** e escolhe **Comparar modelos**.
+* **Planeamento** dá acesso às previsões, aos cenários, aos planos publicados e aos ciclos S&OP. Para comparar modelos, abre **Previsões** e escolhe **Comparar modelos**.
 * **Operações** inclui a capacidade, os stocks e aprovisionamento e o planeamento financeiro.
 * **Resultados** reúne a monitorização e os alertas.
 
@@ -46,6 +46,20 @@ Ao abrir a Visão geral, aparece o favorito. Se não tiveres favorito, aparece o
 * **Última avaliação** refere-se ao período indicado junto ao número da avaliação. O erro percentual absoluto médio (MAPE) pondera cada produto pelo número de pares válidos, excluindo os realizados iguais a zero. O serviço médio dá o mesmo peso a cada produto com dados. Os alertas seguem os critérios do centro de alertas. O perfil de consumidor vê apenas esta parte.
 
 Seleciona um indicador para abrir os detalhes. A prioridade apresentada dá precedência à primeira encomenda necessária, seguida da falta de capacidade, dos custos acima do limite mensal, do resultado negativo e dos alertas críticos da avaliação. As sugestões não alteram o plano nem enviam encomendas.
+
+## Ciclos mensais de S&OP
+
+Em **Planeamento > Ciclos S&OP**, escolhe **Novo ciclo**. Há um ciclo por mês para toda a equipa. O mês identifica o período de trabalho e pode ser diferente dos meses abrangidos pelo plano. Quem cria o ciclo fica inicialmente responsável pelas sete etapas. Os prazos distribuem-se pelo mês e podem ser alterados.
+
+Os administradores e planeadores podem criar e encerrar ciclos, associar registos e editar as etapas. Os comerciais e aprovadores podem consultar o ciclo, assinalar as suas etapas como **Em curso** e acrescentar notas. O perfil de consumidor não tem acesso.
+
+1. Em **Associar registos**, escolhe um histórico validado, uma previsão concluída ou um plano publicado. Podes começar sem nenhum destes registos e associá-los à medida que o trabalho avança.
+2. Uma previsão inclui o histórico de origem. Um plano inclui ambos e confirma a aprovação. A aprovação continua a ser feita por um aprovador independente nos cenários.
+3. Guarda uma simulação de capacidade, define as regras de stock de todos os produtos e guarda o orçamento desse plano. Cada operação conclui a respetiva etapa.
+4. Associa uma reunião sem plano ou do mesmo plano e marca-a como concluída no calendário.
+5. Ao voltar ao ciclo ou escolher **Atualizar**, confirma as etapas concluídas. A troca de plano pode alterar o progresso. Quando as sete etapas estiverem concluídas, escolhe **Encerrar ciclo** e confirma. O encerramento é definitivo. Consulta os ciclos anteriores no seletor **Ciclo mensal**.
+
+Os prazos aparecem no calendário. Cada responsável recebe notificações das etapas pendentes, dos prazos nos próximos sete dias e dos atrasos. A Visão geral privilegia o mês atual. Na ausência desse ciclo, mostra o último mês anterior em aberto, o próximo ciclo em aberto ou, se todos estiverem encerrados, o mais recente.
 
 ## Reuniões S&OP
 

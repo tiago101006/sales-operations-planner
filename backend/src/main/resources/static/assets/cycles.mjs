@@ -1,0 +1,175 @@
+import { esc, icon, date } from './ui.mjs';
+
+const monthName = value => {
+  const name=new Date(value+'-01T12:00Z').toLocaleDateString('pt-PT',{month:'long',year:'numeric',timeZone:'UTC'});
+  return name[0].toUpperCase()+name.slice(1);
+};
+const day=value=>value.split('-').reverse().join('/');
+const late=(s,today)=>!s.feita && s.prazo<today;
+const option=(id,text,current)=>`<option value="${esc(id)}" ${id===current?'selected':''}>${esc(text)}</option>`;
+const button=(key,text,style='')=>`<button type="button" class="btn ${style}" data-cycle="${key}">${text}</button>`;
+
+function nextMonth(board) {
+  const taken=new Set(board.ciclos.map(c=>c.mes));
+  const month=new Date(board.hoje.slice(0,7)+'-01T12:00Z');
+  while(taken.has(month.toISOString().slice(0,7))) month.setUTCMonth(month.getUTCMonth()+1);
+  return month.toISOString().slice(0,7);
+}
+
+export function progress({etapas,hoje}) {
+  const done=etapas.filter(s=>s.feita).length;
+  const pending=etapas.filter(s=>!s.feita).sort((a,b)=>a.prazo.localeCompare(b.prazo));
+  return {done,total:etapas.length,percent:etapas.length?Math.round(done*100/etapas.length):0,
+    overdue:pending.filter(s=>late(s,hoje)).length,next:pending[0]};
+}
+const bar=p=>`<progress aria-label="Progresso do ciclo" max="${p.total}" value="${p.done}">${p.percent}%</progress>`;
+
+export function cycleSummary(board) {
+  const c=board.ciclo;
+  if (!c) return '';
+  const p=progress(board);
+  return `<a class="cycle-strip" href="#/ciclos/${c.id}">
+    <strong>${icon('calendar',17)} Ciclo S&amp;OP · ${monthName(c.mes)}</strong>
+    ${bar(p)}<b>${p.done} de ${p.total} etapas</b>
+    <span class="${p.overdue?'cycle-late':''}">${c.encerradoEm?'Encerrado':p.overdue?p.overdue+' em atraso':
+      p.next?esc(p.next.titulo)+' · '+day(p.next.prazo):'Pronto a encerrar'}</span>${icon('arrow',16)}</a>`;
+}
+
+function stage(s,c,today,editable) {
+  const plan=c.planoId;
+  const [route,label,reason]=[
+    [c.loteId?'lote/'+c.loteId:'importacoes','Dados','Associa um histórico validado.'],
+    [c.previsaoId?'previsao/'+c.previsaoId:'previsoes','Previsão','Associa uma previsão concluída.'],
+    ['capacidade','Capacidade','Guarda uma simulação de capacidade.'],
+    ['stocks','Stocks','Define as regras de todos os produtos.'],
+    ['financeiro','Orçamento','Guarda o orçamento do plano.'],
+    [c.reuniaoId?'calendario?reuniao='+c.reuniaoId:'calendario','Reunião','Associa uma reunião e conclui-a no calendário.'],
+    [plan?'plano/'+plan:'cenarios',plan?'Plano':'Cenários','Associa um plano aprovado e publicado.']
+  ][s.ordem-1];
+  const operation=s.ordem>=3 && s.ordem<=5;
+  const path=operation?(plan?route+'/'+plan:'planos'):route;
+  const delayed=late(s,today);
+  return `<li class="cycle-row ${s.feita?'is-done':''}">
+    <span class="cycle-number">${s.feita?icon('check',17):'0'+s.ordem}</span>
+    <div><h3>${esc(s.titulo)}</h3>
+      ${!s.feita?`<small>${operation && !plan?'Associa um plano publicado.':reason}</small>`:''}
+      ${s.nota?`<p>${esc(s.nota)}</p>`:''}</div>
+    <span>${esc(s.responsavel)}<small class="${delayed?'cycle-late':''}">${day(s.prazo)}${delayed?' · Em atraso':''}</small></span>
+    <span class="cycle-state ${s.iniciada && !s.feita?'started':''}">${s.feita?'Concluída':s.iniciada?'Em curso':'Pendente'}</span>
+    <div class="actions"><a class="btn link small" href="#/${path}">${operation&&!plan?'Planos':label} ${icon('arrow',14)}</a>
+    ${editable?button(s.ordem,'Editar<span class="cycle-sr"> '+esc(s.titulo)+'</span>','small'):''}</div></li>`;
+}
+
+function boardHtml(board,manager,user) {
+  const {ciclo:c,ciclos,etapas,hoje}=board;
+  if (!c) return `<section class="cycle-empty"><h2>Ainda não há ciclos mensais</h2>
+    <p>${manager?'Cria o primeiro ciclo para distribuir as sete etapas pela equipa.':'O ciclo aparece aqui quando a equipa de planeamento o criar.'}</p></section>`;
+  const p=progress(board);
+  const closed=!!c.encerradoEm;
+  const refs=[['Lote',c.loteId,'lote/'],['Previsão',c.previsaoId,'previsao/'],['Plano',c.planoId,'plano/'],['Reunião',c.reuniaoId,'calendario?reuniao=']].filter(([,id])=>id);
+  return `<div class="cycle-tools">
+    <label>Ciclo mensal<select data-month>${ciclos.map(x=>option(x.id,monthName(x.mes)+(x.encerradoEm?' · Encerrado':''),c.id)).join('')}</select></label>
+    <div class="actions">${refs.map(([name,id,path])=>`<a href="#/${path}${id}">${name} #${id}</a>`).join('')}
+    ${manager&&!closed?button('links','Associar registos'):''}</div></div>
+    <section class="cycle-focus">
+      <div><span>${closed?'Encerrado':'Progresso mensal'}</span><strong>${p.percent}%</strong></div>
+      <div><b>${p.done} de ${p.total} etapas concluídas</b>${bar(p)}</div>
+      <div><span>${p.overdue?p.overdue+' em atraso':closed?'Encerrado por '+esc(c.encerradoPor):'Próximo passo'}</span>
+        <b>${p.next?esc(p.next.titulo):closed?date(c.encerradoEm):'Encerrar o ciclo'}</b>
+        ${p.next?`<span>${esc(p.next.responsavel)} · ${day(p.next.prazo)}</span>`:''}</div>
+      ${!closed&&!p.next&&manager?button('close','Encerrar ciclo'):''}
+    </section>
+    <div class="cycle-title"><h2>Etapas do ciclo</h2><a href="#/calendario?dia=${c.mes}-01">${icon('calendar',16)} Calendário</a></div>
+    <ol class="cycle-steps">${etapas.map(s=>stage(s,c,hoje,!closed&&(manager||String(user.id)===s.responsavelId))).join('')}</ol>`;
+}
+
+function links(c,opts) {
+  const sources=[['planoId','Plano',opts.planos],['previsaoId','Previsão',opts.previsoes],['loteId','Lote',opts.lotes]];
+  const selected=sources.find(([key])=>c[key]);
+  return `<label class="form-span">Registo de origem<select name="origem">
+    <option value="">Sem registo associado</option>
+    ${sources.map(([key,label,rows])=>`<optgroup label="${label}">${rows.map(x=>option(key+':'+x.id,label+' #'+x.id+' · '+x.nome,
+      selected?.[0]===key?key+':'+c[key]:'')).join('')}</optgroup>`).join('')}</select></label>
+    <small class="form-span">O plano inclui a previsão e o lote de origem. Ao mudar de registo, o progresso é recalculado.</small>
+    <label class="form-span">Reunião executiva<select name="reuniaoId"><option value="">Sem reunião associada</option>
+      ${opts.reunioes.map(x=>option(x.id,x.nome+(x.planoId?' · Plano #'+x.planoId:''),c.reuniaoId)).join('')}</select></label>`;
+}
+
+function editor(step,manager,opts) {
+  return `${manager?`<label>Responsável<select required name="responsavelId"><option value="">Escolher responsável</option>
+      ${opts.equipa.map(x=>option(x.id,x.nome,step.responsavelId)).join('')}</select></label>
+    <label>Prazo<input required type="date" name="prazo" value="${step.prazo}"></label>`:''}
+    ${!step.feita?`<label class="form-span"><input type="checkbox" name="iniciada" ${step.iniciada?'checked':''}> Em curso</label>`:''}
+    <label class="form-span">Nota da equipa<textarea name="nota" rows="3" maxlength="500">${esc(step.nota)}</textarea></label>
+    <small class="form-span">A conclusão é automática e depende dos registos associados ao ciclo.</small>`;
+}
+
+export async function cycleView(ctx,heading,id) {
+  const manager=ctx.writer();
+  const board=await ctx.api.get('/ciclos'+(id?'/'+encodeURIComponent(id):''));
+  const c=board.ciclo;
+  const actions=`<button class="btn" data-action="refresh">${icon('refresh',15)} Atualizar</button>`+
+    (manager?button('create',icon('plus',15)+' Novo ciclo','primary'):'');
+  return {html:heading('','Ciclos S&amp;OP','',actions)+`<div class="cycles">
+    ${boardHtml(board,manager,ctx.state.user)}<dialog aria-labelledby="cycle-caption"></dialog></div>`,
+    mount(root) {
+      const area=root.querySelector('.cycles'),dialog=area.querySelector('dialog');
+      const select=area.querySelector('[data-month]');
+      if(select) select.onchange=()=>{location.hash='#/ciclos/'+select.value;};
+      root.querySelectorAll('[data-cycle]').forEach(btn=>btn.onclick=async()=>{
+        const key=btn.dataset.cycle;
+        const step=board.etapas.find(s=>String(s.ordem)===key);
+        const title=step?.titulo||{links:'Associar registos',create:'Novo ciclo mensal',close:'Encerrar ciclo'}[key];
+        dialog.innerHTML=`<div class="modal-head"><h2 id="cycle-caption">${esc(title)}</h2><button class="close" aria-label="Fechar">×</button></div><form><div class="form-grid">A carregar…</div><p role="alert"></p></form>`;
+        dialog.querySelector('button').onclick=()=>dialog.close();
+        dialog.showModal();
+        const form=dialog.querySelector('form'),error=form.querySelector('p');
+        try {
+          const opts=manager&&(step||key==='links')?await ctx.api.get('/ciclos/opcoes'):null;
+          if(!form.isConnected||!dialog.open)return;
+          const fields=step?editor(step,manager,opts):key==='links'?links(c,opts):key==='create'?
+            `<label class="form-span">Mês do ciclo<input type="month" required name="mes" pattern="[0-9]{4}-(0[1-9]|1[0-2])" value="${nextMonth(board)}"></label>
+             <small class="form-span">As etapas ficam inicialmente a teu cargo, com prazos distribuídos pelo mês. Podes alterá-los em cada etapa.</small>`:
+            `<p class="form-span">O ciclo de ${monthName(c.mes)} ficará disponível apenas para consulta. Esta ação é definitiva.</p>`;
+          form.querySelector('.form-grid').innerHTML=fields;
+          form.insertAdjacentHTML('beforeend',`<div class="form-actions"><button type="button" class="btn">Cancelar</button>
+            <button type="submit" class="btn primary">${key==='create'?'Criar ciclo':key==='close'?'Encerrar ciclo':'Guardar'}</button></div>`);
+          form.querySelector('button').onclick=()=>dialog.close();
+        } catch(e) {form.querySelector('.form-grid').textContent='';error.textContent=e.message;return;}
+        form.onsubmit=async e=>{
+          e.preventDefault();e.stopPropagation();
+          if(form.inert)return;
+          const v=Object.fromEntries(new FormData(form));
+          let path='/ciclos', method='POST', body={versao:c?.versao};
+          if(key==='create')body={mes:v.mes};
+          else {
+            path+='/'+c.id;
+            if(key==='close')path+='/encerrar';
+            else {
+              method='PUT';
+              if(step){
+                path+='/etapas/'+step.ordem;
+                Object.assign(body,{responsavelId:v.responsavelId||step.responsavelId,prazo:v.prazo||step.prazo,
+                  iniciada:step.feita?step.iniciada:!!v.iniciada,nota:v.nota});
+              } else {
+                path+='/origem';
+                const [field,value]=v.origem.split(':');
+                if(field)body[field]=value;
+                body.reuniaoId=v.reuniaoId||null;
+              }
+            }
+          }
+          form.inert=true;
+          try {
+            const created=await ctx.api.send(path,body,method);
+            ctx.refreshInbox?.();
+            if(!area.isConnected)return;
+            dialog.close();
+            if(created)location.hash='#/ciclos/'+created.id;
+            else await ctx.refreshRevision();
+          } catch(err){error.textContent=err.message;}
+          finally{form.inert=false;}
+        };
+      });
+    }};
+}

@@ -1553,3 +1553,26 @@ test('histórico da equipa permite pesquisar, consultar e exportar a atividade',
   await page.setViewportSize({width:360,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('ciclo mensal liga o planeamento à visão geral', async ({page})=>{
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  await page.getByRole('button',{name:'Planeamento',exact:true}).hover();
+  await page.locator('[data-nav=ciclos]').click();
+  await page.getByRole('button',{name:'Novo ciclo'}).click();
+  const dialog=page.locator('.cycles dialog');
+  await dialog.getByRole('button',{name:'Criar ciclo'}).click();
+  await expect(page.locator('.cycle-row')).toHaveCount(7);
+  await page.locator('.cycle-row').first().getByRole('button',{name:'Editar'}).click();
+  await dialog.locator('[name=iniciada]').check();
+  await dialog.locator('textarea').fill('Rever dados');
+  await dialog.getByRole('button',{name:'Guardar'}).click();
+  await expect(page.locator('.cycle-row').first()).toContainText('Rever dados');
+  await page.getByRole('button',{name:'Associar registos'}).click();
+  await expect(dialog.locator('select')).toHaveCount(2);
+  await dialog.getByRole('button',{name:'Cancelar'}).click();
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.goto('/#/visao');
+  await expect(page.locator('.cycle-strip')).toContainText('0 de 7 etapas');
+});

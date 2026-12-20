@@ -4,6 +4,7 @@ const zone = {timeZone:'Europe/Lisbon'};
 const day = new Intl.DateTimeFormat('pt-PT',{...zone,day:'numeric',month:'long',year:'numeric'});
 const time = new Intl.DateTimeFormat('pt-PT',{...zone,timeStyle:'medium',hourCycle:'h23'});
 const sources = {
+  Ciclos:['Ciclo','ciclos/'],
   'Importações':['Lote','lote/'], 'Previsões':['Previsão','previsao/'], Modelos:['Comparação','backtest/'],
   'Cenários':['Revisão','revisao/'], Planos:['Plano','plano/'], 'Monitorização':['Avaliação','avaliacao/'],
   'Análises':['Avaliação','analise/'], Capacidade:['Plano','capacidade/'], Stocks:['Plano','stocks/'],

@@ -239,7 +239,7 @@ test('overview selects any product beyond the first page and keeps every publish
     if (url.pathname.endsWith('/planos/3/linhas')) items = rows.map(r => ({ ...r, quantidade: r.quantidadeFinal }));
     return Response.json({ items: items.slice(page * size, (page + 1) * size), page, totalElements: items.length, totalPages: Math.ceil(items.length / size) });
   });
-  const views = createViews({ api, state, writer: () => true });
+  const views = createViews({ api, state, writer: () => true, internal: () => true });
   const html = await views.visao();
   assert.match(html, /<option value="17" selected>Produto 17 · un<\/option>/);
   assert.equal(chartModel(html).periods.length, 12);
@@ -812,4 +812,10 @@ test('a atividade agrupa por dia de Lisboa e protege o texto dos registos', asyn
   assert.match(html,/&lt;script&gt;/);
   assert.match(html,/href="#\/revisao\/18"/);
   assert.match(html,/<dd>0<\/dd>/);
+});
+
+import { progress } from '../backend/src/main/resources/static/assets/cycles.mjs';
+test('o ciclo ordena prazos e exclui etapas concluídas dos atrasos',()=>{
+  const etapas=[{prazo:'2027-01-03'},{prazo:'2027-01-01',feita:true},{prazo:'2027-01-02'}];
+  assert.deepEqual(progress({etapas,hoje:'2027-01-03'}),{done:1,total:3,percent:33,overdue:1,next:etapas[2]});
 });

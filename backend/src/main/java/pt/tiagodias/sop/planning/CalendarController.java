@@ -84,6 +84,11 @@ public class CalendarController {
                 """,(rs,n)->new Milestone(rs.getString("reuniao_id"),"TAREFA",
                 ("CONCLUIDA".equals(rs.getString("estado")) ? "Concluída · " : "") + rs.getString("nome")+" · "+rs.getString("titulo"),
                 rs.getObject("prazo",LocalDate.class),null),start,end));
+        if (internal) events.addAll(db.query("SELECT s.*,u.nome FROM ("+CycleController.PROGRESS+"""
+                ) s JOIN utilizador u ON u.id=s.responsavel_id WHERE prazo>=? AND prazo<? ORDER BY ordem
+                """,(rs,n)->new Milestone(rs.getString("ciclo_id"),"CICLO",
+                (rs.getBoolean("feita") ? "Concluída · " : "")+rs.getString("titulo")+" · "+rs.getString("nome"),
+                rs.getObject("prazo",LocalDate.class),null),start,end));
         return new CalendarData(today,month,tasks,events);
     }
 

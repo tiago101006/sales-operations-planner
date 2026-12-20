@@ -45,7 +45,7 @@ public class MeetingController {
                               @NotNull Priority prioridade, @NotNull @PositiveOrZero Long versao) {}
     public record Progress(@NotNull State estado, @NotNull @PositiveOrZero Long versao) {}
 
-    private static final String MEMBERS = """
+    static final String MEMBERS = """
             SELECT id,nome FROM utilizador u WHERE ativo=1 AND EXISTS
             (SELECT 1 FROM utilizador_papel p WHERE p.utilizador_id=u.id AND p.papel<>'CONSUMIDOR')
             """;

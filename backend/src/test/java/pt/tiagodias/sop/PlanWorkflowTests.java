@@ -592,4 +592,40 @@ class PlanWorkflowTests {
         String submitted=rev(create());submit(submitted,0);jdbc.update("DELETE FROM linha_cenario WHERE revisao_id=?",Long.valueOf(submitted));
         response(approver.post(path(submitted,"aprovacao"),version(1)),409);assertThat(count("plano_publicado",submitted)).isZero();
     }
+
+    @Test
+    void monthlyCycleUsesLinkedEvidenceAndFreezesOnClosure() throws Exception {
+        String base="/api/v1/ciclos";
+        var month=Map.of("mes","2031-02");
+        response(consumer.request("GET",base,null,false),403);
+        response(commercial.post(base,month),403);
+        String id=response(planner.post(base,month),201).get("id").asText();
+        String path=base+"/"+id;
+        response(admin.post(base,month),409);
+        assertThat(admin.get(path).get("etapas").size()).isEqualTo(7);
+        assertThat(admin.get("/api/v1/agenda?dia=2031-02-01").toString()).contains("CICLO");
+        var edit=Map.of("versao",0,"prazo","2020-01-01","iniciada",true,"nota","Teste","responsavelId",approverId);
+        response(approver.request("PUT",path+"/etapas/1",edit,true),403);
+        response(planner.request("PUT",path+"/etapas/1",edit,true),204);
+        response(admin.request("PUT",path+"/etapas/1",edit,true),409);
+        assertThat(approver.get("/api/v1/notificacoes").toString()).contains("CICLOATRASO");
+        response(admin.post(path+"/encerrar",Map.of("versao",1)),409);
+        String r=rev(create());
+        submit(r,0);
+        String plan=approve(r,1).get("planoId").asText();
+        jdbc.update("INSERT INTO compromisso(titulo,dia,categoria,responsavel,notas,concluido,criado_por) VALUES ('Ciclo teste','2031-02-21','REUNIAO','Ana','',1,?)",approverId);
+        long meeting=jdbc.queryForObject("SELECT id FROM compromisso WHERE titulo='Ciclo teste'",Long.class);
+        response(admin.request("PUT",path+"/origem",Map.of("versao",1,"planoId",plan,"reuniaoId",meeting),true),204);
+        var board=admin.get(path);
+        assertThat(board.get("ciclo").get("loteId").asLong()).isEqualTo(lot);
+        assertThat(board.get("etapas").get(5).get("feita").asBoolean()).isTrue();
+        assertThat(board.get("etapas").get(3).get("feita").asBoolean()).isFalse();
+        jdbc.update("INSERT INTO capacidade_plano(plano_id,configuracao,versao,atualizado_por) VALUES (?,'{}',1,?)",plan,approverId);
+        jdbc.update("INSERT INTO orcamento_plano(plano_id,parametros,versao,autor_id) VALUES (?,'{}',1,?)",plan,approverId);
+        jdbc.update("INSERT INTO politica_stock(plano_id,produto_id,inicio,saldo,prazo,reserva,cobertura,versao,autor_id) SELECT plano_id,produto_id,min(periodo),0,1,1,1,1,? FROM linha_plano WHERE plano_id=? GROUP BY plano_id,produto_id",approverId,plan);
+        response(admin.post(path+"/encerrar",Map.of("versao",2)),204);
+        jdbc.update("UPDATE compromisso SET concluido=0 WHERE id=?",meeting);
+        assertThat(admin.get(path).get("etapas").get(5).get("feita").asBoolean()).isTrue();
+        response(admin.post(path+"/encerrar",Map.of("versao",3)),409);
+    }
 }

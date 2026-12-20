@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pt.tiagodias.sop.identity.*;
+import pt.tiagodias.sop.planning.CycleController;
 import pt.tiagodias.sop.imports.ImportQueries;
 import pt.tiagodias.sop.scenarios.ScenarioQueries;
 
@@ -47,6 +48,12 @@ public class NotificationController {
                 WHERE ai.criado_por=:user AND ai.estado='CONCLUIDA' AND ai.gerado_em IS NOT NULL
                 """);
         if (roles.stream().anyMatch(role -> role!=Papel.CONSUMIDOR)) {
+            sources.add("""
+                    SELECT CASE WHEN prazo<:today THEN 'CICLOATRASO'
+                        WHEN prazo<=DATE_ADD(:today,INTERVAL 7 DAY) THEN 'CICLOPRAZO' ELSE 'CICLO' END,
+                        id,atualizado_em,CONCAT(DATE_FORMAT(prazo,'%d/%m/%Y'),' · ',titulo)
+                    FROM (
+                    """+CycleController.PROGRESS+") etapas WHERE responsavel_id=:user AND feita=0");
             sources.add("""
                     SELECT IF(dia<:today,'ATRASO','PRAZO'),id,atualizado_em,
                            CONCAT(DATE_FORMAT(dia,'%d/%m/%Y'),' · ',titulo)
@@ -92,6 +99,8 @@ public class NotificationController {
         if (resumo) return new Inbox(id, count, List.of(), false);
         var rows = jdbc.query("SELECT " + KEY + """
                  AS chave,n.*,l.chave IS NOT NULL lida,
+                CASE WHEN n.tipo LIKE 'CICLO%' THEN
+                   (SELECT ciclo_id FROM etapa_ciclo WHERE id=n.referencia) END ciclo_id,
                 CASE WHEN n.tipo IN ('TAREFA','URGENTE','VENCIDA') THEN
                    (SELECT reuniao_id FROM tarefa_reuniao WHERE id=n.referencia)
                 WHEN n.tipo IN ('PRAZO','ATRASO') THEN
@@ -99,7 +108,7 @@ public class NotificationController {
                 """ + from +
                 (naoLidas ? unread : "") + " ORDER BY n.instante DESC,n.referencia DESC,n.tipo LIMIT " +
                 (PAGE_SIZE + 1) + " OFFSET :offset", params,
-                (rs, i) -> new Notice(rs.getString("chave"), rs.getString("tipo"), rs.getString("referencia"),
+                (rs, i) -> new Notice(rs.getString("chave"), rs.getString("tipo"), rs.getString(rs.getObject("ciclo_id")==null?"referencia":"ciclo_id"),
                         rs.getString("detalhe"), ImportQueries.instant(rs,"instante"), rs.getBoolean("lida"),rs.getString("reuniao_id")));
         return new Inbox(id, count, rows.subList(0, Math.min(PAGE_SIZE, rows.size())), rows.size() > PAGE_SIZE);
     }

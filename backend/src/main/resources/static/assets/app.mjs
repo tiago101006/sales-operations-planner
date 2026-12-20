@@ -114,6 +114,7 @@ const routes = [
   ['financeiro', 'Planeamento financeiro', 'chart', internal], ['stocks', 'Stocks e aprovisionamento', 'box', internal], ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
+  ['ciclos', 'Ciclos S&OP', 'calendar', internal],
   ['atividade', 'Histórico de atividade', 'calendar', () => true],
   ['conta', 'A minha conta', 'people', () => true],
 ];
@@ -253,7 +254,7 @@ function shell() {
   };
   const groups = [
     ['Dados', ['produtos', 'importacoes', 'qualidade']],
-    ['Planeamento', ['previsoes', 'cenarios', 'planos']],
+    ['Planeamento', ['previsoes', 'cenarios', 'planos', 'ciclos']],
     ['Operações', ['capacidade', 'stocks', 'financeiro']],
     ['Resultados', ['monitorizacao', 'alertas']]
   ];

@@ -2,6 +2,9 @@ import { latestAlertSummary } from './alerts.mjs';
 import { date, esc, icon } from './ui.mjs';
 
 const types = {
+  CICLO: ['calendar','Etapa atribuída','Ciclo','ciclos'],
+  CICLOPRAZO: ['calendar','Etapa a concluir nos próximos 7 dias','Ciclo','ciclos'],
+  CICLOATRASO: ['calendar','Etapa em atraso','Ciclo','ciclos'],
   TAREFA: ['calendar','Tarefa atribuída','Tarefa','calendario'],
   URGENTE: ['calendar','Tarefa a concluir nos próximos 7 dias','Tarefa','calendario'],
   VENCIDA: ['calendar','Tarefa em atraso','Tarefa','calendario'],
