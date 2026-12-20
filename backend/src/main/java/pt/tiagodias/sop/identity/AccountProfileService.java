@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.identity;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,7 @@ public class AccountProfileService {
         // The entity version advances on update, invalidating all existing sessions.
         user.alterarPassword(encoder.encode(password));
         users.flush();
+        Activity.account(jdbc,user.getId(),"Palavra-passe alterada");
     }
 
     public boolean hasPhoto(long id) {
@@ -68,11 +70,14 @@ public class AccountProfileService {
                 INSERT INTO foto_perfil (utilizador_id, imagem) VALUES (?, ?) AS nova
                 ON DUPLICATE KEY UPDATE imagem=nova.imagem
                 """, id, image);
+        Activity.account(jdbc,id,"Fotografia atualizada");
     }
 
     @Transactional
     public void removePhoto(String email, long version) {
-        jdbc.update("DELETE FROM foto_perfil WHERE utilizador_id=?", lockAccount(email, version));
+        long id=lockAccount(email,version);
+        if (jdbc.update("DELETE FROM foto_perfil WHERE utilizador_id=?",id)>0)
+            Activity.account(jdbc,id,"Fotografia removida");
     }
 
     private long lockAccount(String email, long version) {

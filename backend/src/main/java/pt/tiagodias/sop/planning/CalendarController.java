@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.planning;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.security.Principal;
 import java.time.*;
 import java.util.*;
@@ -113,6 +114,14 @@ public class CalendarController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Esta reunião tem decisões ou tarefas. Mantém o tipo e o plano para preservar o histórico.");
     }
 
+    private String calendarEntry(long id) {
+        return db.queryForList("""
+                SELECT CONCAT(titulo,' · ',DATE_FORMAT(dia,'%d/%m/%Y'),IFNULL(TIME_FORMAT(hora,' %H:%i'),''),
+                  ' · ',responsavel,' · ',IF(concluido,'Concluído','Em aberto'),' · ',notas,IFNULL(CONCAT(' · ',ordem_trabalhos),''))
+                FROM compromisso WHERE id=?
+                """,String.class,id).stream().findFirst().orElse(null);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void add(@Valid @RequestBody Input input, Principal principal) {
@@ -120,6 +129,8 @@ public class CalendarController {
         db.update("INSERT INTO compromisso(titulo,dia,hora,categoria,responsavel,notas,concluido,criado_por,plano_id,ordem_trabalhos) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 input.titulo().strip(),input.dia(),input.hora(),input.categoria().name(),input.responsavel().strip(),
                 input.notas().strip(),input.concluido(),users.findByEmail(principal.getName()).orElseThrow().getId(),input.planoId(),input.ordem());
+        long id=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        Activity.record(db,"Calendário","Compromisso criado",id,input.titulo(),null,calendarEntry(id));
     }
 
     @PutMapping("/{id}")
@@ -127,11 +138,13 @@ public class CalendarController {
     public void update(@PathVariable long id,@Valid @RequestBody Input input) {
         validate(input);
         protectHistory(id,input);
+        String before=calendarEntry(id);
         check(db.update("""
                 UPDATE compromisso SET titulo=?,dia=?,hora=?,categoria=?,responsavel=?,notas=?,concluido=?,plano_id=?,ordem_trabalhos=?,versao=versao+1
                 WHERE id=? AND versao=?
                 """,input.titulo().strip(),input.dia(),input.hora(),input.categoria().name(),input.responsavel().strip(),
                 input.notas().strip(),input.concluido(),input.planoId(),input.ordem(),id,input.versao()));
+        Activity.record(db,"Calendário","Compromisso atualizado",id,input.titulo(),before,calendarEntry(id));
         db.update("DELETE FROM leitura_notificacao WHERE chave IN (?,?)","PRAZO-"+id,"ATRASO-"+id);
     }
 
@@ -139,7 +152,9 @@ public class CalendarController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(@PathVariable long id,@RequestParam long versao) {
         protectHistory(id,null);
+        String before=calendarEntry(id);
         check(db.update("DELETE FROM compromisso WHERE id=? AND versao=?",id,versao));
+        Activity.record(db,"Calendário","Compromisso eliminado",id,"Compromisso #"+id,before,null);
     }
 
     private void check(int changes) {

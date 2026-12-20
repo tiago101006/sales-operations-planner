@@ -230,6 +230,35 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void activityRespectsScopeAndPreservesChanges() throws Exception {
+        String url="/api/v1/atividade";
+        var product=response(planner.post("/api/v1/produtos",Map.of("codigo","AUD_ONLY","nome","Original","unidade","un")),201);
+        String id=product.get("id").asText();
+        String path="/api/v1/produtos/"+id;
+        var patch=Map.of("nome","Novo nome","versaoEsperada",product.get("versao").asLong());
+        response(planner.request("PATCH",path,patch,true),200);
+        response(planner.request("PATCH",path,patch,true),409);
+        String actor=planner.get("/api/v1/auth/me").get("id").asText();
+        String filter="?q=AUD_ONLY&area=Produtos";
+        var page=admin.get(url+filter+"&autor="+actor);
+        assertThat(page.get("total").asLong()).isEqualTo(2);
+        var change=page.get("items").get(0);
+        assertThat(change.get("anterior").asText()).contains("Original");
+        assertThat(change.get("novo").asText()).contains("Novo nome");
+        assertThat(planner.get(url+filter).get("total").asLong()).isEqualTo(2);
+        assertThat(commercial.get(url+filter).get("total").asLong()).isZero();
+        assertThat(consumer.get(url).get("autores").size()).isZero();
+        assertThat(consumer.get(url).toString()).doesNotContain(PASSWORD,"AUD_ONLY","@plan.test");
+        response(consumer.request("GET",url+"?autor="+actor,null,false),403);
+        response(commercial.request("GET",url+"/exportacao.csv?autor="+actor,null,false),403);
+        response(planner.request("GET",url+"?desde=2026-03-20&ate=2026-03-19",null,false),400);
+        var export=admin.request("GET",url+"/exportacao.csv"+filter,null,false);
+        assertThat(export.statusCode()).isEqualTo(200);
+        assertThat(export.body()).contains("Novo nome","Original").doesNotContain(PASSWORD);
+        assertThat(admin.get(url+"?q=planning.csv").get("total").asLong()).isPositive();
+    }
+
+    @Test
     void meetingDecisionsDeadlinesAndMinutes() throws Exception {
         var day=LocalDate.now(java.time.ZoneId.of("Europe/Lisbon")).minusMonths(2);
         var data=new HashMap<String,Object>(Map.of("titulo","Conselho mensal","categoria","REUNIAO","dia",day.toString(),

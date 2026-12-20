@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.planning;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.YearMonth;
@@ -47,6 +48,18 @@ public class StockController {
 
     public record Batch(java.util.Map<Long,Long> versoes,Integer prazo,Integer reserva,Integer cobertura) {}
 
+    private String snapshot(long plan,long product) {
+        return db.queryForList("""
+                SELECT CONCAT('Saldo ',saldo,' · Prazo ',prazo,' dias · Reserva ',reserva,' dias · Cobertura ',cobertura,
+                    ' (meses) · Início ',DATE_FORMAT(inicio,'%m/%Y'))
+                FROM politica_stock WHERE plano_id=? AND produto_id=? FOR UPDATE
+                """,String.class,plan,product).stream().findFirst().orElse(null);
+    }
+
+    private void log(long plan,long product,String previous) {
+        Activity.record(db,"Stocks","Política de stock guardada",plan,"Produto #"+product,previous,snapshot(plan,product));
+    }
+
     @PutMapping("/{id}/regras")
     @Transactional
     public int changeRules(@PathVariable long id,@RequestBody Batch b,Principal principal) {
@@ -59,6 +72,7 @@ public class StockController {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Verifica os produtos e os prazos.");
         long author=users.findByEmail(principal.getName()).orElseThrow().getId();
         for(var product:new java.util.TreeMap<>(b.versoes()).entrySet()) {
+            String before=snapshot(id,product.getKey());
             int updated=db.update("""
                 UPDATE politica_stock SET prazo=COALESCE(?,prazo),reserva=COALESCE(?,reserva),
                 cobertura=COALESCE(?,cobertura),autor_id=?,versao=versao+1
@@ -66,6 +80,7 @@ public class StockController {
                 """,b.prazo(),b.reserva(),b.cobertura(),author,id,product.getKey(),product.getValue());
             if(updated!=1) throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Os dados de stock mudaram. Nenhuma regra foi alterada. Atualiza a página.");
+            log(id,product.getKey(),before);
         }
         return b.versoes().size();
     }
@@ -85,6 +100,7 @@ public class StockController {
                 Integer.class,id,p.produtoId(),start)!=1)
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Produto ou mês fora do plano.");
         long author=users.findByEmail(principal.getName()).orElseThrow().getId();
+        String before=p.versao()==0?null:snapshot(id,p.produtoId());
         int updated;
         if(p.versao()==0) {
             try {
@@ -96,6 +112,7 @@ public class StockController {
                 start,p.saldo(),p.prazo(),p.reserva(),p.cobertura(),author,id,p.produtoId(),p.versao());
         }
         if(updated!=1) throw new ResponseStatusException(HttpStatus.CONFLICT,"A equipa já atualizou estes dados. Atualiza a página.");
+        log(id,p.produtoId(),before);
         return p.versao()+1;
     }
 }

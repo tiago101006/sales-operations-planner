@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.planning;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.Instant;
@@ -51,6 +52,11 @@ public class FinanceController {
             && amount.compareTo(BigDecimal.valueOf(1000000000))<=0;
     }
 
+    private static String summary(Budget b) {
+        return "Custos fixos "+b.fixos()+" € · Limite "+(b.limite()==null?"não definido":b.limite()+" €")
+                +" · Encomenda "+b.encomenda()+" € · Hora extra "+b.suplemento()+" €";
+    }
+
     @PutMapping("/{id}")
     @Transactional
     public Snapshot save(@PathVariable long id,@RequestBody Input input,Principal principal) {
@@ -72,9 +78,15 @@ public class FinanceController {
         if(input.versao()==null || input.versao()!=current)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"O orçamento foi atualizado por outra pessoa. Recarrega a página antes de guardar.");
         long author=users.findByEmail(principal.getName()).orElseThrow().getId();
+        Budget previous=current==0?null:json.readValue(db.queryForObject(
+                "SELECT parametros FROM orcamento_plano WHERE plano_id=? FOR UPDATE",String.class,id),Budget.class);
         String data=json.writeValueAsString(b);
         if(current==0) db.update("INSERT INTO orcamento_plano(plano_id,parametros,autor_id,versao) VALUES (?,?,?,1)",id,data,author);
         else db.update("UPDATE orcamento_plano SET parametros=?,autor_id=?,versao=versao+1 WHERE plano_id=?",data,author,id);
+        long changes=b.produtos().entrySet().stream().filter(e->previous==null ||
+                !e.getValue().equals(previous.produtos().get(e.getKey()))).count();
+        Activity.record(db,"Orçamento","Orçamento guardado",id,"Versão "+(current+1)+" · Produtos com preços ou custos alterados: "+changes,
+                previous==null?null:summary(previous),summary(b));
         return read(id);
     }
 }

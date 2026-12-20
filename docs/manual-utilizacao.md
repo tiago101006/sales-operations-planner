@@ -58,6 +58,18 @@ Seleciona um indicador para abrir os detalhes. A prioridade apresentada dá prec
 
 Os administradores e planeadores gerem as reuniões e todas as tarefas. Os comerciais e aprovadores consultam as atas e atualizam as suas próprias tarefas. O perfil de consumidor não tem acesso às reuniões internas.
 
+## Histórico de atividade
+
+Abre o menu do perfil e escolhe **Histórico de atividade**. Os administradores consultam a atividade da equipa e podem filtrar por utilizador. Os restantes perfis consultam a sua atividade. Para consumidores, a consulta está limitada a eventos da própria conta.
+
+A lista está organizada por dia, do registo mais recente para o mais antigo, com a hora de Lisboa. Escolhe uma área e uma ação, indica as datas inicial e final (ambas incluídas) e carrega em **Pesquisar**. Também podes procurar um nome, uma referência como `#18` ou parte de uma justificação.
+
+Abre uma linha para consultar os pormenores. Quando existem valores comparáveis, **Antes** e **Depois** mostram a alteração. Por exemplo, para rever um ajuste, escolhe **Cenários** e **Quantidade ajustada**. Consulta a justificação, o produto e o mês. **Abrir registo de origem** permite consultar a revisão. Para orçamentos, o histórico resume os encargos gerais e o número de produtos alterados. Para capacidade, indica a versão da simulação.
+
+**Exportar CSV** aplica os filtros aos registos de todas as páginas, até 5000 por ficheiro. Se ultrapassares esse limite, seleciona um período mais curto. O ficheiro pode conter nomes, notas e dados comerciais. Partilha-o apenas com quem tenha autorização.
+
+O histórico recupera os eventos que já estavam registados, incluindo lotes, previsões, revisões, planos, avaliações e decisões. A partir da versão 17 da base de dados, também regista as operações efetuadas na aplicação sobre produtos, compromissos, tarefas, stocks, orçamentos e contas, incluindo entradas e saídas explícitas. As alterações antigas sem registo não são reconstruídas. A consulta é só de leitura e não permite desfazer operações.
+
 ## Centro de notificações
 
 O sino no topo indica quantas notificações tens por ler. Abre o painel para

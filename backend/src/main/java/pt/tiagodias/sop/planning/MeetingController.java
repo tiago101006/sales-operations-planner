@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.planning;
 
+import pt.tiagodias.sop.audit.Activity;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.io.IOException;
@@ -131,6 +132,9 @@ public class MeetingController {
                 INSERT INTO tarefa_reuniao(reuniao_id,titulo,decisao_id,responsavel_id,prazo,prioridade)
                 VALUES (?,?,?,?,?,?)
                 """,id,input.titulo().strip(),input.decisaoId(),input.responsavelId(),input.prazo(),input.prioridade().name());
+        long task=db.queryForObject("SELECT LAST_INSERT_ID()",Long.class);
+        Activity.record(db,"Reuniões","Tarefa atribuída",id,"Tarefa #"+task+" · "+input.titulo(),null,
+                "Responsável #"+input.responsavelId()+" · "+input.prazo()+" · "+input.prioridade().name());
     }
 
     @PutMapping("/{id}/tarefas/{task}")
@@ -141,9 +145,12 @@ public class MeetingController {
         boolean writer=user.getPapeis().contains(Papel.ADMIN) || user.getPapeis().contains(Papel.PLANEADOR);
         if (!writer && db.queryForList("SELECT id FROM tarefa_reuniao WHERE reuniao_id=? AND id=? AND responsavel_id=?",
                 id,task,user.getId()).isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        String before=db.queryForList("SELECT estado FROM tarefa_reuniao WHERE id=? AND reuniao_id=? FOR UPDATE",
+                String.class,task,id).stream().findFirst().orElse(null);
         if (db.update("UPDATE tarefa_reuniao SET estado=?,versao=versao+1 WHERE reuniao_id=? AND id=? AND versao=?",
                 input.estado().name(),id,task,input.versao())!=1)
             throw new ResponseStatusException(HttpStatus.CONFLICT,"A tarefa mudou. Atualiza a página.");
+        Activity.record(db,"Reuniões","Estado da tarefa alterado",id,"Tarefa #"+task,before,input.estado().name());
         db.update("DELETE FROM leitura_notificacao WHERE chave IN (?,?,?)","TAREFA-"+task,"URGENTE-"+task,"VENCIDA-"+task);
     }
 }

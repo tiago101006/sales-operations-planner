@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.security;
 
+import pt.tiagodias.sop.audit.Activity;
 import jakarta.servlet.http.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -25,11 +26,13 @@ public class AuthController {
     private final SessionAuthenticationStrategy sessions;
     private final UtilizadorRepository users;
     private final LoginThrottle throttle;
+    private final org.springframework.jdbc.core.JdbcTemplate db;
     private final AccountProfileService profile;
 
     public AuthController(AuthenticationManager manager, SecurityContextRepository contexts,
                           SessionAuthenticationStrategy sessions, UtilizadorRepository users, LoginThrottle throttle,
-                          AccountProfileService profile) {
+                          AccountProfileService profile, org.springframework.jdbc.core.JdbcTemplate db) {
+        this.db=db;
         this.manager = manager;
         this.contexts = contexts;
         this.sessions = sessions;
@@ -68,6 +71,7 @@ public class AuthController {
             if (request.getSession(false) != null) { request.getSession(false).invalidate(); }
             throw exception;
         }
+        if (loginUser!=null) Activity.account(db,loginUser.getId(),"Sessão iniciada");
         sessions.onAuthentication(auth, request, response);
         throttle.succeeded(account);
         request.getSession().setAttribute(CurrentAccountFilter.AUTHENTICATED_AT, System.currentTimeMillis());

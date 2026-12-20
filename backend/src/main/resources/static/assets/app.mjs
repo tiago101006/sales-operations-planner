@@ -114,6 +114,7 @@ const routes = [
   ['financeiro', 'Planeamento financeiro', 'chart', internal], ['stocks', 'Stocks e aprovisionamento', 'box', internal], ['capacidade', 'Capacidade', 'layers', internal], ['calendario', 'Calendário', 'calendar', () => true],
   ['alertas', 'Alertas', 'bell', () => true],
   ['equipa', 'Equipa', 'people', () => role(state.user, 'ADMIN')],
+  ['atividade', 'Histórico de atividade', 'calendar', () => true],
   ['conta', 'A minha conta', 'people', () => true],
 ];
 const aliases = { simulador: 'cenarios', lote: 'importacoes', previsao: 'previsoes', backtest: 'backtests', cenario: 'cenarios', revisao: 'cenarios', plano: 'planos', avaliacao: 'monitorizacao', analise: 'monitorizacao' };
@@ -271,6 +272,7 @@ function shell() {
             </button>
             <div class="nav-dropdown" id="profile-links">
               <a href="#/conta" data-nav="conta">A minha conta</a>
+              <a href="#/atividade" data-nav="atividade">Histórico de atividade</a>
               ${role(state.user, 'ADMIN') ? '<a href="#/equipa" data-nav="equipa">Equipa</a>' : ''}
               <button type="button" data-action="logout">Terminar sessão ${icon('logout',16)}</button>
             </div>

@@ -1,3 +1,4 @@
+import { activityView } from './activity.mjs';
 import { executivePanel, selectOverviewPlan } from './executive.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from './bulk.mjs';
 import { financeView } from './finance.mjs';
@@ -449,5 +450,5 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return { atividade: () => activityView(ctx,heading), visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
 }

@@ -802,3 +802,14 @@ test('avisos das reuniões e prazos levam à reunião certa',()=>{
     assert.ok(link.includes('&lt;urgente&gt;'));
   }
 });
+
+test('a atividade agrupa por dia de Lisboa e protege o texto dos registos', async()=>{
+  const {timeline}=await import('../backend/src/main/resources/static/assets/activity.mjs');
+  const item={area:'Cenários',acao:'Quantidade ajustada',referencia:'18',autor:'<Nome>',detalhe:'<script>',anterior:'0',novo:'25'};
+  const html=timeline([{...item,instante:'2026-07-02T00:01:00Z'},{...item,instante:'2026-07-01T23:59:00Z'}]);
+  assert.equal(html.match(/<h3>/g).length,1);
+  assert.match(html,/&lt;Nome&gt;/);
+  assert.match(html,/&lt;script&gt;/);
+  assert.match(html,/href="#\/revisao\/18"/);
+  assert.match(html,/<dd>0<\/dd>/);
+});

@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.catalog;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.util.ArrayList;
 import java.util.Locale;
 import jakarta.persistence.criteria.Predicate;
@@ -35,6 +36,7 @@ public class ProdutoService {
         if (image != null) produto.marcarNovaFoto();
         repository.saveAndFlush(produto);
         if (image != null) savePhoto(produto.getId(), image);
+        Activity.record(jdbc,"Produtos","Produto criado",produto.getId(),produto.getCodigo(),null,summary(produto));
         return dto(produto);
     }
 
@@ -87,6 +89,8 @@ public class ProdutoService {
                 || (request.unidade() != null && !request.unidade().strip().equals(produto.getUnidade()));
         if (identityChanged && repository.usage(id) != 0) { throw conflict("Código e unidade ficam fixos depois de o produto ter dados associados."); }
         if (request.codigo() != null && repository.existsByCodigoAndIdNot(request.codigo(), id)) { throw conflict("Código de produto já existente."); }
+        String before=summary(produto);
+        boolean active=produto.isAtivo();
         produto.update(request.codigo(), request.nome(), request.unidade(), request.ativo());
         if (image != null) {
             savePhoto(id, image);
@@ -95,7 +99,11 @@ public class ProdutoService {
             jdbc.update("DELETE FROM foto_produto WHERE produto_id=?", id);
             produto.limparFoto();
         }
-        return dto(repository.saveAndFlush(produto));
+        repository.saveAndFlush(produto);
+        String action=active==produto.isAtivo() ? "Produto atualizado" : produto.isAtivo() ? "Produto reativado" : "Produto arquivado";
+        if (!before.equals(summary(produto)) || image!=null)
+            Activity.record(jdbc,"Produtos",action,id,produto.getCodigo()+(image==null?"":" · Fotografia atualizada"),before,summary(produto));
+        return dto(produto);
     }
 
     @Transactional
@@ -112,8 +120,14 @@ public class ProdutoService {
             throw conflict("O produto tem histórico associado. Arquiva-o para preservar os dados e os planos.");
         }
         jdbc.update("DELETE FROM foto_produto WHERE produto_id=?", id);
+        Activity.record(jdbc,"Produtos","Produto eliminado",id,produto.getCodigo(),summary(produto),null);
         repository.delete(produto);
         repository.flush();
+    }
+
+    private static String summary(Produto p) {
+        return p.getCodigo()+" · "+p.getNome()+" · "+p.getUnidade()+" · "+(p.isAtivo()?"Ativo":"Arquivado")
+                +(p.temFoto()?" · Com fotografia":"");
     }
 
     public byte[] photo(Long id) {

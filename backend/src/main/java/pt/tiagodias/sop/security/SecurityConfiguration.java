@@ -1,5 +1,6 @@
 package pt.tiagodias.sop.security;
 
+import pt.tiagodias.sop.audit.Activity;
 import java.util.List;
 import org.springframework.http.HttpMethod;
 import jakarta.servlet.DispatcherType;
@@ -48,7 +49,7 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository context, CsrfTokenRepository csrf,
-                                          UtilizadorRepository users, LoginThrottle throttle) throws Exception {
+                                          UtilizadorRepository users, LoginThrottle throttle, org.springframework.jdbc.core.JdbcTemplate db) throws Exception {
         return http
                 .addFilterBefore(new LoginRequestFilter(throttle), CsrfFilter.class)
                 .addFilterBefore(new CurrentAccountFilter(users, context), AuthorizationFilter.class)
@@ -72,6 +73,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/v1/reunioes/**").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/reunioes/*/decisoes", "/api/v1/reunioes/*/tarefas").hasAnyRole("ADMIN","PLANEADOR")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/reunioes/*/tarefas/*").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/atividade", "/api/v1/atividade/exportacao.csv").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/agenda").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/agenda").hasAnyRole("ADMIN","PLANEADOR")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/agenda/*").hasAnyRole("ADMIN","PLANEADOR")
@@ -117,7 +119,11 @@ public class SecurityConfiguration {
                         .accessDeniedHandler((req, res, ex) -> SecurityErrors.write(res, 403, "ACCESS_DENIED", "Acesso recusado ou token CSRF inválido.")))
                 .logout(logout -> logout.logoutUrl("/api/v1/auth/logout")
                         .invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(204)))
+                        .logoutSuccessHandler((req, res, auth) -> {
+                            if (auth!=null) users.findByEmail(auth.getName()).ifPresent(user ->
+                                    Activity.account(db,user.getId(),"Sessão terminada"));
+                            res.setStatus(204);
+                        }))
                 .build();
     }
 }

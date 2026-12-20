@@ -1529,3 +1529,27 @@ test('reunião S&OP com decisão, tarefa, acompanhamento e ata', async ({page})=
   await page.getByLabel('Pesquisar reuniões, decisões ou tarefas').fill('fornecedor');
   await expect(page.locator('.meeting-summary')).toContainText('Revisão mensal de vendas');
 });
+
+test('histórico da equipa permite pesquisar, consultar e exportar a atividade',async ({page})=>{
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  await profileButton(page).hover();
+  await page.getByRole('link',{name:'Histórico de atividade'}).click();
+  const view=page.locator('.activity');
+  await expect(view.locator('[name=autor]')).toBeVisible();
+  await view.locator('[name=area]').selectOption('Conta');
+  await view.locator('[name=q]').fill('Sessão iniciada');
+  await view.getByRole('button',{name:'Pesquisar',exact:true}).click();
+  const first=view.locator('.activity-entry').first();
+  await expect(first).toContainText('Sessão iniciada');
+  await first.locator('summary').click();
+  await expect(first.locator('.activity-detail')).toContainText('Utilizador #');
+  const download=page.waitForEvent('download');
+  await view.locator('[data-export]').click();
+  const csv=await readFile(await (await download).path(),'utf8');
+  expect(csv).toContain('Sessão iniciada');
+  expect(csv).not.toContain('Sessão terminada');
+  expect(csv).not.toContain(password);
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
