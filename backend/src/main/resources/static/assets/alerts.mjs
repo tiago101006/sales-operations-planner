@@ -63,7 +63,15 @@ export async function latestAlertSummary(api) {
   if (!latest) return '';
   const { alerts } = await evaluate(api, latest);
   const urgent = alerts.filter(a => a.level === 0).length;
-  return `Avaliação #${latest.id} · ${alerts.length} ${alerts.length === 1 ? 'alerta' : 'alertas'}${urgent ? ' (' + urgent + (urgent === 1 ? ' crítico)' : ' críticos)') : ''}`;
+  return `Avaliação #${latest.id} · ${occurrenceCount(alerts)}${urgent ? ' (' + urgent + (urgent === 1 ? ' crítico)' : ' críticos)') : ''}`;
+}
+
+export function occurrenceCount(items) {
+  const good = items.filter(item => item.level === 3).length;
+  const problems = items.length - good;
+  const count = problems === 1 ? '1 alerta' : problems + ' alertas';
+  const gains = good === 1 ? '1 melhoria' : good + ' melhorias';
+  return good ? (problems ? count + ' e ' + gains : gains) : count;
 }
 
 function row(item) {
@@ -99,7 +107,7 @@ export async function alertCenter(api, id, header) {
     <div class="alert-levels" role="group" aria-label="Prioridade">${['Todos','Críticos','Atenção','A acompanhar','Melhorias'].map((label,i) =>
       `<button type="button" aria-pressed="${!i}">${label}<strong></strong></button>`).join('')}</div>
     ${reports.some(r => r.incomplete) ? '<p class="alert-note">Há produtos sem dados para avaliar a rutura ou o excesso de stock.</p>' : ''}
-    <div class="alert-tools"><span role="status"></span><details><summary>Critérios dos alertas</summary>
+    <div class="alert-tools"><span role="status"></span><button type="button" class="btn link small" data-reset-alerts hidden>Limpar filtros</button><details><summary>Critérios dos alertas</summary>
       <p>A rutura é crítica a partir de ${limits.critical}% dos dias com procura sem stock. A partir de ${limits.warning}% exige atenção. Abaixo desse valor fica em acompanhamento se tiver ocorrido. O excesso considera os valores acima do limite de stock. Ambos refletem o período avaliado.</p>
       <p>Um MAPE aprovado de pelo menos ${limits.mape}% indica erro elevado. Qualquer aumento do MAE indica um ajuste desfavorável. Uma redução de pelo menos ${limits.improvement}% em ${limits.sample} ou mais meses comparáveis conta como melhoria.</p>
       <p>A cobertura é insuficiente se faltar pelo menos um mês para comparar o plano com a procura real.</p>
@@ -115,7 +123,21 @@ function mountAlerts(root, alerts) {
   const buttons = [...root.querySelectorAll('.alert-levels button')];
   const type = find('[data-kind-filter]'), search = find('input');
   const pages = find('.alert-pages'), [prev, next] = pages.querySelectorAll('button');
-  let level = -1;
+  const [path, query] = location.hash.split('?');
+  const params = new URLSearchParams(query);
+  const index = Number(params.get('nivel') ?? -1);
+  let level = Number.isInteger(index) && index >= 0 && index < levels.length ? index : -1;
+  if (Object.hasOwn(kinds, params.get('tipo'))) type.value = params.get('tipo');
+  search.value = params.get('busca') || '';
+  const reset = find('[data-reset-alerts]');
+  const saved = history.state?.alertPosition;
+  find('[data-list]').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    history.replaceState({...history.state, alertPosition:{
+      y:window.scrollY, row:[...root.querySelectorAll('[data-list] a')].indexOf(link)
+    }}, '');
+  });
   const size = 10;
   function show(page = 0) {
     const code = search.value.trim().toLowerCase();
@@ -126,7 +148,16 @@ function mountAlerts(root, alerts) {
     });
     const filtered = matches.filter(a => level < 0 || a.level === level);
     const total = filtered.length;
-    find('[role=status]').textContent = total === 1 ? '1 alerta' : total + ' alertas';
+    page = Math.max(0,Math.min(Math.ceil(total / size)-1, page));
+    find('[role=status]').textContent = occurrenceCount(filtered);
+    reset.hidden = !type.value && !search.value && level === -1;
+    const fields = {nivel:level === -1 ? '' : String(level), tipo:type.value, busca:search.value, pagina:page ? page+1 : ''};
+    for (const [key,value] of Object.entries(fields)) {
+      if (value) params.set(key,value);
+      else params.delete(key);
+    }
+    history.replaceState({...history.state, alertPosition:null}, '',path+(params.size?'?'+params:''));
+
     find('[data-list]').innerHTML = total ? filtered.slice(page * size, (page + 1) * size).map(row).join('')
       : empty(alerts.length ? 'Sem alertas para estes filtros' : 'Sem alertas nos dados disponíveis');
     pages.hidden = total <= size;
@@ -143,5 +174,16 @@ function mountAlerts(root, alerts) {
   find('[data-scope]').onchange = e => { location.hash = '/alertas' + (e.target.value ? '/' + e.target.value : ''); };
   buttons.forEach((b,i) => { b.onclick = () => { level = i - 1; show(); }; });
   search.oninput = type.onchange = () => show();
-  show();
+  reset.onclick = () => {
+    type.value = search.value = '';
+    level = -1;
+    show();
+    buttons[0].focus();
+  };
+  show((Number.parseInt(params.get('pagina'),10) || 1)-1);
+  if (saved) requestAnimationFrame(() => {
+    if (!root.isConnected) return;
+    root.querySelectorAll('[data-list] a')[saved.row]?.focus({preventScroll:true});
+    window.scrollTo({top:saved.y,behavior:'instant'});
+  });
 }

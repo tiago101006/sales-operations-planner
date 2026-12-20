@@ -118,14 +118,7 @@ function projected(id, rows, snapshots) {
   return {html,priority,totals,scope};
 }
 
-export function selectOverviewPlan(plans, requested, preferences = {}) {
-  for (const id of [requested, preferences.favorito, preferences.ultimo]) {
-    if (id == null) continue;
-    const match = plans.find(p => String(p.id) === String(id));
-    if (match) return match;
-  }
-  return plans[0];
-}
+export { selectOverviewPlan } from './planning-context.mjs';
 
 function planPicker(plans, plan, favorite) {
   const active = String(plan.id) === String(favorite);

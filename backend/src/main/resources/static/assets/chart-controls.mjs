@@ -112,7 +112,8 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
         selection.onSelect = () => sync(true);
         const plot = root.querySelector('.month-canvas');
         if (!plot) return;
-        if (observer) observer.observe(plot);
+        if (changed) plot.classList.add('in-view', 'updated');
+        else if (observer) observer.observe(plot);
         else plot.classList.add('in-view');
       };
       mountPlot();

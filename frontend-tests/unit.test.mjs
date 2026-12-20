@@ -829,3 +829,26 @@ test('ABC/XYZ cruza prioridades, classes parciais e pesquisa sem acentos',()=>{
   assert.deepEqual(subset(rows,'AY','agua'),[rows[0]]);
   assert.deepEqual(subset(rows,'Z'),rows.slice(1));
 });
+
+test('uma ligação explícita tem prioridade sobre o plano ativo e o favorito',async()=>{
+  const {workingPlan,planLabel}=await import('../backend/src/main/resources/static/assets/planning-context.mjs');
+  const plans=[{id:'3'},{id:'4'},{id:'5',periodoInicio:'2025-01',periodoFim:'2025-12'}];
+  let warning, preferences=0;
+  const ctx={state:{activePlan:'5'},api:{get:async()=>{preferences++;return {favorito:'4'};}},planUnavailable:p=>{warning=p.id;}};
+  assert.equal((await workingPlan(ctx,plans,'3')).id,'3');
+  assert.equal(planLabel(await workingPlan(ctx,plans)),'Plano #5 · jan a dez 2025');
+  assert.equal(preferences,0);
+  ctx.state.activePlan='999';
+  assert.equal((await workingPlan(ctx,plans)).id,'4');
+  assert.equal(warning,'4');
+  await assert.rejects(workingPlan(ctx,plans,'123'),/não está disponível/);
+  assert.equal(await workingPlan(ctx,[]),undefined);
+});
+
+test('o resumo de alertas distingue melhorias e trata o singular',async()=>{
+  const {occurrenceCount}=await import('../backend/src/main/resources/static/assets/alerts.mjs');
+  assert.equal(occurrenceCount([]),'0 alertas');
+  assert.equal(occurrenceCount([{level:3}]),'1 melhoria');
+  assert.equal(occurrenceCount([{level:0},{level:3}]),'1 alerta e 1 melhoria');
+  assert.equal(occurrenceCount([{level:1},{level:2},{level:3},{level:3}]),'2 alertas e 2 melhorias');
+});

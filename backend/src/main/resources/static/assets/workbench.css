@@ -712,3 +712,23 @@ select[aria-expanded=true]{border-color:var(--caret);background-position:right 1
   .picker-options:popover-open{animation:plan-open .15s ease-out}
   @keyframes plan-open{from{opacity:0;transform:translateY(-4px)}}
 }
+@media screen and (prefers-reduced-motion:no-preference){
+ .month-canvas.in-view.updated .chart-lines{animation:dim .16s ease-out}
+ .chart-view:has(.month-canvas.updated) .result-ribbon h1{animation:none}
+}
+
+#pending-queue{scroll-margin-top:24px}
+#pending-queue:focus-visible{outline-offset:6px}
+.result-ribbon .result-scope{color:var(--leaf);font-weight:650;font-size:1rem;margin:0 0 12px;overflow-wrap:anywhere}
+.plan-choices{position:fixed;inset:auto;margin:0;width:min(232px,100vw - 24px);max-height:70dvh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px;box-shadow:0 12px 30px rgb(var(--shadow) / .16)}
+.plan-choices:popover-open{display:grid;gap:5px}
+.plan-choices .btn{width:100%;border:0;justify-content:flex-start;background:none;color:var(--ink)}
+.plan-choices .btn:is(:focus-visible,:hover){background:var(--wash);color:var(--green)}
+.plan-actions:has(:popover-open)>button{color:var(--green);border-color:var(--green);background:var(--tint)}
+@media(max-width:600px){
+ .page-heading>.actions:has(.plan-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ .plan-actions>button{width:100%}
+ .page-heading>.actions:has(.plan-actions) .btn{padding-inline:7px;white-space:normal;line-height:1.25}
+}
+.plan-actions>button svg{transform:rotate(90deg)}
+.plan-actions:has(:popover-open)>button svg{transform:rotate(-90deg)}

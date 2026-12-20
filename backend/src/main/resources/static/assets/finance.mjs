@@ -1,3 +1,4 @@
+import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc,empty,date,month,monthRange,summaryNumber} from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
@@ -62,13 +63,13 @@ export function forecastCosts(rows,budget,policies=new Map(),capacity=null,chang
 }
 
 const field=(key,label,value,step='0.01',optional=false)=>`<label>${label}<input type="number" data-amount="${key}" min="0" max="1000000000" step="${step}" value="${value??''}" ${optional?'placeholder="Sem limite"':'required'}></label>`;
-const slider=(key,label)=>`<label class="sim-slider">${label}<output>0%</output><input type="range" min="-100" max="100" step="1" value="0" data-shift-cost="${key}"></label>`;
+const slider=(key,label)=>`<div class="sim-slider"><label for="shift-${key}">${label}</label><output for="shift-${key}">0%</output><input id="shift-${key}" type="range" aria-valuetext="0%" min="-100" max="100" step="1" value="0" data-shift-cost="${key}"></div>`;
 const table=(headers,body)=>`<table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
 const row=(label,cells,style='')=>`<tr class="${style}"><th>${esc(label)}</th>${cells.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`;
 
 export async function financeView(ctx,id,heading) {
   const plans=await ctx.api.all('/planos');
-  const plan=id?plans.find(p=>String(p.id)===id):plans[0];
+  const plan = await workingPlan(ctx, plans, id);
   const title=heading('','Planeamento financeiro','',plan?`<a class="btn" href="#/plano/${plan.id}">Ver plano</a>
     <button class="btn" data-fin-csv>Descarregar CSV</button><button class="btn" data-fin-print>Imprimir / PDF</button>`:'');
   if(!plan) return title+empty('Sem plano disponível','Escolhe um plano publicado para estimar os custos.');
@@ -82,7 +83,7 @@ export async function financeView(ctx,id,heading) {
   const data=snapshot.parametros||example;
   const html=`<section class="finance">${title}
     <div class="sim-source">
-      <label>Plano<select data-fin-plan>${plans.map(p=>`<option value="${p.id}" ${p.id===plan.id?'selected':''}>Plano #${p.id} · Revisão #${p.revisaoId}</option>`).join('')}</select></label>
+      <label>Plano<select data-fin-plan>${plans.map(p=>`<option value="${p.id}" ${p.id===plan.id?'selected':''}>${esc(planLabel(p))}</option>`).join('')}</select></label>
       <span data-fin-state role="status"></span>
       <button class="btn" data-fin-edit>Editar preços e custos</button>
     </div>
@@ -103,7 +104,7 @@ export async function financeView(ctx,id,heading) {
       </section>
     </div>
     <section class="cap-section"><h2>Comparar resultados</h2>
-      <div class="stock-table" data-fin-compare></div>
+      <p data-fin-source></p><div class="stock-table" data-fin-compare></div>
       <p data-fin-coverage></p>
       <div class="actions"><a href="#/stocks/${plan.id}">Stocks e aprovisionamento</a><a href="#/capacidade/${plan.id}">Capacidade produtiva</a></div>
     </section>
@@ -111,7 +112,7 @@ export async function financeView(ctx,id,heading) {
       <p data-fin-months-note></p><div class="stock-table" data-fin-months></div><div class="fin-paper"></div>
     </section>
     <section class="cap-section fin-editor">
-      <div class="sim-title"><h2>Orçamento e preços</h2><div class="actions">
+      <div class="sim-title"><h2>Orçamento e preços</h2><div class="actions"><span data-edit-state></span>
         <button class="btn" data-fin-undo>Repor valores</button>
         ${ctx.writer()?'<button class="btn primary" data-fin-save>Guardar orçamento</button>':''}</div></div>
       <p>Valores em euros sem IVA. Os custos fixos são mensais e abrangem todo o plano.</p>
@@ -145,6 +146,10 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   const search=find('[data-fin-search]'), feedback=find('[data-fin-feedback]'), save=find('[data-fin-save]');
   const chart={hidden:new Set()};
   let budget=structuredClone(snapshot.parametros||example),dirty=false,page=0,current,approved,base;
+  ctx.edits?.watch(()=>dirty || !!editor.querySelector('[data-pending]'));
+  editor.addEventListener('input',e=>{
+    if(e.target.matches('[data-amount]')) e.target.toggleAttribute('data-pending',e.target.value!==e.target.defaultValue);
+  });
   const report=text=>{feedback.textContent=text;};
   const bulk=mountBulk(editor,(ids,values,description)=>{
     const selected=new Set(ids);
@@ -187,6 +192,10 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   function shiftsValue() {
     return Object.fromEntries(shifts.map(input=>[input.dataset.shiftCost,Number(input.value)]));
   }
+  function priceSource() {
+    if(!snapshot.parametros) return dirty?'Preços de exemplo em edição · por guardar':'Estimativa com preços de exemplo';
+    return dirty?'Orçamento em edição · por guardar':'Orçamento guardado · versão '+snapshot.versao;
+  }
   function calculate(refresh=true) {
     const changes=shiftsValue();
     const calc=options=>forecastCosts(lines,budget,policies,capacity.configuracao,options);
@@ -208,10 +217,14 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     }
     const {months,totals:t}=current;
     const period=monthRange(months[0].period,months.at(-1).period);
-    const source=dirty?(snapshot.parametros?'Orçamento por guardar':'Exemplo em edição · confirma os valores'):snapshot.parametros?`Versão ${snapshot.versao} · ${snapshot.autor} · ${date(snapshot.atualizadoEm)}`:'Valores de exemplo · confirma os preços e custos';
-    find('[data-fin-state]').textContent=source;
+    const source=priceSource();
+    find('[data-edit-state]').textContent=dirty?'Alterações por guardar':'';
+    find('[data-fin-source]').textContent=source;
+    root.classList.toggle('fin-provisional',dirty || !snapshot.parametros);
+    find('[data-fin-state]').textContent=snapshot.parametros && !dirty
+      ? source+' · '+snapshot.autor+' · '+date(snapshot.atualizadoEm) : source;
     if(save) save.disabled=!dirty && !!snapshot.parametros;
-    const title=simulation?'Simulação':'Plano aprovado';
+    const title=simulation?'Simulação':snapshot.parametros && !dirty?'Previsão financeira':'Estimativa financeira';
     find('[data-fin-title]').textContent=title+' · '+period;
     const note=`Plano #${plan.id} · EUR sem IVA · ${source}`+(simulation?` · Quantidades ${changes.volume}% / Preços ${changes.price}% / Custos unitários ${changes.cost}%`:'');
     find('[data-fin-note]').textContent=note;
@@ -219,11 +232,12 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     find('.sim-metrics').innerHTML=metric('Vendas previstas',money(t.sales))+metric('Custos totais',money(t.cost))+
       metric('Resultado estimado',money(t.net),t.net<0?'sim-bad':'sim-good')+metric('Margem',pct(margin(t)));
     const plot=find('[data-fin-chart]');
+    if(refresh || !simulation) chart.scale=null;
     plot.innerHTML=lineChart(months.map(m=>m.period),[
       {name:'Vendas',values:months.map(m=>m.sales/100)},
       {name:'Custos',values:months.map(m=>m.cost/100)},
       {name:'Resultado',values:months.map(m=>m.net/100)}
-    ],'Previsão mensal em euros');
+    ],'Previsão mensal em euros',{axis:chart});
     mountMonthChart(plot,chart);
     const limit=budget.limite==null?null:cents(budget.limite);
     const over=months.filter(m=>limit!=null && m.cost>limit);
@@ -240,14 +254,14 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     ].filter(Boolean).join(' ');
     const summary=(name,{totals:m})=>row(name,[money(m.sales),money(m.cost),money(m.net),pct(margin(m))]);
     find('[data-fin-compare]').innerHTML=table(['Referência','Vendas','Custos','Resultado','Margem'],
-      summary('Previsão base',base)+summary('Plano aprovado',approved)+(simulation?summary('Simulação',current):''));
+      summary('Previsão base',base)+summary('Quantidades aprovadas',approved)+(simulation?summary('Simulação',current):''));
     const coverage=`Armazenagem e encomendas com dados para ${current.covered} de ${lines.length} combinações de produto e mês. ${capacity.configuracao?
       'Capacidade utilizada: '+capacity.nome+' (versão '+capacity.versao+').':'Sem capacidade guardada. Horas extra excluídas.'}`;
     find('[data-fin-coverage]').textContent=coverage;
     if(current.covered<lines.length || !capacity.configuracao) {
       advice.textContent+=' Estimativa parcial. Consulta a cobertura dos custos abaixo.';
     }
-    find('[data-fin-months-note]').textContent=title+' · Plano #'+plan.id+' · '+period+(limit==null?'':' · Limite mensal de '+money(limit));
+    find('[data-fin-months-note]').textContent=source+(simulation?' · Simulação':'')+' · Plano #'+plan.id+' · '+period+(limit==null?'':' · Limite mensal de '+money(limit));
     find('[data-fin-months]').innerHTML=table(['Mês',...labels],months.map(m=>row(month(m.period),columns.map(k=>money(m[k])),over.includes(m)?'fin-over':'')).join('')+
       row('Total',columns.map(k=>money(t[k])),'fin-total'));
     const printTable=keys=>{
@@ -261,6 +275,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     contribution();
   }
   function valid() {
+    if(frame) refreshSimulation();
     const invalid=editor.querySelector('[data-amount]:invalid');
     if(invalid) {invalid.reportValidity();return false;}
     return !!current;
@@ -268,6 +283,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   editor.addEventListener('change',e=>{
     const f=e.target, key=f.dataset.amount;
     if(!key) return;
+    e.target.removeAttribute('data-pending');
     const sku=f.closest('[data-sku]')?.dataset.sku;
     const dest=sku?budget.produtos[sku]:budget;
     if(!f.checkValidity()) {
@@ -284,23 +300,39 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   find('[data-fin-prev]').onclick=()=>{page--;showProducts();search.focus();};
   find('[data-fin-next]').onclick=()=>{page++;showProducts();search.focus();};
   find('[data-fin-edit]').onclick=()=>find('[data-amount=fixos]').focus();
-  for(const slider of shifts) slider.oninput=()=>{
-    slider.previousElementSibling.textContent=slider.value+'%';
+  function updateShift(slider) {
+    const text=slider.value+'%';
+    slider.previousElementSibling.textContent=text;
+    slider.setAttribute('aria-valuetext',text);
+  }
+  let frame;
+  function refreshSimulation() {
+    cancelAnimationFrame(frame);
+    frame=null;
     calculate(false);
-  };
+  }
+  for(const slider of shifts) {
+    slider.oninput=()=>{
+      updateShift(slider);
+      if(!frame) frame=requestAnimationFrame(refreshSimulation);
+    };
+    slider.onchange=()=>{if(frame) refreshSimulation();};
+  }
   find('[data-fin-clear]').onclick=()=>{
-    for(const slider of shifts) {slider.value=0;slider.previousElementSibling.textContent='0%';}
-    calculate(false);
+    for(const slider of shifts) {slider.value=0;updateShift(slider);}
+    refreshSimulation();
   };
   find('[data-fin-plan]').onchange=e=>{
-    if(dirty && !confirm('Mudar de plano sem guardar o orçamento?')) {e.target.value=plan.id;return;}
-    location.hash='/financeiro/'+e.target.value;
+    ctx.edits.change('/financeiro/'+e.target.value,()=>{e.target.value=plan.id;});
   };
   find('[data-fin-undo]').onclick=()=>{
     if(dirty && !confirm('Descartar as alterações ao orçamento?')) return;
     bulk.reset();
     budget=structuredClone(snapshot.parametros||example);
-    root.querySelectorAll('.fin-fields input').forEach(f=>f.value=budget[f.dataset.amount]??'');
+    root.querySelectorAll('.fin-fields input').forEach(f=>{
+      f.value=budget[f.dataset.amount]??'';
+      f.removeAttribute('data-pending');
+    });
     dirty=false;
     report('');
     showProducts();
@@ -323,7 +355,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   find('[data-fin-csv]').onclick=()=>{
     if(!valid()) return;
     const data=[['Plano','Orçamento','Moeda','Mês',...labels,'Limite mensal','Variação da quantidade (%)','Variação do preço (%)','Variação do custo unitário (%)'],
-      ...current.months.map(m=>[plan.id,!snapshot.parametros?'Exemplo':dirty?'Por guardar':'Versão '+snapshot.versao,'EUR',m.period,...columns.map(k=>(m[k]/100).toFixed(2).replace('.',',')),
+      ...current.months.map(m=>[plan.id,priceSource()+(Object.values(shiftsValue()).some(Boolean)?' · Simulação':''),'EUR',m.period,...columns.map(k=>(m[k]/100).toFixed(2).replace('.',',')),
         budget.limite==null?'':String(budget.limite).replace('.',','),...Object.values(shiftsValue())])];
     const csv=data.map(line=>line.join(';')).join('\r\n');
     ctx.api.saveFile(new Response('\ufeff'+csv,{headers:{'Content-Type':'text/csv;charset=utf-8'}}),'NexoPlan-financeiro-'+plan.id+'.csv');

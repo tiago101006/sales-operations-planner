@@ -1,3 +1,5 @@
+import { compactTable } from './compact-tables.mjs';
+
 // Columns supported by the paginated queries. A null entry is never sortable.
 const ordersByTable = {
   products: ['codigo', 'unidade', 'ativo'],
@@ -93,7 +95,7 @@ export function mountTables(main, orders, period) {
       toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
     });
   }
-  main.querySelectorAll('.table-wrap, .monthly-scroll').forEach((wrap, index) => {
+  main.querySelectorAll('.table-wrap, .monthly-scroll, .stock-table').forEach((wrap, index) => {
     // Linked tables are remounted with their chart on product/range changes.
     const chart = wrap.closest('[data-chart-view]');
     if (chart && chart !== main) return;
@@ -101,6 +103,8 @@ export function mountTables(main, orders, period) {
     const key = panel?.querySelector('[data-search-key]')?.dataset.searchKey ||
       (panel?.querySelector('#product-search') ? 'products' : '');
     const table = wrap.querySelector('table');
+    if (!table?.tHead) return;
+    compactTable(wrap, key, observers);
     const headers = [...table.tHead.rows[0].cells];
     const labels = headers.map(h => h.textContent.trim());
     if (layouts[key]) {
@@ -118,7 +122,7 @@ export function mountTables(main, orders, period) {
         if (scrollable) {
           wrap.tabIndex = 0;
           wrap.setAttribute('role', 'region');
-          wrap.setAttribute('aria-label', panel?.querySelector('h2')?.textContent || wrap.closest('.month-detail')?.querySelector('h2')?.textContent || 'Dados da tabela');
+          wrap.setAttribute('aria-label', panel?.querySelector('h2')?.textContent || wrap.closest('.cap-section')?.querySelector('h2')?.textContent || wrap.closest('.month-detail')?.querySelector('h2')?.textContent || 'Dados da tabela');
         } else {
           wrap.removeAttribute('tabindex');
           wrap.removeAttribute('role');

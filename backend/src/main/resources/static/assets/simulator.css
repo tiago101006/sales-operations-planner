@@ -8,7 +8,7 @@
 .sim-controls p,.sim-save p,.sim-risk p,.sim-cost div{color:var(--muted);font-size:14px;margin:6px 0 0}
 .sim-controls details{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule);font-size:14px}
 .sim-controls summary{cursor:pointer;color:var(--green)}
-.sim-controls label.sim-slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;margin:18px 0 0;font-size:15px}
+.sim-controls .sim-slider{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;margin:18px 0 0;font-size:15px}
 .sim-slider output{color:var(--green);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .sim-controls input[type=range]{grid-column:1/-1;min-height:32px;margin:0;padding:0;accent-color:var(--primary);cursor:pointer;background:none;border:0}
 .sim-title{justify-content:space-between}
@@ -45,7 +45,7 @@
 @media(max-width:560px){
  .sim-metrics{grid-template-columns:1fr 1fr}
  .sim-controls{grid-template-columns:minmax(0,1fr)}
- .sim-controls label.sim-slider{margin-top:8px}
+ .sim-controls .sim-slider{margin-top:8px}
  .sim-source label{display:grid;width:100%;gap:6px;white-space:normal;grid-template-columns:minmax(0,1fr)}
  .sim-tabs button{font-size:13px;padding:8px}
  .sim-source{gap:8px;font-size:13px}

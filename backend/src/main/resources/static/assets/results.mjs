@@ -33,12 +33,12 @@ function resultsHeader(a, id, groups, selected, m, range, alertCount) {
   const options = groups.map(g => `<option value="${esc(g.produtoId)}" ${selected === g ? 'selected' : ''}>${esc(g.produto)} · ${esc(g.unidade)}</option>`).join('');
   const coverage = m && known(m.coberturaPercentagem) ? formatPct(Number(m.coberturaPercentagem)) : 'Indisponível';
   return `<header class="result-ribbon">
-    <div><h1 aria-live="polite">${conclusion(m)}</h1>
+    <div><div class="result-scope" id="assessment-scope">${selected ? esc(selected.produto)+' · ' : ''}${esc(range)}</div>
+      <h1 aria-live="polite" aria-describedby="assessment-scope">${conclusion(m)}</h1>
       <div class="result-controls">
         <a data-chart-detail="planLines" href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>
         <a href="#/monitorizacao" title="Voltar à monitorização">Avaliação #${esc(id)}</a>
         <a href="#/alertas/${esc(id)}" title="Todos os produtos da avaliação">Alertas · ${alertCount}</a>
-        <span>${icon('calendar', 17)} ${esc(range)}</span>
         ${options ? `<label>${icon('box',17)}<select name="monitorProduct" aria-label="Produto / unidade">${options}</select></label>` : ''}
       </div>
     </div>
@@ -87,7 +87,7 @@ function monthly(points, m) {
 export function resultSummary(a, id, groups, initial, rows, operations, charts = createChartControls(), context = () => '', horizon = () => '') {
   const ai = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 1v6m-3-3h6m-2 13v4m-2-2h4"/></svg>';
   const statistic = (selected, name, value, units = false) => `<div><dt>${name}</dt><dd>${value}${units && value !== 'Indisponível' ? ` <small>${esc(selected?.unidade)}</small>` : ''}</dd></div>`;
-  const alertCount = buildAlerts(a, groups, Array.isArray(operations) ? operations : operations ? [operations] : []).length;
+  const alertCount = buildAlerts(a, groups, Array.isArray(operations) ? operations : operations ? [operations] : []).filter(item => item.level !== 3).length;
   const fullRange = monthRange(a.periodoInicio, a.periodoFim);
   return charts.render('assessment-' + id, rows, ({ first, points, control, count, size }) => {
     const selected = groups.find(g => String(g.produtoId) === String(first?.produtoId)) || initial;

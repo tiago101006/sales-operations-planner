@@ -80,7 +80,13 @@ export function createViews(ctx) {
       plans.totalPages > 1 ? api.all('/planos') : plans.items,
       api.get('/planos/preferencias').catch(() => ({}))
     ]);
-    return {options, plan: selectOverviewPlan(options, state.overviewPlan, preferences), favorite: preferences.favorito};
+    const requested = state.overviewPlan || state.activePlan;
+    const plan = selectOverviewPlan(options, requested, preferences);
+    if (plan) {
+      ctx.usePlan?.(plan.id);
+      if (requested && String(plan.id) !== String(requested)) ctx.planUnavailable?.(plan);
+    }
+    return {options, plan, favorite: preferences.favorito};
   }
 
   async function overviewIndicators(plans) {
@@ -93,11 +99,14 @@ export function createViews(ctx) {
       page('pendingRevisions', '/revisoes?estado=EM_REVISAO'), api.get('/revisoes?estado=DEVOLVIDA&size=1'),
       api.get('/revisoes?estado=APROVADA&size=1'), api.get('/planos?size=5'),
     ]);
+    const total = Number(pending.totalElements);
+    const action = total
+      ? b((total === 1 ? 'Ver 1 revisão pendente' : 'Ver ' + total + ' revisões pendentes') + icon('arrow',16), 'pending-queue')
+      : '<a class="btn" href="#/planos">Consultar planos ' + icon('arrow',16) + '</a>';
     return `<div class="workbench">` + heading('', 'Centro de aprovações', '', b(icon('refresh', 15) + 'Atualizar fila', 'refresh')) + await cycle +
-      hero(pending.totalElements ? 'Revisões<br>por decidir.' : 'A fila está em dia.', 'Analisa os pressupostos e os ajustes antes de publicar.', '<a class="btn" href="#/planos">Consultar planos ' + icon('arrow', 16) + '</a>', pending.totalElements, pending.totalElements === 1 ? 'revisão na fila' : 'revisões na fila') +
+      hero(pending.totalElements ? 'Revisões<br>por decidir.' : 'A fila está em dia.', 'Analisa os pressupostos e os ajustes antes de publicar.', action, pending.totalElements, pending.totalElements === 1 ? 'revisão na fila' : 'revisões na fila') +
       workSummary([['A aguardar aprovação', pending.totalElements], ['Devolvidas', returned.totalElements, 'copper'], ['Aprovadas', approved.totalElements], ['Planos publicados', plans.totalElements]]) +
-      await overviewIndicators(plans) +
-      `<div class="overview-columns"><div>${panel('Revisões à espera de decisão', 'Mais antigas primeiro · toda a equipa', revisionRows(pending, true) + pager(pending, 'pendingRevisions'))}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}${overviewHelp('O que posso aprovar?', 'Não podes decidir sobre revisões que criaste ou que incluam ajustes teus.')}</aside></div></div>`;
+      `<div class="overview-columns"><div id="pending-queue" tabindex="-1">${panel('Revisões à espera de decisão', 'Mais antigas primeiro · toda a equipa', revisionRows(pending, true) + pager(pending, 'pendingRevisions'))}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}${overviewHelp('O que posso aprovar?', 'Não podes decidir sobre revisões que criaste ou que incluam ajustes teus.')}</aside></div>` + await overviewIndicators(plans) + '</div>';
   }
 
   async function planningOverview(cycle) {
@@ -283,7 +292,7 @@ export function createViews(ctx) {
   }
 
   function simulatePlan(id) {
-    return simulator(api, id, writer(), back('cenarios', 'Cenários') + heading('', 'Simulador de cenários', ''));
+    return simulator(api, id, writer(), back('cenarios', 'Cenários') + heading('', 'Simulador de cenários', ''), ctx);
   }
   async function scenarios(params) {
     const executions = (await api.all('/execucoes-previsao')).filter(e => e.estado === 'CONCLUIDA' && e.totalLinhas > 0);
@@ -374,7 +383,17 @@ export function createViews(ctx) {
   }
   async function plan(id, params) {
     const [p, lines] = await Promise.all([api.get(`/planos/${id}`), detailLines('planLines', `/planos/${id}/linhas`, params)]);
-    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', (ctx.internal() ? `<a class="btn" href="#/financeiro/${esc(id)}">Orçamento</a><a class="btn" href="#/stocks/${esc(id)}">Stocks</a><a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a><a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '') + pdfButton('planos',id) + b('Descarregar CSV', 'download', `data-id="${esc(id)}"`, 'primary') + (writer() ? b('Criar avaliação', 'dialog', `data-kind="assessment" data-plan="${esc(id)}"`) : '')) +
+    const menu = (key, text, items) => `<div class="plan-actions">
+      <button type="button" class="btn" popovertarget="plan-${key}">${text} ${icon('chevron',15)}</button>
+      <div id="plan-${key}" class="plan-choices" popover="auto">${items}</div></div>`;
+    const operations = ctx.internal() ? menu('operations','Operações',
+      `<a class="btn" href="#/financeiro/${esc(id)}">Orçamento</a>
+       <a class="btn" href="#/stocks/${esc(id)}">Stocks</a>
+       <a class="btn" href="#/capacidade/${esc(id)}">Capacidade produtiva</a>`) : '';
+    const formats = menu('exports','Exportar',pdfButton('planos',id) + b('Descarregar CSV','download',`data-id="${esc(id)}"`));
+    const simulate = ctx.internal() ? `<a class="btn" href="#/simulador/${esc(id)}">Simular plano</a>` : '';
+    const assess = writer() ? b('Criar avaliação','dialog',`data-kind="assessment" data-plan="${esc(id)}"`,'primary') : '';
+    return back('planos', 'Planos publicados') + heading('', 'Plano aprovado #' + esc(id), '', operations + formats + simulate + assess) +
       panel('Informação de aprovação', '', meta([['Revisão', '#' + esc(p.revisaoId)], ['Cenário', '#' + esc(p.cenarioId)], ['Aprovado por', 'Utilizador #' + esc(p.aprovadoPor)], ['Aprovação', esc(date(p.aprovadoEm))], ['Publicação', esc(date(p.publicadoEm))]])) +
       selectionNotice(lines) + panel('Quantidades publicadas', 'O CSV inclui todas as páginas.', table(['Produto', 'Mês', 'Unidade', 'Previsão base', 'Quantidade aprovada'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.unidade), q(l.quantidadeBase), `<strong class="num">${q(l.quantidade)}</strong>`])) + pager(lines, 'planLines'));
   }

@@ -265,3 +265,35 @@ th[aria-sort=ascending] .column-sort::after{transform:translateY(2px) rotate(225
  .fin-item .bulk-id{grid-column:1/-1}
  .bulk-choice{gap:6px}
 }
+
+.leave-editor{width:min(480px,94vw)}
+.leave-body{padding:22px 24px}
+.leave-body .form-actions{margin-top:20px}
+.leave-body [data-leave]{color:var(--bad)}
+
+.table-preview,.section-links{display:none}
+@media screen and (max-width:900px){
+ .section-links{position:sticky;top:0;display:flex;align-items:center;justify-content:space-around;z-index:5;gap:4px;padding-block:5px;margin-bottom:12px;border-block:1px solid var(--line);background:var(--bg)}
+ .section-links button{color:var(--green);font-size:clamp(12px,3.55vw,14px);font-weight:650;min-height:38px;min-width:0;overflow-wrap:anywhere}
+ .section-target{scroll-margin-top:66px}
+ .table-preview{display:grid;gap:10px;margin-block:12px}
+ .table-preview>.btn{justify-self:end}
+ .table-preview.show-table>div,.table-preview:not(.show-table)+.scroll-guide,.table-preview:not(.show-table)+.scroll-guide+div{display:none}
+ .brief-row{border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .brief-row:last-child{border-bottom:1px solid var(--line)}
+ .brief-row>summary{display:grid;grid-template-columns:1fr 1.4fr 16px;align-items:center;gap:10px;list-style:none;padding:14px 6px;color:var(--ink);font-weight:500;cursor:pointer}
+ .brief-row>summary::-webkit-details-marker{display:none}
+ .brief-row>summary::before,.brief-row>summary::after{display:none}
+ .brief-row>summary>span:first-of-type{text-align:right;font-size:16px;font-weight:700;color:var(--green)}
+ .brief-row>summary:hover{text-decoration:none}
+ .brief-row>summary svg{transform:rotate(90deg)}
+ .brief-row[open]>summary svg{transform:rotate(-90deg)}
+ @media(hover:hover){.brief-row>summary:hover{background:var(--hover)}}
+ .brief-pair{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .brief-pair>span:nth-child(even){text-align:right}
+ .brief-row>div{background:var(--wash);padding:12px;border-radius:6px;margin-bottom:12px}
+ .brief-row small{display:block;color:var(--muted);font-size:13px;font-weight:450}
+ .brief-row.over-limit b::after{content:'Acima do limite';display:block;color:var(--bad);font-size:12px}
+ .stock-table.data-grid tr>:first-child{min-width:6em;white-space:normal;overflow-wrap:anywhere}
+}
+@media print{.scroll-guide{display:none}}

@@ -1,3 +1,4 @@
+import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import { esc, empty, quantity, month, monthRange, summaryNumber as num, date } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
@@ -79,7 +80,7 @@ function comparison(rows,current,name,other) {
 
 export async function capacityView(ctx,id,heading) {
   const plans=await ctx.api.all('/planos');
-  const plan=id ? plans.find(p=>p.id===id) : plans[0];
+  const plan = await workingPlan(ctx, plans, id);
   const title=heading('', 'Capacidade produtiva','',plan ? `<a class="btn" href="#/plano/${plan.id}">Ver plano</a>` : '');
   if (!plan) return title+empty(id?'Plano não encontrado':'Ainda não há planos publicados','Escolhe um plano publicado para calcular as horas necessárias.');
   const path='/capacidade/'+plan.id;
@@ -88,7 +89,7 @@ export async function capacityView(ctx,id,heading) {
   const periods=periodsOf(rows);
   const products=[...new Map(rows.map(r=>[r.produtoId,r])).values()];
   const html=title+`<section class="capacity">
-    <div class="sim-source"><label>Plano<select data-plan>${options(plans.map(p=>[p.id,'Plano #'+p.id+' · Revisão #'+p.revisaoId]),plan.id)}</select></label>
+    <div class="sim-source"><label>Plano<select data-plan>${options(plans.map(p=>[p.id,planLabel(p)]),plan.id)}</select></label>
     <span>${monthRange(periods[0],periods.at(-1))} · ${products.length} ${products.length===1?'produto':'produtos'}</span>
     </div>
     <div class="cap-library">
@@ -159,6 +160,11 @@ export async function capacityView(ctx,id,heading) {
 function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   const find=s=>root.querySelector(s);
   let setup, index=0, dirty=false, busy=false;
+  ctx.edits?.watch(()=>dirty || find('[data-name]').value !== current().nome ||
+    !!root.querySelector('[data-pending]'));
+  root.addEventListener('input',e=>{
+    if(e.target.matches('[data-period],[data-rate]')) e.target.toggleAttribute('data-pending',e.target.value!==e.target.defaultValue);
+  });
   const state=find('[role=status]'), error=find('[role=alert]');
   const view={hidden:new Set()};
   const title=find('[data-title]'), saved=find('[data-saved]'), reference=find('[data-reference]');
@@ -453,8 +459,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     return true;
   }
   find('[data-plan]').onchange=e=>{
-    if(dirty && !confirm('Mudar de plano e perder as alterações por guardar?')) {e.target.value=plan.id;return;}
-    location.hash='/capacidade/'+e.target.value;
+    ctx.edits.change('/capacidade/'+e.target.value,()=>{e.target.value=plan.id;});
   };
   find('[data-center]').onchange=e=>changeCenter(Number(e.target.value));
   find('[data-name]').onchange=e=>{
@@ -496,6 +501,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   find('[data-reset]').onclick=()=>{if(!dirty || confirm('Descartar as alterações e repor os valores iniciais?')) reset();};
   root.addEventListener('change',e=>{
     const f=e.target;
+    f.removeAttribute('data-pending');
     if(f.matches('[data-period],[data-rate]') && !f.checkValidity()) {
       f.reportValidity();
       f.value=f.dataset.period ? current().horas[f.dataset.period] : setup.produtos[f.closest('[data-product]').dataset.product].minutos;

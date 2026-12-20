@@ -1,3 +1,5 @@
+import { sectionLinks } from './compact-tables.mjs';
+import { pendingEdits } from './pending-edits.mjs';
 import { installPickers } from './picker.mjs';
 import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
@@ -53,13 +55,28 @@ document.addEventListener('click', event => {
     event.preventDefault();
   }
 });
+document.addEventListener('beforetoggle', event => {
+  const panel = event.target;
+  if (!panel.matches('.plan-choices') || event.newState !== 'open') return;
+  const trigger = panel.previousElementSibling.getBoundingClientRect();
+  const width = Math.min(232, document.documentElement.clientWidth - 24);
+  panel.style.left = Math.max(12, Math.min(trigger.right - width, document.documentElement.clientWidth - width - 12)) + 'px';
+  const below = trigger.bottom + 188 < window.innerHeight || trigger.top < 188;
+  panel.style.top = below ? trigger.bottom + 6 + 'px' : 'auto';
+  panel.style.bottom = below ? 'auto' : window.innerHeight - trigger.top + 6 + 'px';
+}, true);
+document.addEventListener('click', event => {
+  event.target.closest('.plan-choices:popover-open')?.hidePopover();
+}, true);
 function closeTermHelp() {
+  document.querySelector('.plan-choices:popover-open')?.hidePopover();
   document.querySelector('.term-definition:popover-open')?.hidePopover();
 }
 window.addEventListener('resize', closeTermHelp);
 document.addEventListener('scroll', closeTermHelp, true);
 
 const api = new Api();
+const edits = pendingEdits();
 const root = document.querySelector('#app');
 const modal = document.querySelector('#modal');
 let photoRevision = 0;
@@ -204,6 +221,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  edits.clear();
   inbox?.dispose();inbox = null;
   disposeTables();
   disposeInsight();disposeInsight = () => {};
@@ -351,6 +369,7 @@ function setNavigation(open) {
 }
 let disposeTables = () => {};
 async function render({ pagination, preserveFocus } = {}) {
+  edits.clear();
   disposeTables();disposeTables = () => {};
   disposeInsight();disposeInsight = () => {};
   disposeCharts();disposeCharts = () => {};
@@ -383,13 +402,23 @@ async function render({ pagination, preserveFocus } = {}) {
   try {
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);
-    const views = createViews({ api, state, writer, internal, approver, charts, refreshRevision: () => render(), refreshInbox: inbox.refresh });
+    let chosenPlan, fallback;
+    const views = createViews({ api, state, edits,
+      usePlan: id => { chosenPlan = id; }, planUnavailable: plan => { fallback = plan; }, writer, internal, approver, charts, refreshRevision: () => render(), refreshInbox: inbox.refresh });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
     const html = active === 'conta'
       ? accountPage(state.user, photoRevision)
       : await views[current.name](current.name === 'cenarios' ? current.params : current.id, current.params);
     if (version !== epoch || !state.user) return;
+    if (current.name === 'plano') chosenPlan = current.id;
+    if (chosenPlan) {
+      state.activePlan = chosenPlan;
+      if (!current.id && current.name !== 'visao') {
+        history.replaceState(history.state, '', '#/' + current.name + '/' + chosenPlan + (current.params.size ? '?' + current.params : ''));
+      }
+      if (fallback) notify('O plano anterior já não está disponível. Foi aberto o plano #' + fallback.id + '.');
+    }
     if (chartLink && !current.params.has('exato')) history.replaceState(history.state, '', '#/' + current.name + '/' + current.id + (current.params.size ? '?' + current.params : ''));
     const scrollTop = window.scrollY;
     const interaction = pagination || preserveFocus;
@@ -402,6 +431,7 @@ async function render({ pagination, preserveFocus } = {}) {
       html.mount?.(main);
     }
     const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
+    sectionLinks(main,current.name);
     disposeTables = initTables(main);
     disposeCharts = charts.mount(main, hideChartTooltip, initTables);
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
@@ -872,6 +902,12 @@ document.addEventListener('click', async event => {
   const action = target.dataset.action;
   try {
     switch (action) {
+      case 'pending-queue': {
+        const queue = document.getElementById('pending-queue');
+        queue.focus({preventScroll:true});
+        queue.scrollIntoView({block:'start', behavior:motion.allowed()?'smooth':'instant'});
+        break;
+      }
       case 'favorite-plan': {
         const remove = target.getAttribute('aria-pressed') === 'true';
         const picker = target.closest('.exec-picker');
@@ -924,7 +960,7 @@ document.addEventListener('click', async event => {
       }
       case 'refresh-stale': closeDialog();await render();break;
       case 'lot-errors': closeDialog();break;
-      case 'logout': target.disabled = true;await api.send('/auth/logout', {});logoutView();break;
+      case 'logout': if (!await edits.allow()) break;target.disabled = true;await api.send('/auth/logout', {});logoutView();break;
       case 'page': {
         const { key, page } = target.dataset;
         const currentPage = state.pages[key] || 0;
@@ -1201,7 +1237,7 @@ document.addEventListener('keydown',e=>{
   const open=document.querySelector('.nav-trigger[aria-expanded=true]');
   if(e.key==='Escape' && open) { closeGroups(); open.focus(); }
 });
-window.addEventListener('hashchange', () => { if (modal.querySelector('[data-busy]')) return;closeDialog();closeGroups();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });
+window.addEventListener('hashchange', async () => { if (modal.querySelector('[data-busy]') || !await edits.acceptHistoryChange()) return;closeDialog();closeGroups();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !modal.open && document.querySelector('.sidebar.open')) {
     setNavigation(false);document.querySelector('[data-action=toggle-nav]')?.focus();

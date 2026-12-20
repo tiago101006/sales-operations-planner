@@ -1,3 +1,4 @@
+import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc, month, monthRange, empty, quantity} from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
@@ -69,7 +70,7 @@ export async function stockAlerts(api) {
 
 export async function stockView(ctx,id,params,heading) {
   const plans=await ctx.api.all('/planos');
-  const plan=id?plans.find(p=>String(p.id)===String(id)):plans[0];
+  const plan = await workingPlan(ctx, plans, id);
   const title=heading('', 'Stocks e aprovisionamento','',plan?`<a class="btn" href="#/plano/${plan.id}">Ver plano</a>
     <a class="btn" href="#/abcxyz/${plan.id}">Análise ABC/XYZ</a>
     <button class="btn" data-print-stock>Imprimir / PDF</button>`:'');
@@ -91,7 +92,7 @@ export async function stockView(ctx,id,params,heading) {
   const field=(name,label,max,step=1)=>`<label>${label}<input type="number" name="${name}" min="0" max="${max}" step="${step}" required></label>`;
   const html=`<section class="stocks">${title}
     <div class="sim-source">
-      <label>Plano<select data-plan>${plans.map(p=>option(p.id,'Plano #'+p.id+' · Revisão #'+p.revisaoId)).join('')}</select></label>
+      <label>Plano<select data-plan>${plans.map(p=>option(p.id,planLabel(p))).join('')}</select></label>
       <label>Produto<select data-product>${[...products].map(([k,[p]])=>option(k,p.produto+' · '+p.unidade+(policies.has(k)?' · Guardado':''))).join('')}</select></label>
       <span data-state role="status"></span>
     </div>
@@ -112,7 +113,7 @@ export async function stockView(ctx,id,params,heading) {
         ${field('reserva','Stock de segurança (dias)',365)}
         <label>Estratégia<select name="cobertura">${[1,2,3].map(n=>option(n,n===1?'Reposição mensal':'Cobrir '+n+' meses')).join('')}</select></label>
         <div class="actions">${ctx.writer()?'<button class="btn primary">Guardar</button>':''}<button type="button" class="btn" data-restore>Repor valores</button></div>
-        <p data-error role="alert"></p>
+        <span data-stock-edit></span><p data-error role="alert"></p>
       </form>
       <section class="cap-result">
         <h2 data-period></h2>
@@ -140,10 +141,10 @@ export async function stockView(ctx,id,params,heading) {
     planSelect.value=plan.id;
     productSelect.value=key;
     let stored=policies.get(key),dirty=false;
+    ctx.edits?.watch(()=>dirty);
     const chartState={hidden:new Set()};
     function switchTo(hash) {
-      if(!dirty || confirm('Sair sem guardar a simulação?')) location.hash=hash;
-      else {planSelect.value=plan.id; productSelect.value=key;}
+      ctx.edits.change(hash,()=>{planSelect.value=plan.id; productSelect.value=key;});
     }
     planSelect.onchange=()=>switchTo('/stocks/'+planSelect.value);
     productSelect.onchange=()=>switchTo('/stocks/'+plan.id+'?produto='+productSelect.value);
@@ -196,6 +197,7 @@ export async function stockView(ctx,id,params,heading) {
     }
     function draw() {
       error.textContent='';
+      find('[data-stock-edit]').textContent=dirty && ctx.writer()?'Alterações por guardar':'';
       status.textContent=dirty?(ctx.writer()?'Simulação por guardar':'Simulação local'):stored?'Guardado · versão '+stored.versao:'Exemplo · indica o stock inicial';
       if(!form.checkValidity()) {error.textContent='Corrige os valores para atualizar os resultados.';return;}
       const p=values(), months=projectStock(rows,p), first=months[0];

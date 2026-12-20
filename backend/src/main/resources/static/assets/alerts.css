@@ -49,3 +49,6 @@
 }
 @media(hover:hover){.alert-row:hover{background:var(--hover)}}
 @keyframes alert-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.alert-tools{flex-wrap:wrap;gap:8px 16px}
+.alert-tools details{margin-left:auto}
+.alert-tools [role=status]{font-weight:600;color:var(--ink)}

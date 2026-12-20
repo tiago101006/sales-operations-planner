@@ -60,7 +60,12 @@ public class CycleController {
                         String reuniaoId,Instant encerradoEm,String encerradoPor) {}
     public record Board(LocalDate hoje,List<Cycle> ciclos,Cycle ciclo,List<Step> etapas) {}
     public record Option(String id,String nome,String planoId) {}
-    public record Options(List<Option> equipa,List<Option> lotes,List<Option> previsoes,List<Option> planos,List<Option> reunioes) {}
+    public record Origin(String id,String nome,String loteId,String previsaoId) {}
+    public record Options(List<Option> equipa,List<Origin> lotes,List<Origin> previsoes,List<Origin> planos,List<Option> reunioes) {}
+
+    private List<Origin> origins(String sql) {
+        return db.query(sql,(r,i)->new Origin(r.getString(1),r.getString(2),r.getString(3),r.getString(4)));
+    }
 
     private List<Option> options(String sql) {
         return db.query(sql,(r,i)->new Option(r.getString(1),r.getString(2),r.getMetaData().getColumnCount()>2?r.getString(3):null));
@@ -70,11 +75,21 @@ public class CycleController {
     @Transactional(readOnly=true)
     public Options options() {
         return new Options(options(MeetingController.MEMBERS+" ORDER BY nome,id"),
-            options("SELECT id,nome_ficheiro FROM lote WHERE tipo='HISTORICO' AND estado='VALIDADO' ORDER BY id DESC"),
-            options("SELECT id,CONCAT(metodo_pedido,' · lote #',lote_historico_id) FROM execucao_previsao WHERE estado='CONCLUIDA' ORDER BY id DESC"),
-            options("""
-                SELECT p.id,CONCAT('Previsão #',r.execucao_id,' · ',DATE_FORMAT(p.publicado_em,'%d/%m/%Y'))
-                FROM plano_publicado p JOIN revisao_cenario r ON r.id=p.revisao_id ORDER BY p.publicado_em DESC
+            origins("""
+                SELECT id, CONCAT(nome_ficheiro,' · ',DATE_FORMAT(importado_em,'%d/%m/%Y')), id, NULL
+                FROM lote WHERE tipo='HISTORICO' AND estado='VALIDADO' ORDER BY id DESC
+                """),
+            origins("""
+                SELECT id, CONCAT(metodo_pedido,' · treino até ',DATE_FORMAT(ultimo_periodo_treino,'%m/%Y')),
+                       lote_historico_id, id
+                FROM execucao_previsao WHERE estado='CONCLUIDA' ORDER BY id DESC
+                """),
+            origins("""
+                SELECT p.id, CONCAT(DATE_FORMAT(DATE_ADD(e.ultimo_periodo_treino, INTERVAL 1 MONTH),'%m/%Y'),
+                         ' a ',DATE_FORMAT(DATE_ADD(e.ultimo_periodo_treino, INTERVAL e.horizonte_meses MONTH),'%m/%Y'),
+                         ' · publicado em ',DATE_FORMAT(p.publicado_em,'%d/%m/%Y')), e.lote_historico_id, e.id
+                FROM plano_publicado p JOIN revisao_cenario r ON r.id=p.revisao_id
+                JOIN execucao_previsao e ON e.id=r.execucao_id ORDER BY p.publicado_em DESC
                 """),
             options("SELECT id,CONCAT(DATE_FORMAT(dia,'%d/%m/%Y'),' · ',titulo),plano_id FROM compromisso WHERE categoria='REUNIAO' ORDER BY dia DESC"));
     }

@@ -1,3 +1,4 @@
+import { workingPlan, planLabel } from './planning-context.mjs';
 import { esc, empty, month, monthRange, summaryNumber as num, icon } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
 
@@ -42,9 +43,9 @@ const slider = (key, label, min, max) => `<label class="sim-slider">${label}<out
   <input type="range" name="${key}" min="${min}" max="${max}" value="0" aria-label="${label}"></label>`;
 const option = (value, label, selected = false) => `<option value="${esc(value)}" ${selected ? 'selected' : ''}>${esc(label)}</option>`;
 
-export async function simulator(api, id, canSave, header) {
+export async function simulator(api, id, canSave, header, ctx = {api}) {
   const plans = await api.all('/planos');
-  const plan = id ? plans.find(p => String(p.id) === id) : plans[0];
+  const plan = await workingPlan(ctx, plans, id);
   if (!plan) return header + empty(id ? 'Plano não encontrado' : 'Ainda não há planos publicados', 'Escolhe um plano publicado para simular alterações.');
   const rows = await api.all('/planos/' + plan.id + '/linhas');
   if (!rows.length) return header + empty('Este plano não tem quantidades.');
@@ -57,7 +58,7 @@ export async function simulator(api, id, canSave, header) {
   const periods = [...new Set(rows.map(r => r.periodo))].sort();
   const html = header + `<section class="simulation">
     <div class="sim-source">
-      <label>Plano de origem<select name="source">${plans.map(p => option(p.id, 'Plano #' + p.id + ' · Revisão #' + p.revisaoId, p === plan)).join('')}</select></label>
+      <label>Plano de origem<select name="source">${plans.map(p => option(p.id, planLabel(p), p === plan)).join('')}</select></label>
       <span>${esc(monthRange(periods[0], periods.at(-1)))} · ${products.length} ${products.length === 1 ? 'produto' : 'produtos'}</span>
       <button type="button" class="btn link" data-reset>${icon('refresh',15)}Repor valores</button>
     </div>
@@ -127,7 +128,7 @@ function mountSimulator(root, api, plan, products) {
     plot.innerHTML = lineChart(p.months.map(m=>m.period), [
       {name:'Plano',values:p.months.map(m=>index === 2 ? p.opening : m.base)},
       {name:'Simulação',values:p.months.map(m=>m[['needed','received','balance'][index]])}
-    ], tabs[index].textContent + ' · ' + p.produto);
+    ], tabs[index].textContent + ' · ' + p.produto, {axis:view});
     mountMonthChart(plot,view);
     const advice = p.first ? `Rutura em ${month(p.first.period)}. Para satisfazer toda a procura, antecipa ou acrescenta ${num(p.shortage)} ${unit} antes da primeira falta.`
       : p.balance > p.opening ? `Sobram ${num(p.balance - p.opening)} ${unit} além do stock inicial. Revê a produção dos últimos meses.`
@@ -150,6 +151,7 @@ function mountSimulator(root, api, plan, products) {
     draw();
   }
   function changeProduct() {
+    view.scale=null;
     cost.value = costs.get(product.value) || '';
     draw();
   }
@@ -160,6 +162,7 @@ function mountSimulator(root, api, plan, products) {
   cost.oninput = () => { costs.set(product.value,cost.value); updateCosts(); };
   tabs.forEach((tab,i) => { tab.onclick = () => {
     index = i;
+    view.scale=null;
     tabs.forEach(t=>t.setAttribute('aria-pressed',t === tab));
     draw();
   }; });
@@ -171,6 +174,7 @@ function mountSimulator(root, api, plan, products) {
     product.focus();
   };
   find('[data-reset]').onclick = () => {
+    view.scale=null;
     ranges.forEach(input=>input.value = 0);
     control('period').selectedIndex = 0;
     costs.clear();

@@ -53,6 +53,7 @@ function stage(s,c,today,editable) {
     <span class="cycle-number">${s.feita?icon('check',17):'0'+s.ordem}</span>
     <div><h3>${esc(s.titulo)}</h3>
       ${!s.feita?`<small>${operation && !plan?'Associa um plano publicado.':reason}</small>`:''}
+      ${s.ordem===7 && s.feita && plan && !c.encerradoEm?'<small>Plano associado já aprovado. O ciclo continua aberto.</small>':''}
       ${s.nota?`<p>${esc(s.nota)}</p>`:''}</div>
     <span>${esc(s.responsavel)}<small class="${delayed?'cycle-late':''}">${day(s.prazo)}${delayed?' · Em atraso':''}</small></span>
     <span class="cycle-state ${s.iniciada && !s.feita?'started':''}">${s.feita?'Concluída':s.iniciada?'Em curso':'Pendente'}</span>
@@ -84,15 +85,65 @@ function boardHtml(board,manager,user) {
 }
 
 function links(c,opts) {
-  const sources=[['planoId','Plano',opts.planos],['previsaoId','Previsão',opts.previsoes],['loteId','Lote',opts.lotes]];
-  const selected=sources.find(([key])=>c[key]);
-  return `<label class="form-span">Registo de origem<select name="origem">
-    <option value="">Sem registo associado</option>
-    ${sources.map(([key,label,rows])=>`<optgroup label="${label}">${rows.map(x=>option(key+':'+x.id,label+' #'+x.id+' · '+x.nome,
-      selected?.[0]===key?key+':'+c[key]:'')).join('')}</optgroup>`).join('')}</select></label>
-    <small class="form-span">O plano inclui a previsão e o lote de origem. Ao mudar de registo, o progresso é recalculado.</small>
+  return `<div class="form-span origin-types" role="group" aria-label="Tipo de origem">
+    ${['Todos','Planos','Previsões','Lotes'].map((label,i)=>`<button type="button" class="btn small" data-type="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}
+    </div>
+    <label class="form-span">Pesquisar origem<input type="search" placeholder="Número, nome ou data" data-origin-search></label>
+    <label class="form-span">Registo de origem<select name="origem"></select></label>
+    <div class="form-span origin-preview" role="status"></div>
     <label class="form-span">Reunião executiva<select name="reuniaoId"><option value="">Sem reunião associada</option>
       ${opts.reunioes.map(x=>option(x.id,x.nome+(x.planoId?' · Plano #'+x.planoId:''),c.reuniaoId)).join('')}</select></label>`;
+}
+
+function mountOrigins(form,c,opts) {
+  const sources=[['planoId','Plano',opts.planos],['previsaoId','Previsão',opts.previsoes],['loteId','Lote',opts.lotes]];
+  const rows=sources.flatMap(([field,label,items],i)=>items.map(item=>({
+    ...item, field, type:i+1, value:field+':'+item.id, text:label+' #'+item.id+' · '+item.nome
+  })));
+  const source=form.elements.origem, meeting=form.elements.reuniaoId;
+  const buttons=form.querySelectorAll('[data-type]'), search=form.querySelector('[data-origin-search]');
+  const preview=form.querySelector('.origin-preview');
+  const normalise=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+  let selected=rows.find(item=>item.id===c[item.field]), type=0;
+  function showSelection() {
+    const plan=selected?.field==='planoId'?selected.id:null;
+    const chain=[selected?.loteId && 'Lote #'+selected.loteId,
+      selected?.previsaoId && 'Previsão #'+selected.previsaoId,plan && 'Plano #'+plan].filter(Boolean);
+    preview.textContent=chain.join(' › ') || 'Sem registo associado';
+    const note=document.createElement('small');
+    note.textContent='Ao guardar, o progresso é recalculado. O ciclo permanece aberto.';
+    preview.append(note);
+    const linked=opts.reunioes.find(x=>x.id===meeting.value)?.planoId;
+    meeting.setCustomValidity(linked && linked!==plan?'Escolhe uma reunião deste plano ou uma reunião sem plano.':'');
+    if(linked && linked!==plan) {
+      note.textContent='A reunião selecionada pertence a outro plano. Escolhe outra reunião ou remove a associação.';
+    }
+  }
+  function filter() {
+    const needle=normalise(search.value);
+    const matches=rows.filter(item=>(!type||type===item.type) && normalise(item.text).includes(needle));
+    // Filtering alone never changes or removes an existing association.
+    const options=matches.map(item=>option(item.value,item.text,selected?.value)).join('');
+    const current=selected&&!matches.includes(selected)?option(selected.value,'Atual · '+selected.text,selected.value):'';
+    source.innerHTML='<option value="">Sem registo associado</option>'+current+options;
+    const hint=form.querySelector('[data-origin-count]');
+    hint.textContent=matches.length===1?'1 resultado':matches.length+' resultados';
+  }
+  search.insertAdjacentHTML('afterend','<small data-origin-count role="status"></small>');
+  search.oninput=filter;
+  search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();source.focus();}};
+  for(const button of buttons) button.onclick=()=>{
+    type=Number(button.dataset.type);
+    for(const item of buttons) item.setAttribute('aria-pressed',String(item===button));
+    filter();
+  };
+  source.onchange=()=>{
+    selected=rows.find(item=>item.value===source.value);
+    showSelection();
+  };
+  meeting.onchange=showSelection;
+  filter();
+  showSelection();
 }
 
 function editor(step,manager,opts) {
@@ -134,7 +185,8 @@ export async function cycleView(ctx,heading,id) {
           form.querySelector('.form-grid').innerHTML=fields;
           form.insertAdjacentHTML('beforeend',`<div class="form-actions"><button type="button" class="btn">Cancelar</button>
             <button type="submit" class="btn primary">${key==='create'?'Criar ciclo':key==='close'?'Encerrar ciclo':'Guardar'}</button></div>`);
-          form.querySelector('button').onclick=()=>dialog.close();
+          form.querySelector('.form-actions button').onclick=()=>dialog.close();
+          if(key==='links') mountOrigins(form,c,opts);
         } catch(e) {form.querySelector('.form-grid').textContent='';error.textContent=e.message;return;}
         form.onsubmit=async e=>{
           e.preventDefault();e.stopPropagation();

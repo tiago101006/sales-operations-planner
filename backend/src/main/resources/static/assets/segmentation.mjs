@@ -1,3 +1,4 @@
+import { workingPlan } from './planning-context.mjs';
 import { esc, icon, empty, monthRange } from './ui.mjs';
 
 const guidance={
@@ -69,7 +70,7 @@ function focus(rows,key,id) {
 export async function segmentation(ctx,heading,id,params) {
   const plans=await ctx.api.get('/abcxyz');
   if(!plans.length)return heading('','Análise ABC/XYZ','')+empty('Publica um plano para analisar os produtos.');
-  const plan=id?plans.find(p=>p.id===id):plans[0];
+  const plan = await workingPlan(ctx, plans, id);
   if(!plan)return heading('','Análise ABC/XYZ','')+'<a href="#/abcxyz">Escolher outro plano</a>';
   id=plan.id;
   const months=params.get('meses')==='6'?6:12;

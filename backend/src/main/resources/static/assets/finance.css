@@ -1,6 +1,6 @@
 .finance .sim-source{margin:0 0 24px}
 .finance .sim-controls{gap:10px}
-.finance .sim-controls label.sim-slider{margin:8px 0}
+.finance .sim-controls .sim-slider{margin:8px 0}
 .finance .sim-controls input[type=range]{width:100%;padding:0}
 .finance .sim-metrics strong{font-size:clamp(20px,1.67vw,30px);font-variant-numeric:tabular-nums}
 .finance [data-fin-note],.finance [data-fin-state],.fin-item div{color:var(--muted);font-size:14px}
@@ -48,4 +48,11 @@
  .finance .fin-paper th:first-child{text-align:left}
  .finance .fin-months{break-before:page;break-inside:auto}
  .finance .fin-paper tr{break-inside:avoid}
+}
+.finance [data-fin-source],.finance [data-fin-months-note]{font-size:14px;color:var(--muted)}
+.fin-provisional :is([data-fin-source],[data-fin-note],[data-fin-months-note]){color:var(--warn);font-weight:600}
+[data-edit-state],[data-stock-edit]{color:var(--green);font-size:14px;font-weight:600}
+[data-edit-state]:empty,[data-stock-edit]:empty{display:none}
+@media print{
+ .finance.fin-provisional :is([data-fin-source],[data-fin-note],[data-fin-months-note]){color:#71440c}
 }

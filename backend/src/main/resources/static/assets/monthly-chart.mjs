@@ -54,10 +54,13 @@ function traces(values, index, x, y, shade, main) {
     <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${markers}</g>`;
 }
 
-function plot(periods, series, values, primary, linked, id, percentage) {
+function plot(periods, series, values, primary, linked, id, percentage, axis) {
   const shade = 'chart-shade-' + id;
   const flat = values.every(n => n === values[0]);
-  const scale = chartScale(values, { intervals: 5.5, padding: flat ? .5 : .04 });
+  // Keep the frame of reference while dragging a simulation control.
+  const scale = axis?.scale && values.every(n => n >= axis.scale.min && n <= axis.scale.max)
+    ? axis.scale : chartScale(values, { intervals: 5.5, padding: flat ? .5 : .04 });
+  if (axis) axis.scale = scale;
   if (percentage && scale.max > 100) {
     // Anchor the upper tick at 100 without flattening small changes in quality.
     const bottom = Math.max(0, 100 - Math.ceil((100-scale.min)/scale.step)*scale.step);
@@ -108,7 +111,7 @@ export function monthChart(points, unit) {
 }
 
 export function lineChart(periods, series, description = 'Quantidades por mês', {
-  linked = false, unit, percentage = false, primary = series.length - 1,
+  linked = false, unit, percentage = false, axis, primary = series.length - 1,
 } = {}) {
   const heading = linked
     ? `<h2>${esc(description)}${unit ? ` <small>em ${unit === 'un' ? 'unidades' : esc(unit)}</small>` : ''}</h2>`
@@ -132,7 +135,7 @@ export function lineChart(periods, series, description = 'Quantidades por mês',
       ${linked ? `<button type="button" class="plot-size" title="Ampliar gráfico" aria-label="Ampliar gráfico">${icon('expand', 18)}</button>` : ''}
     </div>
     <div class="legend month-keys" role="group" aria-label="Séries visíveis no gráfico">${keys}</div>
-    ${plot(periods, series, values, primary, linked, id, percentage)}
+    ${plot(periods, series, values, primary, linked, id, percentage, axis)}
     ${linked ? '' : `<div class="chart-tooltip" id="chart-tooltip-${id}" role="tooltip" hidden>
       <span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div>
     </div>`}
@@ -150,6 +153,10 @@ function revealRow(row) {
 export function mountMonthChart(root, view) {
   const chart = root.querySelector('.month-chart');
   if (!chart) return;
+  if (!chart.closest('[data-chart-view]') && !view.drawn) {
+    chart.querySelector('.month-canvas').classList.add('in-view');
+    view.drawn = true;
+  }
   const pair = chart.closest('.result-pair') || chart;
   const { periods, series } = JSON.parse(chart.dataset.chartModel);
   const bands = [...chart.querySelectorAll('.month-band')];
