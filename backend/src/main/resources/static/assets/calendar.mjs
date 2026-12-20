@@ -1,8 +1,9 @@
+import { meetingFields, prepareEditor, meetingHistory, meetingView } from './meetings.mjs';
 import { stockEvents } from './stocks.mjs';
 import { esc, icon, empty } from './ui.mjs';
 
 const manual = { REUNIAO:'Reunião', PRAZO:'Prazo', ENTREGA:'Entrega', CAMPANHA:'Campanha', REVISAO:'Revisão' };
-const automatic = { STOCK:'Encomenda sugerida', LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
+const automatic = { TAREFA:'Tarefa S&OP', STOCK:'Encomenda sugerida', LOTE:'Importação', PREVISAO:'Previsão', CENARIO:'Cenário', DECISAO:'Aprovação ou devolução', PLANO:'Plano publicado', AVALIACAO:'Avaliação' };
 const labels = { ...manual, ...automatic };
 const routes = { STOCK:'stocks', LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
 const option = ([key,label]) => `<option value="${key}">${label}</option>`;
@@ -36,6 +37,7 @@ function editor() {
       <label>Hora de Lisboa (opcional)<input type="time" name="hora"></label>
       <label class="form-span">Tipo<select name="categoria">${Object.entries(manual).map(option).join('')}</select></label>
       <label class="form-span">Responsável<input name="responsavel" maxlength="100" placeholder="Nome ou equipa (opcional)"></label>
+      ${meetingFields()}
       <label class="form-span">Notas<textarea name="notas" maxlength="1000" placeholder="Informação para a equipa"></textarea></label>
       <label class="form-span"><input type="checkbox" name="concluido"> Concluído</label>
     </div>
@@ -46,6 +48,7 @@ function editor() {
 }
 
 export async function calendar(ctx, id, params, heading) {
+  if (params.has('reuniao') && ctx.internal()) return meetingView(ctx,params.get('reuniao'),heading);
   const requested = params.get('dia');
   const suggestions=ctx.internal()?await stockEvents(ctx.api):[];
   const load = async day => {
@@ -78,18 +81,23 @@ export async function calendar(ctx, id, params, heading) {
       </div>
     </div>
     <p class="form-error" role="alert"></p>
+    ${ctx.internal()?'<section class="meeting-history" hidden></section>':''}
     <div class="cal-layout"><section aria-label="Eventos do mês" class="cal-body"></section>
       <aside class="cal-side"></aside></div>
     ${write ? editor() : ''}
   </div>`;
-  return {html,mount: main=>mount(main.querySelector('.cal'),ctx,data,selected,load)};
+  return {html,mount: main=>mount(main.querySelector('.cal'),ctx,data,selected,load,params.has('reunioes'))};
 }
 
-function mount(root,ctx,data,selected,load) {
+function mount(root,ctx,data,selected,load,showMeetings) {
   const find = s=>root.querySelector(s);
   const body = find('.cal-body'), aside = find('.cal-side');
   const search = find('input[type=search]'), filter = find('.cal-filters select');
   const dialog = find('dialog'), error = find('.cal-tools + p');
+  const historyPanel=find('.meeting-history');
+  const refreshHistory=historyPanel && meetingHistory(historyPanel,ctx.api);
+  const prepare=dialog && prepareEditor(dialog.querySelector('form'),ctx.api);
+  if (showMeetings && historyPanel) filter.value='REUNIAO';
   let list = false, busy = false, current;
   const events = () => [...data.tarefas,...data.eventos].filter(e=>e.dia.startsWith(data.mes)
     && (!filter.value || filter.value === e.categoria)
@@ -97,6 +105,8 @@ function mount(root,ctx,data,selected,load) {
     .sort((a,b)=>a.dia.localeCompare(b.dia) || (a.hora||'').localeCompare(b.hora||''));
 
   function entry(e) {
+    if (e.categoria==='TAREFA') return `<a class="cal-event" href="#/calendario?reuniao=${esc(e.id)}">
+      <small>Tarefa S&amp;OP</small><strong>${esc(e.titulo)} ${icon('arrow',14)}</strong></a>`;
     if (!task(e)) return `<a class="cal-event" href="#/${routes[e.categoria]}/${esc(e.id)}">
       <small>${labels[e.categoria]}${e.hora?' · '+esc(e.hora):''}</small><strong>${esc(e.titulo)} ${icon('arrow',14)}</strong></a>`;
     const state = taskStatus(e,data.hoje);
@@ -104,11 +114,17 @@ function mount(root,ctx,data,selected,load) {
       <small>${labels[e.categoria]} · ${e.hora ? esc(e.hora)+' · ' : ''}<b class="${state === 'Em atraso' ? 'cal-late' : ''}">${state}</b></small>
       <strong>${esc(e.titulo)}</strong>${e.responsavel ? `<span>${esc(e.responsavel)}</span>` : ''}
       ${e.notas ? `<p>${esc(e.notas)}</p>` : ''}
+      ${e.categoria==='REUNIAO'?`<a class="btn small" href="#/calendario?reuniao=${esc(e.id)}">Abrir reunião ${icon('arrow',14)}</a>`:''}
       ${dialog ? `<div class="actions"><button class="btn small" data-done="${esc(e.id)}">${e.concluido ? 'Reabrir' : 'Concluir'}</button>
         <button class="btn small link" data-edit="${esc(e.id)}">Editar</button></div>` : ''}</article>`;
   }
   function draw() {
     find('[data-meetings]')?.setAttribute('aria-pressed', String(filter.value === 'REUNIAO'));
+    if (historyPanel) {
+      const shown=filter.value==='REUNIAO';
+      if (shown && historyPanel.hidden) refreshHistory();
+      historyPanel.hidden=!shown;
+    }
     const all = events();
     const groups = new Map();
     for (const e of all) {
@@ -167,6 +183,7 @@ function mount(root,ctx,data,selected,load) {
       for (const key of ['titulo','dia','hora','categoria','notas','responsavel']) form.elements[key].value=item[key];
       form.elements.concluido.checked=item.concluido;
     }
+    prepare(item);
     dialog.showModal();
   }
   async function save(item,values,remove=false) {
@@ -181,8 +198,13 @@ function mount(root,ctx,data,selected,load) {
       if (dialog.open) dialog.close();
       ctx.refreshInbox?.();
       search.value=filter.value='';
+      if (historyPanel) historyPanel.hidden=true;
       busy=false;
       await go(values.dia,true);
+      if (!remove && values.categoria==='REUNIAO') {
+        filter.value='REUNIAO';
+        draw();
+      }
     } catch(e) { message.textContent=e.message; }
     finally { busy=false; }
   }
@@ -191,6 +213,16 @@ function mount(root,ctx,data,selected,load) {
       e.preventDefault();
       e.stopPropagation();
       const values=Object.fromEntries(new FormData(e.target));
+      if (values.categoria==='REUNIAO') {
+        if (e.target.elements.planoId.disabled || find('[data-generate]').disabled) {
+          find('dialog [role=alert]').textContent='Aguarda até os dados do plano estarem disponíveis.';
+          return;
+        }
+        values.planoId=values.planoId||null;
+      } else {
+        delete values.planoId;
+        delete values.ordem;
+      }
       values.concluido=!!values.concluido;
       values.hora=values.hora||null;
       save(current,values);

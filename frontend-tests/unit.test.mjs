@@ -779,3 +779,26 @@ test('a Visão geral respeita a ligação direta, o favorito, a última escolha 
   assert.equal(selectOverviewPlan(plans,null,{ultimo:'40'}).id,'3');
   assert.equal(selectOverviewPlan([],null,prefs),undefined);
 });
+
+test('a ordem de trabalhos distingue indicadores observados de um plano ainda sem avaliação', async () => {
+  const {agendaFor}=await import('../backend/src/main/resources/static/assets/meetings.mjs');
+  const none=await agendaFor({get:async()=>({items:[]})},'7');
+  assert.match(none,/Plano #7 ainda sem avaliação/);
+  assert.doesNotMatch(none,/MAPE|%/);
+  const api={
+    get:async()=>({items:[{id:'4',periodoInicio:'2025-01',periodoFim:'2025-12',loteOperacionalId:'2'}]}),
+    all:async path=>path.endsWith('precisao')?
+      [{produtoId:'1',produto:'ABC',metricas:{paresMae:10,candidatos:10,paresMape:10,mapeBase:25,mapeAprovado:12}}]:
+      [{produtoId:'1',paresServico:10,nivelServicoPercentagem:94,paresRutura:10,ruturaPercentagem:14}]
+  };
+  const agenda=await agendaFor(api,'5');
+  for(const term of ['Avaliação #4','12%','-13 p.p.','94%','Alertas críticos: 1','ABC']) assert.ok(agenda.includes(term),agenda);
+});
+
+test('avisos das reuniões e prazos levam à reunião certa',()=>{
+  for (const tipo of ['PRAZO','ATRASO','URGENTE','TAREFA','VENCIDA']) {
+    const link=noticeLink({tipo,referencia:'18',reuniaoId:'7',detalhe:'<urgente>'});
+    assert.match(link,/href="#\/calendario\?reuniao=7"/);
+    assert.ok(link.includes('&lt;urgente&gt;'));
+  }
+});

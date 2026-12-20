@@ -26,7 +26,7 @@ public class NotificationController {
         this.users = users;
     }
 
-    public record Notice(String chave, String tipo, String referencia, String detalhe, Instant ocorridoEm, boolean lida) {}
+    public record Notice(String chave, String tipo, String referencia, String detalhe, Instant ocorridoEm, boolean lida, String reuniaoId) {}
     public record Inbox(String utilizadorId, long naoLidas, List<Notice> items, boolean mais) {}
     public record Receipt(String utilizadorId, String chave, Boolean todas) {}
 
@@ -51,6 +51,11 @@ public class NotificationController {
                     SELECT IF(dia<:today,'ATRASO','PRAZO'),id,atualizado_em,
                            CONCAT(DATE_FORMAT(dia,'%d/%m/%Y'),' · ',titulo)
                     FROM compromisso WHERE concluido=0 AND dia<=DATE_ADD(:today,INTERVAL 7 DAY)
+                    UNION ALL
+                    SELECT CASE WHEN prazo<:today THEN 'VENCIDA'
+                           WHEN prazo<=DATE_ADD(:today,INTERVAL 7 DAY) THEN 'URGENTE' ELSE 'TAREFA' END,
+                           id,atualizado_em,CONCAT(DATE_FORMAT(prazo,'%d/%m/%Y'),' · ',titulo)
+                    FROM tarefa_reuniao WHERE responsavel_id=:user AND estado<>'CONCLUIDA'
                     """);
         }
         if (roles.contains(Papel.ADMIN) || roles.contains(Papel.PLANEADOR)) {
@@ -85,11 +90,17 @@ public class NotificationController {
         long count = jdbc.queryForObject("SELECT COUNT(*)" + from + unread, params, Long.class);
         String id = user.getId().toString();
         if (resumo) return new Inbox(id, count, List.of(), false);
-        var rows = jdbc.query("SELECT " + KEY + " chave,n.*,l.chave IS NOT NULL lida" + from +
+        var rows = jdbc.query("SELECT " + KEY + """
+                 AS chave,n.*,l.chave IS NOT NULL lida,
+                CASE WHEN n.tipo IN ('TAREFA','URGENTE','VENCIDA') THEN
+                   (SELECT reuniao_id FROM tarefa_reuniao WHERE id=n.referencia)
+                WHEN n.tipo IN ('PRAZO','ATRASO') THEN
+                   (SELECT id FROM compromisso WHERE id=n.referencia AND categoria='REUNIAO') END reuniao_id
+                """ + from +
                 (naoLidas ? unread : "") + " ORDER BY n.instante DESC,n.referencia DESC,n.tipo LIMIT " +
                 (PAGE_SIZE + 1) + " OFFSET :offset", params,
                 (rs, i) -> new Notice(rs.getString("chave"), rs.getString("tipo"), rs.getString("referencia"),
-                        rs.getString("detalhe"), ImportQueries.instant(rs,"instante"), rs.getBoolean("lida")));
+                        rs.getString("detalhe"), ImportQueries.instant(rs,"instante"), rs.getBoolean("lida"),rs.getString("reuniao_id")));
         return new Inbox(id, count, rows.subList(0, Math.min(PAGE_SIZE, rows.size())), rows.size() > PAGE_SIZE);
     }
 

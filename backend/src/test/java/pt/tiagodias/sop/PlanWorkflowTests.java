@@ -230,6 +230,46 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void meetingDecisionsDeadlinesAndMinutes() throws Exception {
+        var day=LocalDate.now(java.time.ZoneId.of("Europe/Lisbon")).minusMonths(2);
+        var data=new HashMap<String,Object>(Map.of("titulo","Conselho mensal","categoria","REUNIAO","dia",day.toString(),
+                "responsavel","Planeamento","notas","Teste","ordem","Rever os desvios","versao",0,"concluido",false));
+        response(planner.post("/api/v1/agenda",data),204);
+        String id=planner.get("/api/v1/reunioes?q=Conselho").get(0).get("id").asText();
+        String path="/api/v1/reunioes/"+id;
+        response(consumer.request("GET",path,null,false),403);
+        response(consumer.request("GET",path+"/ata.pdf",null,false),403);
+        var decision=Map.of("texto","Aumentar o stock de segurança","versao",0);
+        response(commercial.post(path+"/decisoes",decision),403);
+        response(planner.post(path+"/decisoes",decision),204);
+        response(planner.post(path+"/decisoes",decision),409);
+        var ref=planner.get(path).get("decisoes").get(0).get("id").asText();
+        var action=Map.of("titulo","Rever encomendas","prazo",day.toString(),"prioridade","ALTA","versao",1,
+                "responsavelId",approverId,"decisaoId",ref);
+        response(planner.post(path+"/tarefas",action),204);
+        String task=approver.get(path).get("tarefas").get(0).get("id").asText();
+        assertThat(approver.get(INBOX).toString()).contains("VENCIDA-"+task);
+        assertThat(commercial.get(INBOX).toString()).doesNotContain("VENCIDA-"+task);
+        String endpoint=path+"/tarefas/"+task;
+        var start=Map.of("estado","EM_CURSO","versao",0);
+        response(commercial.request("PUT",endpoint,start,true),403);
+        response(approver.request("PUT",endpoint,start,true),204);
+        response(approver.request("PUT",endpoint,start,true),409);
+        response(planner.request("DELETE","/api/v1/agenda/"+id+"?versao=2",null,true),409);
+        data.put("concluido",true);
+        data.put("versao",2);
+        response(planner.request("PUT","/api/v1/agenda/"+id,data,true),204);
+        response(approver.request("PUT",endpoint,Map.of("estado","CONCLUIDA","versao",1),true),204);
+        assertThat(approver.get(INBOX).toString()).doesNotContain("VENCIDA-"+task);
+        var uri=URI.create("http://localhost:"+port+path+"/ata.pdf");
+        var result=commercial.client.send(HttpRequest.newBuilder(uri).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
+        try (var document=org.apache.pdfbox.Loader.loadPDF(result.body())) {
+            assertThat(new org.apache.pdfbox.text.PDFTextStripper().getText(document))
+                    .contains("Ata da reunião","Rever os desvios","Aumentar o stock","Rever encomendas","Concluída");
+        }
+    }
+
+    @Test
     void calendarEnforcesPermissionsAndClearsCompletedReminders() throws Exception {
         String url="/api/v1/agenda";
         var day=LocalDate.now(java.time.ZoneId.of("Europe/Lisbon")).plusDays(7);

@@ -2,6 +2,9 @@ import { latestAlertSummary } from './alerts.mjs';
 import { date, esc, icon } from './ui.mjs';
 
 const types = {
+  TAREFA: ['calendar','Tarefa atribuída','Tarefa','calendario'],
+  URGENTE: ['calendar','Tarefa a concluir nos próximos 7 dias','Tarefa','calendario'],
+  VENCIDA: ['calendar','Tarefa em atraso','Tarefa','calendario'],
   PRAZO: ['calendar', 'Compromisso nos próximos dias', 'Agenda', 'calendario'],
   ATRASO: ['calendar', 'Compromisso em atraso', 'Agenda', 'calendario'],
   APROVACAO: ['layers', 'Aguarda a tua aprovação', 'Revisão', 'revisao'],
@@ -35,8 +38,12 @@ export function inboxButton() {
 }
 
 export function noticeLink(item) {
-  const [symbol, title, source, route] = types[item.tipo];
-  return `<a class="inbox-item" href="#/${route}/${encodeURIComponent(item.referencia)}" data-type="${item.tipo}" ${item.lida ? '' : `data-unread="${esc(item.chave)}"`}>
+  const meeting = item.reuniaoId && ['PRAZO','ATRASO'].includes(item.tipo);
+  const [symbol, title, source, route] = meeting
+    ? ['calendar', item.tipo==='PRAZO'?'Reunião S&amp;OP nos próximos dias':'Reunião S&amp;OP por concluir','Reunião','calendario']
+    : types[item.tipo];
+  const path = item.reuniaoId ? 'calendario?reuniao='+encodeURIComponent(item.reuniaoId) : route+'/'+encodeURIComponent(item.referencia);
+  return `<a class="inbox-item" href="#/${path}" data-type="${item.tipo}" ${item.lida ? '' : `data-unread="${esc(item.chave)}"`}>
     <span class="inbox-symbol">${icon(symbol, 19)}</span>
     <span class="inbox-copy"><strong>${title}</strong>
       <span>${source} #${esc(item.referencia)} · ${esc(item.detalhe)}</span>

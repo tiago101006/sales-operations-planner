@@ -1488,3 +1488,44 @@ test('planeamento financeiro separa simulação, orçamento e relatório mensal'
   await expect(page.locator('[data-fin-advice]')).toContainText('Limite ultrapassado');
   await expect(page.locator('.fin-paper table')).toHaveCount(2);
 });
+
+test('reunião S&OP com decisão, tarefa, acompanhamento e ata', async ({page})=>{
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  await page.getByRole('link',{name:'Calendário',exact:true}).click();
+  await page.getByRole('button',{name:'Novo compromisso'}).click();
+  const dialog=modal(page);
+  await dialog.locator('[name=titulo]').fill('Revisão mensal de vendas');
+  const date=await dialog.locator('[name=dia]').inputValue();
+  const plan=dialog.locator('[name=planoId]');
+  await expect(plan).toBeEnabled();
+  if (await plan.locator('option').count()>1) {
+    await plan.selectOption({index:1});
+    await expect(dialog.locator('[name=ordem]')).toHaveValue(/Plano #/);
+  }
+  await dialog.getByRole('button',{name:'Guardar'}).click();
+  await page.locator('.meeting-summary').filter({hasText:'Revisão mensal de vendas'}).click();
+  await page.getByRole('button',{name:'Registar decisão'}).click();
+  await dialog.locator('[name=texto]').fill('Rever a quantidade encomendada');
+  await dialog.getByRole('button',{name:'Registar decisão'}).click();
+  await expect(page.locator('.meeting article')).toContainText('Rever a quantidade encomendada');
+  await page.getByRole('button',{name:'Atribuir tarefa'}).click();
+  await dialog.locator('[name=titulo]').fill('Contactar fornecedor');
+  await dialog.locator('[name=decisaoId]').selectOption({index:1});
+  await dialog.locator('[name=responsavelId]').selectOption({index:1});
+  await dialog.locator('[name=prazo]').fill(date);
+  await dialog.getByRole('button',{name:'Atribuir tarefa'}).click();
+  await expect(page.locator('.meeting-task')).toContainText('Contactar fornecedor');
+  await page.getByRole('button',{name:'Concluir reunião'}).click();
+  await expect(page.getByRole('button',{name:'Reabrir reunião'})).toBeVisible();
+  await page.locator('[data-progress]').selectOption('CONCLUIDA');
+  await expect(page.locator('.meeting')).toContainText('1 de 1 tarefas concluídas');
+  const download=page.waitForEvent('download');
+  await page.locator('[data-pdf]').click();
+  expect((await download).suggestedFilename()).toMatch(/NexoPlan-ata-\d+.pdf/);
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole('link',{name:'Voltar ao calendário'}).click();
+  await page.getByLabel('Pesquisar reuniões, decisões ou tarefas').fill('fornecedor');
+  await expect(page.locator('.meeting-summary')).toContainText('Revisão mensal de vendas');
+});

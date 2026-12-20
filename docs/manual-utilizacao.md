@@ -47,6 +47,17 @@ Ao abrir a Visão geral, aparece o favorito. Se não tiveres favorito, aparece o
 
 Seleciona um indicador para abrir os detalhes. A prioridade apresentada dá precedência à primeira encomenda necessária, seguida da falta de capacidade, dos custos acima do limite mensal, do resultado negativo e dos alertas críticos da avaliação. As sugestões não alteram o plano nem enviam encomendas.
 
+## Reuniões S&OP
+
+1. No calendário, escolhe **Novo compromisso** e o tipo **Reunião**. Define o dia, a hora de Lisboa e quem coordena a reunião.
+2. Escolhe um plano publicado para gerar a ordem de trabalhos a partir da última avaliação disponível. A proposta inclui o desvio do erro face à previsão base, o nível de serviço quando disponível e até cinco alertas prioritários. Sem avaliação, a agenda sugere os pontos a verificar. Podes editar o texto antes de guardar. Para atualizar os indicadores mais tarde, edita o compromisso e escolhe **Gerar agenda**.
+3. Em **Reuniões S&OP**, pesquisa pelo título da reunião, pelo texto de uma decisão ou pelo nome de uma tarefa. O histórico abrange todos os meses. Também podes abrir a reunião no dia correspondente.
+4. Usa **Registar decisão** para guardar a decisão com o autor e a data. Em **Atribuir tarefa**, escolhe um responsável da equipa, uma prioridade e um prazo. Podes associar a tarefa a uma decisão. As reuniões com decisões ou tarefas ficam protegidas contra eliminação e mudança de plano.
+5. O responsável pode mudar o estado da tarefa para **Pendente**, **Em curso** ou **Concluída**, mesmo depois de concluída a reunião. O prazo aparece no calendário. O sino avisa o responsável da atribuição, da aproximação do prazo e de atrasos. A equipa recebe avisos das reuniões em aberto nos próximos sete dias.
+6. **Exportar ata em PDF** inclui a agenda guardada, as notas, as decisões e o estado das tarefas à data da exportação. A ata é provisória até alguém concluir a reunião.
+
+Os administradores e planeadores gerem as reuniões e todas as tarefas. Os comerciais e aprovadores consultam as atas e atualizam as suas próprias tarefas. O perfil de consumidor não tem acesso às reuniões internas.
+
 ## Centro de notificações
 
 O sino no topo indica quantas notificações tens por ler. Abre o painel para
