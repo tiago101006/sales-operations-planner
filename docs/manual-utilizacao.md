@@ -36,6 +36,15 @@ Uma conta pode ter vários papéis. Ser administrador, por si só, não permite 
 O aprovador não pode decidir uma revisão criada por si nem uma que conserve ajustes
 seus. O backend verifica estas condições mesmo que o endereço seja aberto diretamente.
 
+## Indicadores executivos na Visão geral
+
+Quando existe um plano publicado, a Visão geral mostra os indicadores do plano mais recente. Se houver vários planos, usa o seletor para mudar de plano. Na vista de administrador, o gráfico acompanha essa escolha. Alterar o produto ou os meses do gráfico não altera os indicadores do plano.
+
+* **Projeção do plano** usa o orçamento, a capacidade e os stocks guardados. O resultado corresponde às vendas previstas menos os custos. Quando ainda não há nenhuma configuração guardada, vês o número de produtos e de quantidades mensais acima ou abaixo da previsão base. A indicação «Custos parciais» significa que faltam dados de capacidade ou de stocks. As horas em falta somam os défices de cada centro por mês. O risco de rutura conta os produtos que ficariam sem stock antes de receber a reposição sugerida. A fração indica quantos produtos foram analisados face ao total do plano.
+* **Última avaliação** refere-se ao período indicado junto ao número da avaliação. O erro percentual absoluto médio (MAPE) pondera cada produto pelo número de pares válidos, excluindo os realizados iguais a zero. O serviço médio dá o mesmo peso a cada produto com dados. Os alertas seguem os critérios do centro de alertas. O perfil de consumidor vê apenas esta parte.
+
+Seleciona um indicador para abrir os detalhes. A prioridade apresentada dá precedência à primeira encomenda necessária, seguida da falta de capacidade, dos custos acima do limite mensal, do resultado negativo e dos alertas críticos da avaliação. As sugestões não alteram o plano nem enviam encomendas.
+
 ## Centro de notificações
 
 O sino no topo indica quantas notificações tens por ler. Abre o painel para

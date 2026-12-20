@@ -1,0 +1,140 @@
+import { esc, icon, month, monthRange, summaryNumber as num, summaryPercent as pct } from './ui.mjs';
+import { forecastCosts } from './finance.mjs';
+import { workload } from './capacity.mjs';
+import { projectStock } from './stocks.mjs';
+import { buildAlerts } from './alerts.mjs';
+
+const euros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+const money = cents => euros.format(cents / 100);
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const link = (path, title) => `<a href="#/${esc(path)}">${esc(title)} ${icon('arrow',15)}</a>`;
+const metric = (path, title, value, note, warning = false) =>
+  `<a href="#/${esc(path)}" class="exec-metric${warning ? ' exec-warning' : ''}">
+    <span>${esc(title)} ${icon('arrow',14)}</span><strong${value == null ? ' class="exec-empty"' : ''}>${esc(value ?? 'Sem dados')}</strong>
+    <small>${esc(note)}</small></a>`;
+
+// Keep the plan and the last assessment separate: their time windows may differ.
+export function observedMetrics(assessment, precision, operations) {
+  let pairs = 0, base = 0, approved = 0;
+  for (const {metricas: m} of precision) {
+    if (!m?.paresMape || m.mapeBase == null || m.mapeAprovado == null) continue;
+    pairs += m.paresMape;
+    base += m.paresMape * Number(m.mapeBase);
+    approved += m.paresMape * Number(m.mapeAprovado);
+  }
+  // Average service rates per product so litres and units are never added together.
+  const rates = operations.filter(o => o.paresServico && o.nivelServicoPercentagem != null);
+  const service = rates.reduce((sum,o) => sum + Number(o.nivelServicoPercentagem), 0);
+  const alerts = buildAlerts(assessment, precision, operations);
+  return { pairs, base: pairs ? base/pairs : null, approved: pairs ? approved/pairs : null,
+    service: rates.length ? service/rates.length : null, products: rates.length,
+    critical: alerts.filter(a => a.level === 0).length, warnings: alerts.filter(a => a.level === 1).length };
+}
+
+async function observed(api, id) {
+  const {items:[a]} = await api.get('/avaliacoes?planoId=' + id + '&size=1');
+  if (!a) return {html: notice('Ainda não há uma avaliação deste plano.', 'monitorizacao', 'Abrir monitorização')};
+  const source = '/avaliacoes/' + a.id;
+  const [precision, operations] = await Promise.all([api.all(source + '/precisao'),
+    a.loteOperacionalId ? api.all(source + '/operacao') : []]);
+  const m = observedMetrics(a, precision, operations);
+  const detail = 'avaliacao/' + a.id, alerts = 'alertas/' + a.id;
+  return { critical: m.critical, alerts, html:
+    `<h3>Última avaliação #${esc(a.id)} <span>${esc(monthRange(a.periodoInicio,a.periodoFim))}</span></h3>
+    <div class="exec-grid">` +
+    metric(detail, 'Erro do plano (MAPE)', m.pairs ? pct(m.approved) : null,
+      m.pairs ? 'Base ' + pct(m.base) + ' · ' + count(m.pairs,'par','pares') : 'Sem pares comparáveis', m.approved > m.base) +
+    metric(detail, 'Serviço médio', m.products ? pct(m.service) : null,
+      m.products ? count(m.products,'produto','produtos') : 'Sem dados de serviço') +
+    metric(alerts, 'Alertas críticos', precision.length ? m.critical : null,
+      !precision.length ? 'Sem produtos avaliados' : 'Atenção · ' + m.warnings, m.critical > 0) + '</div>' };
+}
+
+const notice = (text, path, action) => `<div class="exec-notice"><p>${esc(text)}</p>${link(path,action)}</div>`;
+
+function projected(id, rows, snapshots) {
+  const groups = new Map(), periods = [...new Set(rows.map(r => r.periodo))].sort();
+  for (const row of rows) {
+    const key = String(row.produtoId);
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  const [finance, capacity, stocks] = snapshots;
+  const budget = finance.value?.parametros, setup = capacity.value?.configuracao;
+  const policies = new Map((stocks.value || []).map(s => [String(s.produtoId),s.politica]));
+  const risks = [];
+  let covered = 0;
+  for (const [key,lines] of groups) {
+    if (!policies.has(key)) continue;
+    const months = projectStock(lines,policies.get(key));
+    if (months.length) covered++;
+    const risk = months.find(m => m.shortage > 0);
+    if (risk) risks.push({...risk,key,product:lines[0].produto});
+  }
+  risks.sort((a,b) => a.due.localeCompare(b.due));
+  const loads = setup ? workload(rows,setup) : [];
+  const overload = loads.filter(m => m.shortage > 0);
+  const hours = overload.reduce((sum,m) => sum + m.shortage,0);
+  let costs;
+  if (budget && capacity.status === 'fulfilled' && stocks.status === 'fulfilled') {
+    try { costs = forecastCosts(rows,budget,policies,setup); }
+    catch (error) { if (!(error instanceof RangeError)) throw error; }
+  }
+  const totals = costs?.totals;
+  const partial = costs && (!setup || costs.covered < rows.length);
+  const over = costs?.months.filter(m => budget.limite != null && m.cost > Math.round(budget.limite*100)) || [];
+  const failure = 'Dados indisponíveis';
+  const fin = 'financeiro/'+id, cap = 'capacidade/'+id, stock = 'stocks/'+id;
+  let priority;
+  if (risks.length) {
+    const first = risks[0];
+    priority = [first.product + ' · Risco de rutura em ' + month(first.period) + '. Encomenda até ' +
+      first.due.split('-').reverse().join('/') + '.',stock+'?produto='+first.key,'Ver reposição'];
+  } else if (overload.length) priority = ['Faltam ' + num(overload[0].shortage) + ' h em ' + month(overload[0].period) + '.',cap,'Rever capacidade'];
+  else if (over.length) priority = ['O custo previsto excede o limite em ' + count(over.length,'mês','meses') + '.',fin,'Rever orçamento'];
+  else if (totals?.net < 0) priority = ['Os custos previstos superam as vendas.',fin,'Rever orçamento'];
+  if (!budget && !setup && !covered && snapshots.every(s => s.status === 'fulfilled')) {
+    const plan = 'plano/'+id;
+    const higher = rows.filter(r => Number(r.quantidade) > Number(r.quantidadeBase)).length;
+    const lower = rows.filter(r => Number(r.quantidade) < Number(r.quantidadeBase)).length;
+    return {
+      html: `<h3>Plano aprovado <span>${esc(monthRange(periods[0],periods.at(-1)))}</span></h3><div class="exec-grid">` +
+        metric(plan, 'Produtos', groups.size, count(periods.length,'mês','meses')) +
+        metric(plan, 'Acima da base', higher, 'Quantidades mensais') +
+        metric(plan, 'Abaixo da base', lower, 'Quantidades mensais') + '</div>',
+      setupLinks: [link(fin,'Orçamento'), link(cap,'Capacidade'), link(stock,'Stocks')].join(' ')
+    };
+  }
+  const html = `<h3>Projeção do plano <span>${esc(monthRange(periods[0],periods.at(-1)))}</span></h3><div class="exec-grid">` +
+    metric(fin, 'Resultado previsto', totals ? money(totals.net) : null,
+      totals ? (partial ? 'Custos parciais · ' : '') + (totals.sales ? 'Margem ' + pct(100*totals.net/totals.sales) : 'Sem vendas')
+        : finance.status === 'rejected' || budget ? failure : 'Sem orçamento guardado', totals?.net < 0) +
+    metric(cap, 'Horas em falta', setup ? num(hours)+' h' : null,
+      setup ? overload.length ? count(overload.length,'mês com défice','meses com défice') : 'Sem sobrecarga' : capacity.status === 'rejected' ? failure : 'Sem capacidade guardada', hours > 0) +
+    metric(stock, 'Risco de rutura', covered ? count(risks.length,'produto','produtos') : null,
+      stocks.status === 'rejected' ? failure : covered ? 'Sem reposição · ' + covered + '/' + groups.size : 'Sem stocks configurados', risks.length > 0) + '</div>';
+  const adjustments = rows.filter(r => Number(r.quantidade) !== Number(r.quantidadeBase)).length;
+  const scope = count(groups.size,'produto','produtos') + ' · ' + adjustments + ' de ' + rows.length + ' quantidades ajustadas';
+  return {html,priority,totals,scope};
+}
+
+export async function executivePanel(api, plans, plan, internal, lines) {
+  if (!plan) return '';
+  const id = plan.id;
+  const measured = observed(api,id).catch(() => ({html:notice('Não foi possível consultar a avaliação.', 'monitorizacao','Abrir monitorização')}));
+  const projection = internal ? Promise.all([
+    lines ?? api.all('/planos/'+id+'/linhas'),
+    Promise.allSettled(['financeiro','capacidade','stocks'].map(key => api.get('/'+key+'/'+id)))
+  ]).then(([rows,snapshots]) => projected(id,rows,snapshots))
+    .catch(() => ({html:notice('Não foi possível calcular a projeção.', 'plano/'+id,'Ver plano')})) : null;
+  const [actual, future] = await Promise.all([measured,projection]);
+  const picker = plans.length > 1 ? `<select class="plan-picker" aria-label="Plano dos indicadores" name="overviewPlan">${plans.map(p =>
+    `<option value="${esc(p.id)}"${p === plan ? ' selected' : ''}>Plano #${esc(p.id)}</option>`).join('')}</select>` : 'Plano #' + esc(id);
+  const priority = future?.priority ?? (actual.critical ? ['Há alertas críticos na última avaliação.',actual.alerts,'Consultar alertas'] : null);
+  return `<section class="executive" aria-label="Indicadores executivos">
+    <header><h2>Indicadores executivos</h2>${picker}${link('plano/'+id,'Ver plano')}</header>
+    <div class="exec-body">${future ? '<div>'+future.html+'</div>' : ''}<div>${actual.html}</div></div>
+    ${priority || future?.scope || future?.setupLinks ? `<footer>${priority ? `<span>${esc(priority[0])} ${link(priority[1],priority[2])}</span>` : ''}
+      ${future?.totals ? `<span>Vendas previstas <b>${money(future.totals.sales)}</b> · Custos <b>${money(future.totals.cost)}</b></span>` : future?.setupLinks ? '<span>Por configurar · ' + future.setupLinks + '</span>' : esc(future?.scope)}</footer>` : ''}
+  </section>`;
+}

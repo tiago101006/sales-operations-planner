@@ -285,6 +285,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const sectionHelp = page.getByRole('button', { name: 'Sobre esta secção: Execuções de previsão' });
     const tip = page.locator('.panel-head > .term-definition').first();
     const tableTop = () => page.locator('.table-search').first().evaluate(el => el.getBoundingClientRect().top);
+    await expect(sectionHelp).toBeVisible();
     const top = await tableTop();
     await expect(tip).toBeHidden();
     await sectionHelp.hover();
@@ -703,6 +704,8 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.getByRole('link', { name: 'Visão geral', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Planos recentes', exact: true })).toBeVisible();
     const dashboard = page.locator('.admin-dashboard');
+    await expect(dashboard.locator(".executive")).toContainText("Última avaliação");
+    await expect(dashboard.locator(".exec-metric")).toHaveCount(6);
     await expect(dashboard).toContainText('SKU_UI_ONE · un');
     await expect(dashboard.locator('.dashboard-chart .legend')).toContainText('Plano aprovado');
     const published = await (await context.request.get(`/api/v1/planos/${planId}/linhas`)).json();

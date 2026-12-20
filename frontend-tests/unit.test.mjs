@@ -709,3 +709,62 @@ test('finanças arredondam ao cêntimo por produto e não duplicam os custos fix
   assert.equal(r.totals.net,100);
   assert.equal(forecastCosts(lines,inputs,new Map(),null,{price:100,cost:100}).totals.net,300);
 });
+
+test('indicadores ponderam o erro por pares e o serviço por produto, sem somar unidades diferentes', async () => {
+  const { observedMetrics } = await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const precision = [1,3].map((n,i) => ({produtoId:i,metricas:{paresMape:n,paresMae:n,candidatos:n,mapeBase:30,mapeAprovado:i?10:20}}));
+  const service = [0,100,null].map((rate,i) => ({produtoId:i,paresServico:i+1,nivelServicoPercentagem:rate,
+    paresRutura:1,ruturaPercentagem:i?0:15}));
+  const result = observedMetrics({},precision,service);
+  assert.equal(result.approved,12.5);
+  assert.equal(result.base,30);
+  assert.equal(result.service,50);
+  assert.equal(result.critical,1);
+  assert.equal(observedMetrics({},[],[]).approved,null);
+  assert.equal(observedMetrics({},[],[]).service,null);
+});
+
+test('um consumidor consulta apenas a avaliação do plano escolhido', async () => {
+  const { executivePanel } = await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const calls = [], plans = [{id:'4'},{id:'3'}];
+  const api = {get:async path=>{ calls.push(path);return {items:[]}; }};
+  const html = await executivePanel(api,plans,plans[1],false);
+  assert.deepEqual(calls,['/avaliacoes?planoId=3&size=1']);
+  assert.match(html,/value="3" selected/);
+  assert.match(html,/Ainda não há uma avaliação/);
+  assert.doesNotMatch(html,/financeiro|stocks|capacidade/);
+});
+
+test('a projeção usa os valores guardados e mantém os restantes indicadores se falhar o orçamento', async () => {
+  const { executivePanel } = await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const plan={id:'2'}, rows=[{produtoId:5,produto:'NX<1',unidade:'un',periodo:'2025-01',quantidade:'120',quantidadeBase:'100'}];
+  const data = {
+    '/avaliacoes?planoId=2&size=1':{items:[]},
+    '/financeiro/2':{parametros:{fixos:20,encomenda:0,suplemento:0,produtos:{5:{preco:5,custo:2,armazenagem:0}}}},
+    '/capacidade/2':{configuracao:{centros:[{nome:'A',horas:{'2025-01':1}}],produtos:{5:{centro:0,minutos:1}}}},
+    '/stocks/2':[{produtoId:5,politica:{inicio:'2025-01',saldo:0,prazo:7,reserva:0,cobertura:1}}]
+  };
+  const render = () => executivePanel({get:async path=>{if (!data[path]) throw Error(path);return data[path];}},[plan],plan,true,rows);
+  const html = await render();
+  assert.match(html,/340,00/);
+  assert.match(html,/1 h/);
+  assert.match(html,/NX&lt;1/);
+  assert.match(html,/stocks\/2\?produto=5/);
+  delete data['/financeiro/2'];
+  const fallback = await render();
+  assert.match(fallback,/Dados indisponíveis/);
+  assert.match(fallback,/1 h/);
+  assert.doesNotMatch(fallback,/340,00/);
+});
+
+test('planos sem configurações mostram ajustes mensais sem inventar valores financeiros', async () => {
+  const { executivePanel } = await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const plan={id:'8'};
+  const api={get:async path=>path.startsWith('/avaliacoes')?{items:[]}:path.startsWith('/stocks')?[]:{}};
+  const rows=[10,20,30].map((quantidade,i)=>({produtoId:1,quantidade,quantidadeBase:20,periodo:'2025-0'+(i+1)}));
+  const html=await executivePanel(api,[plan],plan,true,rows);
+  assert.match(html,/Acima da base[^]*?<strong>1<\/strong>/);
+  assert.match(html,/Abaixo da base[^]*?<strong>1<\/strong>/);
+  assert.match(html,/financeiro\/8/);
+  assert.doesNotMatch(html,/Resultado previsto|€/);
+});
