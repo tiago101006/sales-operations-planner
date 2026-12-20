@@ -5,6 +5,7 @@ import { Api, ApiError } from './api.mjs';
 import { esc, date, month, quantity as q, factorValue, revisionCaption, label, badge, icon, button as b, field, input, select, role, lastMonth, independent, productThumbnail, memberAvatar } from './ui.mjs';
 import { forecastPreset, modelDetail } from './model-comparison.mjs';
 import { inboxButton, mountInbox } from './notifications.mjs';
+import { searchButton, mountSearch } from './search.mjs';
 import { mountTables } from './table-controls.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
@@ -15,7 +16,7 @@ import { startBusyFeedback } from './busy.mjs';
 import { createDisclosureController } from './disclosure.mjs';
 import { mountInsightPage } from './insight.mjs';
 
-const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><use href="/assets/brand.svg#mark"/></svg>NexoPlan</a>`;
+const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><use href="/assets/brand.svg#mark"/></svg><span>NexoPlan</span></a>`;
 const motion = createMotionController();
 installPickers();
 const disclosures = createDisclosureController({ shouldAnimate: motion.allowed });
@@ -89,7 +90,7 @@ const writer = () => role(state.user, 'ADMIN', 'PLANEADOR');
 const internal = () => role(state.user, 'ADMIN', 'PLANEADOR', 'COMERCIAL', 'APROVADOR');
 const approver = () => role(state.user, 'APROVADOR');
 let epoch = 0, dialogContext = null, noticeTimer;
-let inbox;
+let inbox, search;
 let disposeInsight = () => {};
 let disposeCharts = () => {};
 let activeChartPoint = null, touchedChartPoint = null;
@@ -221,6 +222,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  search?.dispose();search = null;
   edits.clear();
   inbox?.dispose();inbox = null;
   disposeTables();
@@ -283,6 +285,7 @@ function shell() {
         ${brandLink}
         <span class="workspace-label">Planeamento estratégico</span>
         <div class="account">
+          ${searchButton()}
           ${themeButton({ compact: true })}
           <a class="btn icon-button calendar-link" href="#/calendario" data-nav="calendario" aria-label="Calendário" title="Calendário">${icon('calendar',18)}</a>
           ${inboxButton()}
@@ -338,6 +341,27 @@ function shell() {
   inbox = mountInbox(root.querySelector('.inbox'), {
     api, userId: state.user.id, notify, closeMenu: () => setNavigation(false),
     resetSession: () => logoutView('A conta mudou. Volta a entrar para continuar.')
+  });
+  search?.dispose();
+  search = mountSearch(root.querySelector('.search-trigger'), {
+    api, pages: routes.filter(([, , , allowed]) => allowed()),
+    prepare() {
+      inbox.close();
+      closeGroups();
+      setNavigation(false);
+      hideChartTooltip();
+      if (HTMLElement.prototype.hidePopover) document.querySelectorAll(':popover-open').forEach(box => box.hidePopover());
+    },
+    async open(path) {
+      const hash = '#/' + path;
+      const user = state.user;
+      if (location.hash !== hash) {
+        if (!await edits.allow() || user !== state.user) return;
+        location.hash = hash;
+      }
+      document.querySelector('#conteudo')?.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    }
   });
 }
 function updateAccountPhoto(hasPhoto) {
@@ -719,7 +743,8 @@ async function command(form, context) {
         await api.send(path, { ativo: false, versaoEsperada: product.versao }, 'PATCH');
       }
       state.pages.products = 0;
-      return { message: kind === 'delete-product' ? 'Produto eliminado.' : 'Produto arquivado.' };
+      return { message: kind === 'delete-product' ? 'Produto eliminado.' : 'Produto arquivado.',
+        route: kind === 'delete-product' && route().id ? 'produtos' : undefined };
     }
     case 'product': {
       const body = { codigo: text('codigo'), nome: text('nome'), unidade: text('unidade') };

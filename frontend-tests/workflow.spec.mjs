@@ -81,6 +81,25 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     expect(await page.evaluate(() => window.pwned)).toBeUndefined();
     expect(await page.locator('img[onerror]').count()).toBe(0);
   });
+  await test.step('a pesquisa global abre a ficha pelo código e trata nomes como texto', async () => {
+    const search = page.getByRole('dialog',{name:'Pesquisa global'});
+    const input = search.getByRole('combobox');
+    await page.keyboard.press('Control+k');
+    await expect(input).toBeFocused();
+    await expect(search.getByRole('option',{selected:true})).toHaveText('Produtos');
+    await input.press('ArrowDown');
+    await expect(search.getByRole('option',{selected:true})).toHaveText('Previsões');
+    await input.press('Escape');
+    await expect(search).toBeHidden();
+    await page.getByRole('button',{name:'Pesquisa global'}).click();
+    await input.fill('ui_xss');
+    await expect(search.getByRole('option',{selected:true})).toContainText('<img src=x');
+    await expect(search.locator('img')).toHaveCount(0);
+    await input.press('Enter');
+    await expect(page).toHaveURL(/#\/produtos\/\d+$/);
+    await expect(page.getByRole('region',{name:'Ficha do produto'})).toContainText('UI_XSS');
+    expect(await page.evaluate(() => window.pwned)).toBeUndefined();
+  });
   await test.step('criação de conta e consulta na área da equipa', async () => {
     await profileButton(page).click();
     await page.getByRole('link', { name: 'Equipa', exact: true }).click();
@@ -895,6 +914,13 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await openSection(page,'planos');
     await expect(page.getByRole('heading', { name: 'Planos publicados', exact: true })).toBeVisible();
     await expect(page.getByText(`Plano #${planId}`, { exact: true })).toBeVisible();
+    await page.keyboard.press('Meta+k');
+    const search = page.getByRole('dialog',{name:'Pesquisa global'});
+    await expect(search.locator('[data-scope]')).toHaveText(['Tudo','Produtos','Planos']);
+    await search.getByRole('combobox').fill('plano '+planId);
+    await search.getByRole('combobox').press('Enter');
+    await expect(page).toHaveURL(new RegExp('#/plano/'+planId+'$'));
+    await expect(page.getByRole('heading',{name:'Plano aprovado #'+planId,exact:true})).toBeVisible();
     await page.goto('/#/cenarios');await expect(page.getByRole('alert')).toContainText('O teu perfil não tem acesso');
     await context.clearCookies();await page.goto('/#/planos');
     await expect(page.getByRole('heading', { name: 'Entrar na aplicação' })).toBeVisible();
@@ -1049,6 +1075,12 @@ test('login móvel e navegação por teclado sem deslocação horizontal', async
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await expect(page.locator('.topbar .brand')).toHaveAccessibleName('NexoPlan');
+  await page.getByRole('button',{name:'Pesquisa global'}).click();
+  const filters = page.getByRole('group',{name:'Filtrar resultados'});
+  await expect(filters.getByRole('button',{name:'Cenários'})).toBeVisible();
+  expect(await filters.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.getByRole('button',{name:'Fechar pesquisa'}).click();
+  await expect(page.getByRole('button',{name:'Pesquisa global'})).toBeFocused();
   await page.locator('[data-action=toggle-nav]').click();
   const stocks = await page.locator('[data-nav=stocks]').boundingBox();
   const alerts = await page.locator('[data-nav=alertas]').boundingBox();

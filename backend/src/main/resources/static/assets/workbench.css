@@ -494,6 +494,12 @@ th .member-name{padding-left:46px}
 }
 .catalogue-controls,.catalogue-search,.catalogue-view,.product-card-footer,.product-card-actions{display:flex;gap:10px;align-items:flex-end}
 .catalogue-controls{padding:18px 0 22px;gap:20px}
+.catalogue-detail{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;border-top:2px solid var(--ink);padding-block:24px}
+.catalogue-detail .product-card-image{width:min(55vw,240px)}
+.catalogue-detail .product-card-image .product-thumbnail{height:auto;aspect-ratio:1}
+.catalogue-detail .catalogue-photo-placeholder{display:grid;justify-items:center;gap:8px}
+@media(max-width:640px){.catalogue-detail .product-card-image{margin-inline:auto}}
+.catalogue-detail .detail-meta{flex:1 1 320px;padding-top:0;min-width:0;overflow-wrap:anywhere}
 .catalogue-controls .toolbar,.catalogue-controls .pagination{padding:0}
 .catalogue-controls .pagination{min-height:42px}
 .catalogue-toolbar,.catalogue-search,.catalogue-search .field{flex:1;min-width:0}

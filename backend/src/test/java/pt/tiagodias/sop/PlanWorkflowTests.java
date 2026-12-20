@@ -355,6 +355,52 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void globalSearchRespectsRolesAndFindsThePublishedPlan() throws Exception {
+        String path="/api/v1/pesquisa?texto=";
+        var created=create();
+        String scenario=created.get("cenario").get("id").asText();
+        String revision=rev(created);
+        submit(revision,0);
+        String id=approve(revision,1).get("planoId").asText();
+        assertThat(new Browser().request("GET",path+"teste",null,false).statusCode()).isEqualTo(401);
+        for (Browser reader:List.of(admin,planner,approver,commercial)) {
+            var result=reader.get(path+"%23"+scenario);
+            assertThat(result.get("cenarios").get("items").get(0).get("id").asText()).isEqualTo(scenario);
+            assertThat(reader.get(path+"media%20movel").get("previsoes").get("items").size()).isPositive();
+        }
+        var publicResults=consumer.get(path+"%23"+id);
+        assertThat(publicResults.has("cenarios")).isFalse();
+        assertThat(publicResults.has("previsoes")).isFalse();
+        var hit=publicResults.get("planos").get("items").get(0);
+        assertThat(hit.get("id").asText()).isEqualTo(id);
+        assertThat(hit.get("periodoInicio").asText()).isEqualTo("2026-11");
+        assertThat(hit.get("periodoFim").asText()).isEqualTo("2027-01");
+        assertThat(consumer.get(path+"2027&tipo=planos").get("planos").get("items").size()).isPositive();
+        assertThat(consumer.get(path+"2026-12&tipo=planos").get("planos").get("items").get(0).get("id").asText()).isEqualTo(id);
+        assertThat(consumer.get(path+"2027-02&tipo=planos").get("planos").get("items").size()).isZero();
+        for (String type:List.of("cenarios","previsoes"))
+            assertThat(consumer.request("GET",path+"1&tipo="+type,null,false).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void globalSearchHandlesAccentsLiteralCharactersAndPagination() throws Exception {
+        String path="/api/v1/pesquisa?texto=";
+        for (int i=0;i<22;i++)
+            jdbc.update("INSERT INTO produto(codigo,nome,unidade) VALUES (?, 'Café com açúcar', 'un')","FIND_"+i);
+        var summary=consumer.get(path+"acucar%20cafe").get("produtos");
+        assertThat(summary.get("items").size()).isEqualTo(4);
+        assertThat(summary.get("mais").asBoolean()).isTrue();
+        var first=consumer.get(path+"find_1&tipo=produtos").get("produtos").get("items").get(0);
+        assertThat(first.get("codigo").asText()).isEqualTo("FIND_1");
+        assertThat(consumer.get(path+"find%25").get("produtos").get("items").size()).isZero();
+        var last=consumer.get(path+"find_&tipo=produtos&page=1").get("produtos");
+        assertThat(last.get("items").size()).isEqualTo(2);
+        assertThat(last.get("mais").asBoolean()).isFalse();
+        for (String bad:List.of("a".repeat(161),"a&tipo=equipa","a&page=-1","a&page=1"))
+            assertThat(admin.request("GET",path+bad,null,false).statusCode()).isEqualTo(422);
+    }
+
+    @Test
     void publicationOrderUsesDatesAndProductSelectionIsExact() throws Exception {
         String first=rev(create()), second=rev(create());
         submit(first,0);submit(second,0);

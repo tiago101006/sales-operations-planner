@@ -8,6 +8,31 @@ import { lineChart, monthChart } from '../backend/src/main/resources/static/asse
 import { Api, ApiError } from '../backend/src/main/resources/static/assets/api.mjs';
 import { createViews } from '../backend/src/main/resources/static/assets/views.mjs';
 import { summarize } from './performance-stats.mjs';
+import { searchPages, searchQuery } from '../backend/src/main/resources/static/assets/search.mjs';
+
+test('a pesquisa global distingue números, períodos e códigos de produto', () => {
+  assert.deepEqual(searchQuery(' plano  5 '), {type:'planos',text:'#5'});
+  assert.deepEqual(searchQuery('Previsão # 32'), {type:'previsoes',text:'#32'});
+  assert.deepEqual(searchQuery('cenarios Distribuição'), {type:'cenarios',text:'Distribuição'});
+  assert.deepEqual(searchQuery('produto 005'), {type:'produtos',text:'005'});
+  assert.deepEqual(searchQuery('plano B','produtos'), {type:'produtos',text:'plano B'});
+  assert.deepEqual(searchQuery('constructor'), {type:'todos',text:'constructor'});
+  assert.deepEqual(searchQuery('planos 2026'), {type:'planos',text:'2026'});
+  for (const date of ['3/2026','mar. 2026','Março de 2026','2026-03']) {
+    assert.deepEqual(searchQuery(date,'planos'), {type:'planos',text:'2026-03'});
+  }
+});
+
+test('a pesquisa nas páginas aceita sinónimos e respeita os acessos do perfil', () => {
+  const pages = [['produtos','Produtos','box'],['planos','Planos publicados','check'],['calendario','Calendário','calendar']];
+  const find = text => searchPages(pages,text).map(p=>p.path);
+  assert.deepEqual(find(''), ['produtos','planos','calendario']);
+  assert.deepEqual(find('reuniao'), ['calendario']);
+  assert.deepEqual(find('PUBLICADOS planos'), ['planos']);
+  assert.deepEqual(find('Catalogo'), ['produtos']);
+  assert.deepEqual(find('orcamento'), []);
+  assert.deepEqual(find('cenários'), []);
+});
 
 test('month ranges use Portuguese wording without repeating the year or a single month', () => {
   assert.equal(monthRange('2026-08', '2026-10'), 'ago a out 2026');

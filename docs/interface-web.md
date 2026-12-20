@@ -5,6 +5,23 @@ Usa a conta ADMIN existente ou outra conta criada para a equipa, incluindo o
 APROVADOR dos ensaios anteriores. Não há dados de demonstração nem contas criadas
 automaticamente na base de desenvolvimento.
 
+## Pesquisa global
+
+Depois de entrares, usa a lupa na barra superior ou prime `Ctrl + K` (`⌘ + K` no Mac).
+Sem escreveres nada, podes abrir os atalhos disponíveis para o teu perfil.
+A NexoPlan não guarda um histórico das pesquisas no navegador.
+
+Pesquisa pelo nome ou código de um produto, pelo número ou período de um plano,
+pelo método de previsão ou pelo nome de um cenário. Por exemplo, experimenta
+`plano 5`, `março de 2026` ou `média móvel`. Também podes procurar uma página,
+como `orçamento` ou `reuniões`. A pesquisa aceita palavras sem acentos.
+
+Escolhe uma categoria para restringir os resultados. Usa as setas para cima e para
+baixo para percorrer a lista, `Enter` para abrir e `Esc` para fechar. Se houver
+alterações por guardar, podes continuar a editar antes de sair da página.
+Os consumidores só podem pesquisar produtos, planos publicados e as páginas
+disponíveis para o seu perfil.
+
 ## Percurso de verificação
 
 Com o Docker iniciado, abrir a aplicação e entrar com email/password existentes.

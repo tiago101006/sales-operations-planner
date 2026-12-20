@@ -16,7 +16,7 @@ import static pt.tiagodias.sop.planning.PlanDtos.*;
 @Repository
 @Transactional(readOnly=true)
 public class PlanQueries {
-    private static final String FROM="""
+    static final String PUBLISHED_FROM="""
             FROM plano_publicado p
             JOIN revisao_cenario r ON r.id=p.revisao_id AND r.estado='APROVADA'
             JOIN evento_revisao e ON e.id=p.evento_aprovacao_id AND e.revisao_id=p.revisao_id AND e.tipo='APROVACAO'
@@ -26,7 +26,7 @@ public class PlanQueries {
             (SELECT COUNT(*) FROM linha_plano l WHERE l.plano_id=p.id) total_linhas,
             (SELECT MIN(l.periodo) FROM linha_plano l WHERE l.plano_id=p.id) periodo_inicio,
             (SELECT MAX(l.periodo) FROM linha_plano l WHERE l.plano_id=p.id) periodo_fim
-            """+FROM;
+            """+PUBLISHED_FROM;
     private static final String LINES="SELECT * FROM linha_plano WHERE plano_id=? ORDER BY codigo_produto,periodo,produto_id";
     private final JdbcTemplate jdbc;
 

@@ -175,7 +175,17 @@ export function createViews(ctx) {
       `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} ${lots.totalElements === 1 ? 'lote' : 'lotes'}</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
   }
 
-  async function products() {
+  async function products(id) {
+    if (id) {
+      const product = await api.get('/produtos/' + encodeURIComponent(id));
+      const edit = writer() ? b('Editar produto','edit-product',`data-id="${esc(product.id)}"`,'primary') : '';
+      return back('produtos','Voltar ao catálogo') +
+        heading('Produto #'+esc(product.id),esc(product.nome),'',edit) +
+        `<section class="catalogue-detail" aria-label="Ficha do produto">
+          ${product.temFoto ? `<div class="product-card-image">${productThumbnail(product,{gallery:true})}</div>` : ''}
+          ${meta([['Código',esc(product.codigo)],['Unidade',esc(product.unidade)],['Estado',badge(product.ativo ? 'ATIVO' : 'INATIVO')]])}
+        </section>`;
+    }
     const gallery = state.productView === 'gallery';
     const productStatus = state.productStatus || 'ativo';
     const params = new URLSearchParams();

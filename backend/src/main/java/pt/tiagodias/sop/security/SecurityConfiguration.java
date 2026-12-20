@@ -110,7 +110,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/v1/lotes", "/api/v1/lotes/**").hasAnyRole("ADMIN", "PLANEADOR", "COMERCIAL", "APROVADOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/lotes").hasAnyRole("ADMIN", "PLANEADOR")
                         .requestMatchers("/api/v1/lotes", "/api/v1/lotes/**").denyAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/produtos", "/api/v1/produtos/**")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/pesquisa", "/api/v1/produtos", "/api/v1/produtos/**")
                             .hasAnyRole("ADMIN", "PLANEADOR", "COMERCIAL", "APROVADOR", "CONSUMIDOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/produtos").hasAnyRole("ADMIN", "PLANEADOR")
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/produtos/*").hasAnyRole("ADMIN", "PLANEADOR")
