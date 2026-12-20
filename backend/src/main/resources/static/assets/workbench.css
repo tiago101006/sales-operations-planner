@@ -572,10 +572,11 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
 .profile-menu .account-link{display:flex;height:48px;gap:8px;padding:0;color:var(--ink);font-size:14px;font-weight:620;box-shadow:none}
 .profile-menu:has(.active) .account-link,.profile-menu .account-link:is(:hover,[aria-expanded=true]){color:var(--green);box-shadow:none}
 .profile-menu .nav-dropdown{display:none;position:absolute;top:100%;right:0;left:auto;z-index:80;min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px;box-shadow:0 12px 30px rgb(var(--shadow) / .16)}
-.profile-menu [aria-expanded=true] + .nav-dropdown{display:block}
+.profile-menu [aria-expanded=true] + .nav-dropdown{display:grid;gap:5px}
 #profile-links > *{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;min-height:42px;border-radius:6px;color:var(--ink);font-size:14px;font-weight:550}
-#profile-links > :is(:hover,:focus-visible,.active){background:var(--wash);color:var(--green);text-decoration:none}
-#profile-links button{margin-top:5px;border-top:1px solid var(--line)}
+#profile-links > :is(:hover,:focus-visible,.active){background:var(--hover);color:var(--green);text-decoration:none}
+#profile-links > .active{background:var(--tint)}
+#profile-links button{border-top:1px solid var(--line)}
 @media(max-width:1000px){
   .profile-menu .account-link > svg{display:none}
 }

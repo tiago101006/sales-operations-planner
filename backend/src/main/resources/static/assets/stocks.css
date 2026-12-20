@@ -7,9 +7,10 @@
  .nav-group:has(.active) .nav-trigger,.nav-trigger:hover,.nav-trigger[aria-expanded=true]{color:var(--accent)}
  .nav-dropdown{display:none;position:absolute;z-index:80;top:100%;left:-16px;min-width:215px;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px #13292220}
  .nav-group:nth-last-child(-n+2) .nav-dropdown{right:-16px;left:auto}
- .nav-trigger[aria-expanded=true]~.nav-dropdown{display:block}
+ .nav-trigger[aria-expanded=true]~.nav-dropdown{display:grid;gap:5px}
  #main-navigation .nav-dropdown .nav-link{padding:0 12px;height:42px;font-size:14px;border-radius:6px}
- .nav-dropdown .nav-link:is(:hover,.active){background:var(--wash)}
+ .nav-dropdown .nav-link:is(:hover,:focus-visible){background:var(--hover)}
+ .nav-dropdown .nav-link.active{background:var(--tint)}
  .nav-dropdown .nav-selection{background:transparent}
  .nav-dropdown .nav-link:before,.nav-dropdown .nav-selection:after{display:none}
 }
