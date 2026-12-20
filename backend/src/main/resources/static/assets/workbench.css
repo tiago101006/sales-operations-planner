@@ -619,7 +619,7 @@ tr:has([data-action=model-detail][aria-pressed=true]){background:var(--hover)}
   .exec-notice{min-height:0}
 }
 .exec-picker{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
-.exec-picker [data-action=favorite-plan]{display:grid;place-items:center;flex:0 0 40px;height:40px;color:var(--dim-band);border-radius:7px}
+.exec-picker [data-action=favorite-plan]{display:grid;place-items:center;flex:none;width:40px;height:40px;color:var(--dim-band);border-radius:7px}
 .exec-picker [data-action=favorite-plan]:is(:hover,[aria-pressed=true]){color:var(--leaf);background:rgb(255 255 255 / .08)}
 .exec-picker [data-action=favorite-plan][aria-pressed=true] svg{fill:currentColor}
 .exec-picker button:disabled,.exec-picker [aria-busy=true]{cursor:progress;opacity:.65}
