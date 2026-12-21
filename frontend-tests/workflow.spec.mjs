@@ -1056,6 +1056,34 @@ test('um consumidor consulta a conta, gere a foto e altera a palavra-passe', asy
   await expect(page.getByRole('heading', { name: 'Planos e resultados', exact: true })).toBeVisible();
 });
 
+test('o guia dá as boas-vindas uma vez e pode repetir-se pelo perfil', async ({page}) => {
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  const invite = page.getByRole('complementary',{name:'Boas-vindas'});
+  const tour = page.getByRole('dialog',{name:'Guia da NexoPlan'});
+  await invite.getByRole('button',{name:'Iniciar guia'}).click();
+  await expect(tour).toContainText('Passo 1 de');
+  await page.keyboard.press('ArrowRight');
+  await expect(tour).toContainText('Catálogo de produtos');
+  await tour.getByText('Anterior').click();
+  await expect(tour).toContainText('Passo 1 de');
+  await tour.getByText('Ignorar').click();
+  await page.reload();
+  await expect(page.locator('#conteudo h1')).toBeVisible();
+  await expect(invite).toHaveCount(0);
+  await page.setViewportSize({width:320,height:640});
+  await profileButton(page).click();
+  await page.getByRole('button',{name:'Guia da NexoPlan'}).click();
+  const total = await tour.locator('progress').evaluate(el=>el.max);
+  for (let i=1;i<total;i++) {
+    await expect(page.locator('[data-guide-target]')).toBeInViewport();
+    await tour.getByText('Seguinte').click();
+  }
+  await tour.getByText('Concluir').click();
+  await expect(tour).toHaveCount(0);
+  await expect(profileButton(page)).toBeFocused();
+});
+
 test('login móvel e navegação por teclado sem deslocação horizontal', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Entrar na aplicação' })).toBeVisible();

@@ -9,6 +9,21 @@ import { Api, ApiError } from '../backend/src/main/resources/static/assets/api.m
 import { createViews } from '../backend/src/main/resources/static/assets/views.mjs';
 import { summarize } from './performance-stats.mjs';
 import { searchPages, searchQuery } from '../backend/src/main/resources/static/assets/search.mjs';
+import { guideSteps } from '../backend/src/main/resources/static/assets/guide.mjs';
+
+test('o guia adapta os passos e as ações a cada perfil', () => {
+  const steps = name => guideSteps({papeis:[name]});
+  const titles = name => steps(name).map(s=>s.title);
+  for (const name of ['ADMIN','PLANEADOR','COMERCIAL','APROVADOR','CONSUMIDOR']) {
+    assert.ok(titles(name).includes('Pesquisa global'));
+    assert.ok(titles(name).includes('Planos publicados'));
+    assert.equal(titles(name).includes('Importar dados'), ['ADMIN','PLANEADOR'].includes(name));
+    assert.equal(titles(name).includes('Comparar cenários'), name !== 'CONSUMIDOR');
+  }
+  assert.match(steps('APROVADOR')[0].text,/aprovar ou devolver/);
+  assert.match(steps('ADMIN').at(-1).text,/gerir a equipa/);
+  assert.doesNotMatch(steps('PLANEADOR').at(-1).text,/gerir a equipa/);
+});
 
 test('a pesquisa global distingue números, períodos e códigos de produto', () => {
   assert.deepEqual(searchQuery(' plano  5 '), {type:'planos',text:'#5'});

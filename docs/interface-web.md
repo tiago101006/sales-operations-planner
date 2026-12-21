@@ -5,6 +5,16 @@ Usa a conta ADMIN existente ou outra conta criada para a equipa, incluindo o
 APROVADOR dos ensaios anteriores. Não há dados de demonstração nem contas criadas
 automaticamente na base de desenvolvimento.
 
+## Guia da NexoPlan
+
+Na primeira visita à Visão geral, seleciona **Iniciar guia** para conhecer as
+áreas disponíveis para o teu perfil. Usa **Anterior** e **Seguinte** ou as
+setas para a esquerda e para a direita. Podes sair com **Ignorar** ou **Esc**.
+O guia destaca o menu sem abrir outras páginas nem alterar dados.
+
+O convite aparece uma vez por conta neste navegador. Para repetir a visita
+a qualquer momento, abre o menu do perfil e escolhe **Guia da NexoPlan**.
+
 ## Pesquisa global
 
 Depois de entrares, usa a lupa na barra superior ou prime `Ctrl + K` (`⌘ + K` no Mac).

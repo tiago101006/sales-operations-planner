@@ -6,6 +6,7 @@ import { esc, date, month, quantity as q, factorValue, revisionCaption, label, b
 import { forecastPreset, modelDetail } from './model-comparison.mjs';
 import { inboxButton, mountInbox } from './notifications.mjs';
 import { searchButton, mountSearch } from './search.mjs';
+import { mountGuide } from './guide.mjs';
 import { mountTables } from './table-controls.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
@@ -90,7 +91,7 @@ const writer = () => role(state.user, 'ADMIN', 'PLANEADOR');
 const internal = () => role(state.user, 'ADMIN', 'PLANEADOR', 'COMERCIAL', 'APROVADOR');
 const approver = () => role(state.user, 'APROVADOR');
 let epoch = 0, dialogContext = null, noticeTimer;
-let inbox, search;
+let inbox, search, guide;
 let disposeInsight = () => {};
 let disposeCharts = () => {};
 let activeChartPoint = null, touchedChartPoint = null;
@@ -222,6 +223,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  guide?.dispose(); guide = null;
   search?.dispose();search = null;
   edits.clear();
   inbox?.dispose();inbox = null;
@@ -295,6 +297,7 @@ function shell() {
             </button>
             <div class="nav-dropdown" id="profile-links">
               <a href="#/conta" data-nav="conta">A minha conta</a>
+              <button type="button" data-guide-start>Guia da NexoPlan ${icon('arrow',16)}</button>
               <a href="#/atividade" data-nav="atividade">Histórico de atividade</a>
               ${role(state.user, 'ADMIN') ? '<a href="#/equipa" data-nav="equipa">Equipa</a>' : ''}
               <button type="button" data-action="logout">Terminar sessão ${icon('logout',16)}</button>
@@ -342,16 +345,17 @@ function shell() {
     api, userId: state.user.id, notify, closeMenu: () => setNavigation(false),
     resetSession: () => logoutView('A conta mudou. Volta a entrar para continuar.')
   });
+  function prepareOverlay() {
+    inbox.close();
+    closeGroups();
+    setNavigation(false);
+    hideChartTooltip();
+    if (HTMLElement.prototype.hidePopover) document.querySelectorAll(':popover-open').forEach(box => box.hidePopover());
+  }
+  guide = mountGuide(root.querySelector('.app-header'),state.user,prepareOverlay);
   search?.dispose();
   search = mountSearch(root.querySelector('.search-trigger'), {
-    api, pages: routes.filter(([, , , allowed]) => allowed()),
-    prepare() {
-      inbox.close();
-      closeGroups();
-      setNavigation(false);
-      hideChartTooltip();
-      if (HTMLElement.prototype.hidePopover) document.querySelectorAll(':popover-open').forEach(box => box.hidePopover());
-    },
+    api, pages: routes.filter(([, , , allowed]) => allowed()), prepare:prepareOverlay,
     async open(path) {
       const hash = '#/' + path;
       const user = state.user;
@@ -454,6 +458,7 @@ async function render({ pagination, preserveFocus } = {}) {
       main.innerHTML = html.html;
       html.mount?.(main);
     }
+    if (current.name === 'visao') guide.invite(main);
     const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
     sectionLinks(main,current.name);
     disposeTables = initTables(main);

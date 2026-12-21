@@ -1,0 +1,48 @@
+.guide-invite,.guide-invite>div:last-child,.guide-top,.guide-actions{display:flex;align-items:center;gap:12px}
+.guide-invite{
+  justify-content:space-between;flex-wrap:wrap;background:var(--tint);color:var(--ink);
+  padding:12px 18px;margin-top:22px;border-radius:6px
+}
+.guide-invite strong{color:var(--green);margin-right:4px}
+.guide-invite>div:last-child{margin-left:auto}
+@media(min-width:1001px){
+  #main-navigation .nav-dropdown:has([data-guide-target]){display:grid;gap:5px}
+}
+@media(max-width:1000px){
+  .app-header .sidebar:has([data-guide-target]){display:block}
+}
+dialog.guide{
+  position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden
+}
+html dialog.guide::backdrop{background:transparent}
+.guide-light{
+  position:absolute;border-radius:8px;outline:2px solid var(--leaf);
+  box-shadow:0 0 0 200vmax rgb(10 27 25 / .62)
+}
+.guide-card{
+  position:absolute;width:min(378px,100% - 20px);padding:16px 22px 22px;
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 12px 36px rgb(0 0 0 / .18);overflow:auto;overscroll-behavior:contain
+}
+.guide-top{justify-content:space-between;font-size:14px;font-weight:650;color:var(--green)}
+.guide-top .btn{min-height:36px;padding:4px;color:var(--muted)}
+.guide-card progress{display:block;appearance:none;width:100%;height:4px;margin:6px 0 20px;background:var(--line);border:0;border-radius:4px;overflow:hidden}
+.guide-card progress::-webkit-progress-bar{background:var(--line)}
+.guide-card progress::-webkit-progress-value{background:var(--green)}
+.guide-card progress::-moz-progress-bar{background:var(--green)}
+.guide-copy h2{font-size:28px;margin:0 0 8px}
+.guide-copy p{font-size:15px;line-height:1.55;margin:0;color:var(--muted)}
+.guide-actions{margin-top:22px;justify-content:space-between}
+@media(max-width:480px),(max-height:450px){
+  .guide-card{padding:10px 15px 16px}
+  .guide-card progress{margin:4px 0 12px}
+  .guide-actions{margin-top:16px}
+  .guide-copy h2{font-size:24px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .guide-light{transition:left .2s ease,top .2s ease,width .2s ease,height .2s ease}
+  .guide-card{transition:left .2s ease,top .2s ease}
+  .guide-copy h2,.guide-copy p{animation:guide-in .18s ease-out}
+}
+@keyframes guide-in{from{opacity:0;transform:translateY(4px)}}
