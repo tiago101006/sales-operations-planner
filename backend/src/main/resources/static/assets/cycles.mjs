@@ -1,4 +1,4 @@
-import { esc, icon, date } from './ui.mjs';
+import { esc, icon, date, empty } from './ui.mjs';
 
 const monthName = value => {
   const name=new Date(value+'-01T12:00Z').toLocaleDateString('pt-PT',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -63,8 +63,9 @@ function stage(s,c,today,editable) {
 
 function boardHtml(board,manager,user) {
   const {ciclo:c,ciclos,etapas,hoje}=board;
-  if (!c) return `<section class="cycle-empty"><h2>Ainda não há ciclos mensais</h2>
-    <p>${manager?'Cria o primeiro ciclo para distribuir as sete etapas pela equipa.':'O ciclo aparece aqui quando a equipa de planeamento o criar.'}</p></section>`;
+  if (!c) return empty('Ainda não há ciclos mensais',manager
+    ? 'Usa «Novo ciclo» para distribuir as sete etapas pela equipa.'
+    : 'O ciclo aparece aqui quando a equipa de planeamento o criar.', '', 'calendar');
   const p=progress(board);
   const closed=!!c.encerradoEm;
   const refs=[['Lote',c.loteId,'lote/'],['Previsão',c.previsaoId,'previsao/'],['Plano',c.planoId,'plano/'],['Reunião',c.reuniaoId,'calendario?reuniao=']].filter(([,id])=>id);

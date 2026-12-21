@@ -38,7 +38,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.getByLabel('Palavra-passe', { exact: true })).toHaveValue('');
     await login(page, 'admin@ui.test');
     await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'O teu planeamento começa aqui', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Falta o histórico de vendas ou consumo', exact: true })).toBeVisible();
     const navigation = page.getByRole('navigation', { name: 'Navegação principal' });
     await expect(navigation.locator(':scope > *')).toHaveCount(5);
     await expect(navigation.locator('.nav-trigger')).toHaveText(['Dados','Planeamento','Operações','Resultados']);
@@ -69,6 +69,16 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(stocks).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(stocks).toBeHidden();
+  });
+  await test.step('sem histórico ou plano, as páginas indicam o passo em falta', async () => {
+    await page.goto('/#/previsoes');
+    await expect(page.getByRole('heading',{name:'Falta o histórico de vendas ou consumo'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Gerar previsão'})).toHaveCount(0);
+    await page.locator('.empty a[href="#/importacoes"]').click();
+    await expect(page.getByRole('button',{name:'Importar CSV',exact:true})).toBeVisible();
+    await page.goto('/#/monitorizacao');
+    await expect(page.locator('.empty a[href="#/cenarios"]')).toBeVisible();
+    await expect(page.locator('[data-kind=assessment]')).toHaveCount(0);
   });
   await test.step('catálogo e texto não interpretado como HTML', async () => {
     await openSection(page,'produtos');
@@ -308,21 +318,8 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   });
   await test.step('pesquisa e seleção diretas num único controlo, por rato e teclado', async () => {
     await openSection(page,'previsoes');
-    const sectionHelp = page.getByRole('button', { name: 'Sobre esta secção: Execuções de previsão' });
-    const tip = page.locator('.panel-head > .term-definition').first();
-    const tableTop = () => page.locator('.table-search').first().evaluate(el => el.getBoundingClientRect().top);
-    await expect(sectionHelp).toBeVisible();
-    const top = await tableTop();
-    await expect(tip).toBeHidden();
-    await sectionHelp.hover();
-    await expect(tip).toBeVisible();
-    await sectionHelp.click();
-    await expect(tip).toBeVisible();
-    await expect(tip).toContainText('histórico');
-    expect(await tableTop()).toBe(top);
-    await page.locator('h1').hover();
-    await expect(tip).toBeHidden();
-    expect(await tableTop()).toBe(top);
+    await expect(page.locator('.empty [data-kind=forecast]')).toBeVisible();
+    await expect(page.locator('.table-search')).toHaveCount(0);
     await page.getByRole('button', { name: 'Gerar previsão', exact: true }).click();
     const search = modal(page).getByRole('combobox', { name: 'Histórico validado', exact: true });
     const selected = modal(page).locator('[name=loteHistoricoId]');
@@ -407,6 +404,21 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   });
   await test.step('backtesting com sugestões e resultados por horizonte', async () => {
     await openSection(page,'previsoes');
+    const sectionHelp = page.getByRole('button', { name: 'Sobre esta secção: Execuções de previsão' });
+    const tip = page.locator('.panel-head > .term-definition').first();
+    const tableTop = () => page.locator('.table-search').first().evaluate(el => el.getBoundingClientRect().top);
+    await expect(sectionHelp).toBeVisible();
+    const top = await tableTop();
+    await expect(tip).toBeHidden();
+    await sectionHelp.hover();
+    await expect(tip).toBeVisible();
+    await sectionHelp.click();
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText('histórico');
+    expect(await tableTop()).toBe(top);
+    await page.locator('h1').hover();
+    await expect(tip).toBeHidden();
+    expect(await tableTop()).toBe(top);
     await page.locator('.page-heading a[href="#/backtests"]').click();
     await expect(page.locator('[data-nav=previsoes]')).toHaveAttribute('aria-current','location');
     await page.getByRole('button', { name: 'Nova comparação', exact: true }).click();
@@ -735,13 +747,15 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.getByLabel('Previsão de origem', { exact: true }).selectOption(otherExecution.id);
     await expect(page.getByRole('heading', { name: 'Cenários da previsão #' + otherExecution.id, exact: true })).toBeVisible();
     await expect(page.locator('[data-compare]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Comparar selecionadas', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Comparar selecionadas', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Ainda não há cenários para esta previsão' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Novo cenário', exact: true })).toHaveAttribute('data-execution', otherExecution.id);
     await expect(page.getByRole('link', { name: 'Ver previsão', exact: true })).toHaveAttribute('href', '#/previsao/' + otherExecution.id);
     await page.getByLabel('Previsão de origem', { exact: true }).selectOption(executionId);
     await expect(page.getByRole('heading', { name: 'Cenários da previsão #' + executionId, exact: true })).toBeVisible();
     await expect(page.locator('[data-compare]')).toHaveCount(3);
     await expect(page.locator('[data-compare]:checked')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Comparar selecionadas', exact: true })).toBeDisabled();
     await expect(page.getByRole('heading', { name: 'Comparação de cenários', exact: true })).toHaveCount(0);
     await page.screenshot({ path: '../tmp/ui-preview/cenarios-origem-compacta.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -1527,6 +1541,10 @@ test('a lista de stocks e o plano mensal mantêm-se independentes', async ({page
   await expect(monthly).toContainText('Risco de rutura');
   await page.locator('.stock-list summary').click();
   const inventory=page.locator('[data-inventory] tbody tr');
+  await expect(inventory).toHaveCount(10);
+  await page.locator('[data-find-stock]').fill('inexistente');
+  await page.locator('[data-inventory] [data-reset-products]').click();
+  await expect(page.locator('[data-find-stock]')).toBeFocused();
   await expect(inventory).toHaveCount(10);
   await page.locator('[data-find-stock]').fill('NX-24');
   await expect(inventory).toHaveCount(1);

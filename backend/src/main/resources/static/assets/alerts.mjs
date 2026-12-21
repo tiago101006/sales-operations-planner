@@ -1,4 +1,4 @@
-import { esc, empty, monthRange, summaryNumber as num, summaryPercent as pct } from './ui.mjs';
+import { esc, empty, monthRange, summaryNumber as num, summaryPercent as pct, nextLink } from './ui.mjs';
 
 const limits = { critical: 10, warning: 5, mape: 20, improvement: 10, sample: 3 };
 const levels = ['Crítico', 'Atenção', 'A acompanhar', 'Melhoria'];
@@ -87,12 +87,12 @@ function row(item) {
 
 export async function alertCenter(api, id, header) {
   const all = await api.all('/avaliacoes');
-  if (!all.length) return header + empty('Ainda não há avaliações', 'Cria uma avaliação na Monitorização para consultar os alertas.');
+  if (!all.length) return header + empty('Ainda não há avaliações', 'Os alertas de desempenho aparecem depois de comparar o plano com a procura real.',nextLink('monitorizacao','Abrir monitorização'),'chart');
   // The API returns the most recently created assessments first.
   const latest = new Map();
   for (const a of all) if (!latest.has(a.planoId)) latest.set(a.planoId, a);
   const scope = id ? all.filter(a => String(a.id) === id) : [...latest.values()];
-  if (!scope.length) return header + empty('Avaliação não encontrada');
+  if (!scope.length) return header + empty('Avaliação não encontrada','',nextLink('alertas','Ver todos os alertas'));
   const reports = [];
   for (let i = 0; i < scope.length; i += 3)
     reports.push(...await Promise.all(scope.slice(i, i + 3).map(a => evaluate(api, a))));
@@ -159,7 +159,8 @@ function mountAlerts(root, alerts) {
     history.replaceState({...history.state, alertPosition:null}, '',path+(params.size?'?'+params:''));
 
     find('[data-list]').innerHTML = total ? filtered.slice(page * size, (page + 1) * size).map(row).join('')
-      : empty(alerts.length ? 'Sem alertas para estes filtros' : 'Sem alertas nos dados disponíveis');
+      : !reset.hidden ? empty('Sem alertas para estes filtros','Limpa os filtros para ver todos os alertas.','','search')
+      : empty('Sem alertas nos dados disponíveis','Nenhum dos indicadores avaliados gerou um alerta.','','chart');
     pages.hidden = total <= size;
     prev.disabled = page === 0;
     next.disabled = (page + 1) * size >= total;

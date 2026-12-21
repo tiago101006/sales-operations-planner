@@ -1,4 +1,5 @@
 import { segmentation } from './segmentation.mjs';
+import { nextLink } from './ui.mjs';
 import { cycleView, cycleSummary } from './cycles.mjs';
 import { activityView } from './activity.mjs';
 import { executivePanel, selectOverviewPlan } from './executive.mjs';
@@ -54,6 +55,24 @@ export function createViews(ctx) {
   const selectionNotice = lines => lines.cleared ? info('O produto ou o período da ligação não está disponível. O filtro foi removido.', true) : '';
   const heading = (reference, title, subtitle, actions = '', attributes = '') => `<div class="page-heading" ${attributes}><div><h1>${title}</h1>${reference ? `<p class="heading-reference">${reference}</p>` : ''}${subtitle ? `<p class="heading-context">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div></div>`;
   const newButton = (text, kind, extra = '') => writer() ? b(icon('plus', 16) + text, 'dialog', `data-kind="${kind}" ${extra}`, 'primary') : '';
+  const firstVisit = data => !data.totalElements && !data.items.length && !data.page &&
+    !Object.values(data.search?.values || {}).some(Boolean);
+  async function hasLot(type) {
+    for (let page=0; ; page++) {
+      const lots = await api.get(`/lotes?size=200&page=${page}`);
+      if (lots.items.some(lot=>lot.tipo===type && lot.estado==='VALIDADO')) return true;
+      if (page+1 >= (lots.totalPages ?? 1) || !lots.items.length) return false;
+    }
+  }
+  async function forecastStart(compare = false) {
+    const title = compare ? 'Ainda não há comparações' : 'Ainda não há previsões';
+    if (!writer()) return empty(title, 'Os resultados ficam disponíveis quando a equipa de planeamento os gerar.', '', 'chart');
+    if (!await hasLot('HISTORICO')) return empty('Falta o histórico de vendas ou consumo',
+      'Importa um ficheiro CSV com os dados mensais por produto. Depois de validado, podes usá-lo para '+(compare?'comparar os modelos.':'prever a procura.'),
+      nextLink('importacoes','Importar dados'),'upload');
+    return compare ? empty(title,'Usa o histórico para comparar os erros da média móvel e do modelo ETS.',newButton('Nova comparação','backtest'),'chart')
+      : empty(title,'Escolhe um histórico validado e indica quantos meses queres prever.',newButton('Gerar previsão','forecast'),'chart');
+  }
   const back = (route, text) => `<a class="back" href="#/${route}">← ${text}</a>`;
 
   async function overview() {
@@ -115,9 +134,18 @@ export function createViews(ctx) {
       api.get('/revisoes?estado=EM_REVISAO&size=1'), api.get('/planos?size=1'), api.get('/lotes?size=1'),
       api.get('/execucoes-previsao?size=1'), api.get('/cenarios?size=1'),
     ]);
-    const hasDrafts = drafts.totalElements > 0;
-    return `<div class="workbench">` + heading('', 'Espaço de planeamento', '', '<a class="btn" href="#/importacoes">Importar dados</a><a class="btn primary" href="#/previsoes">Gerar previsões</a>') + await cycle +
-      hero(hasDrafts ? 'O planeamento<br>continua aqui.' : 'Prepara<br>a primeira previsão.', hasDrafts ? 'Retoma um rascunho ou explora outra hipótese.' : 'Escolhe um histórico de vendas ou consumo.', (hasDrafts ? '<a class="btn" href="#/cenarios">Explorar cenários ' : '<a class="btn" href="#/previsoes">Gerar previsões ') + icon('arrow', 16) + '</a>', drafts.totalElements, drafts.totalElements === 1 ? 'rascunho da equipa' : 'rascunhos da equipa') +
+    const hasWork = drafts.totalElements || cases.totalElements;
+    const ready = hasWork || forecasts.totalElements || (lots.totalElements && await hasLot('HISTORICO'));
+    const [title, description, path, label] = hasWork
+      ? ['O planeamento<br>continua aqui.', 'Retoma um cenário ou explora outra hipótese.', 'cenarios', 'Explorar cenários']
+      : forecasts.totalElements
+        ? ['Da previsão<br>ao cenário.', 'Consulta as previsões e escolhe uma para criar um cenário.', 'previsoes', 'Ver previsões']
+        : ready
+          ? ['Prepara<br>a primeira previsão.', 'Escolhe um histórico de vendas ou consumo.', 'previsoes', 'Gerar previsões']
+          : ['Começa pelo<br>histórico.', 'Importa as vendas ou o consumo por produto e por mês.', 'importacoes', 'Importar dados'];
+    const actions = ready ? '<a class="btn" href="#/importacoes">Importar dados</a><a class="btn primary" href="#/previsoes">Gerar previsões</a>' : nextLink('produtos','Abrir catálogo');
+    return `<div class="workbench">` + heading('', 'Espaço de planeamento', '', actions) + await cycle +
+      hero(title, description, nextLink(path,label), drafts.totalElements, drafts.totalElements === 1 ? 'rascunho da equipa' : 'rascunhos da equipa') +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', forecasts.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
       await overviewIndicators(plans) +
       `<div class="overview-columns"><div>${panel('Revisões em preparação', 'Mais recentes primeiro · toda a equipa', revisionRows(drafts) + pager(drafts, 'draftRevisions'))}</div><aside>${panel('Revisões devolvidas', returned.totalElements ? 'A corrigir numa nova revisão' : '', revisionRows(returned) + pager(returned, 'returnedRevisions'))}${workSummary([['A aguardar aprovação', pending.totalElements], ['Planos publicados', plans.totalElements]])}${overviewHelp('Como continuo uma revisão devolvida?', 'Consulta o motivo da devolução e cria uma nova revisão com as correções.')}</aside></div></div>`;
@@ -148,7 +176,14 @@ export function createViews(ctx) {
     const {options: availablePlans, plan: latestPlan, favorite} = await overviewSelection(plans);
     const execution = executions.items.find(e => e.estado === 'CONCLUIDA' && e.totalLinhas > 0);
     let indicators = '';
-    let chart = empty('O teu planeamento começa aqui', 'Importa um histórico e gera uma previsão.');
+    let chart = empty('Sem quantidades disponíveis','Consulta os dados do plano selecionado.', '', 'chart');
+    if (!latestPlan && !execution) {
+      chart = !products.totalElements
+        ? empty('O teu planeamento começa aqui','Define o código e a unidade de medida do primeiro produto.',nextLink('produtos','Abrir catálogo'),'catalogue')
+        : executions.totalElements
+          ? empty('Ainda não há quantidades previstas','Consulta os diagnósticos da previsão para verificar os dados.',nextLink('previsoes','Ver previsões'),'chart')
+          : await forecastStart();
+    }
     let chartSubtitle = 'Previsão base e quantidades aprovadas', chartAction = '';
     if (latestPlan || execution) {
       const source = latestPlan ? `/planos/${latestPlan.id}` : `/execucoes-previsao/${execution.id}`;
@@ -169,7 +204,7 @@ export function createViews(ctx) {
     const actions = (indicators ? '<a class="btn" href="#/cenarios">Explorar cenários</a>' : '') + newButton('Importar CSV', 'import');
     return `<div class="workbench admin-dashboard">` + heading(catalogue, 'Visão geral', '', actions) + await cycle +
       (indicators ? indicators
-        : hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', '<a class="btn" href="#/cenarios">Explorar cenários ' + icon('arrow', 16) + '</a>', products.totalElements, products.totalElements === 1 ? 'produto ativo no catálogo' : 'produtos ativos no catálogo')) +
+        : hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', executions.totalElements ? nextLink('cenarios','Explorar cenários') : nextLink('produtos','Ver produtos'), products.totalElements, products.totalElements === 1 ? 'produto ativo no catálogo' : 'produtos ativos no catálogo')) +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', executions.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
       `<div class="overview-columns"><div class="dashboard-chart">${panel('Da previsão ao plano', chartSubtitle, chart, chartAction)}</div><aside>${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</aside></div>` +
       `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} ${lots.totalElements === 1 ? 'lote' : 'lotes'}</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
@@ -193,6 +228,12 @@ export function createViews(ctx) {
     if (productStatus !== 'todos') params.set('ativo', String(productStatus === 'ativo'));
     const data = await page('products', '/produtos?' + params, gallery ? 8 : pageSize);
     const canEdit = writer();
+    if (!data.items.length && !state.search && productStatus !== 'inativo' && !data.page) {
+      const archived = productStatus === 'ativo' && (await api.get('/produtos?size=1&ativo=false')).totalElements;
+      if (!archived) return heading('', 'Catálogo de produtos', '') + empty('Ainda não há produtos',
+        canEdit ? 'Indica o código, o nome e a unidade de medida do primeiro produto.' : 'Os produtos aparecem aqui assim que a equipa os adicionar ao catálogo.',
+        newButton('Novo produto','product'),'catalogue');
+    }
     const status = product => badge(product.ativo ? 'ATIVO' : 'INATIVO');
     const edit = product => rowAction('Editar', 'edit-product', product.id);
     const toolbar = `<form id="product-search" class="toolbar catalogue-toolbar">
@@ -208,8 +249,8 @@ export function createViews(ctx) {
     </form>`;
     let results;
     if (!data.items.length) {
-      results = state.search || productStatus !== 'ativo' ? empty('Nenhum produto encontrado', 'Altera o estado ou limpa a pesquisa.')
-        : empty('Ainda não há produtos', canEdit ? 'Usa «Novo produto» para começar o catálogo.' : '');
+      results = empty(state.search ? 'Nenhum produto encontrado' : productStatus === 'inativo' ? 'Não há produtos arquivados' : 'Não há produtos ativos',
+        '', b('Ver todos os produtos','reset-catalogue'),'search');
     } else if (gallery) {
       results = `<ul class="product-gallery" role="list" aria-label="Produtos">${data.items.map(product => `
         <li class="product-card">
@@ -238,6 +279,9 @@ export function createViews(ctx) {
 
   async function imports() {
     const data = await page('lots', '/lotes');
+    if (firstVisit(data)) return heading('', 'Importação de dados', '') + empty('Ainda não há importações',
+      writer() ? 'Começa pelo histórico de vendas ou consumo. Os códigos do ficheiro CSV devem coincidir com os do catálogo.' : 'Aqui podes consultar os ficheiros importados pela equipa e os resultados da validação.',
+      newButton('Importar CSV','import'),'upload');
     return heading('', 'Importação de dados', '', '<a class="btn" href="#/qualidade">Qualidade dos dados</a>' + newButton('Importar CSV', 'import')) +
       overviewHelp('Que dados posso importar?', 'Para fazer previsões, importa o histórico de vendas ou consumo.<br>Para avaliar planos, importa a procura real e os dados operacionais.') +
       panel('Lotes recebidos', 'O original e o histórico de cada importação são conservados.', table(['Ficheiro / origem', 'Tipo', 'Registos', 'Estado', 'Recebido', ''], data.items.map(l => [`<strong>${esc(l.nomeFicheiro)}</strong><small>#${esc(l.id)} · ${esc(l.origem)}</small>`, esc(label(l.tipo)), esc(l.totalLinhas), badge(l.estado), esc(date(l.importadoEm)), `<a class="btn small" href="#/lote/${esc(l.id)}">Detalhes</a>`])) + pager(data, 'lots'));
@@ -269,6 +313,8 @@ export function createViews(ctx) {
 
   async function forecasts() {
     const data = await page('forecasts', '/execucoes-previsao');
+    if (firstVisit(data)) return heading('', 'Previsões', '', '<a class="btn" href="#/backtests">Comparar modelos</a>') +
+      panel('Execuções de previsão','',await forecastStart());
     return heading('', 'Previsões', '', newButton('Gerar previsão', 'forecast') + '<a class="btn" href="#/backtests">Comparar modelos</a>') +
       panel('Execuções de previsão', 'Abre uma previsão para consultar o histórico e os parâmetros usados.', table(['Execução', 'Método', 'Último mês de treino', 'Horizonte', 'Produtos previstos', 'Estado', ''], data.items.map(e => [`<strong>#${esc(e.id)}</strong><small>Lote #${esc(e.loteHistoricoId)} · ${esc(e.tipoSerie)}</small>`, esc(label(e.metodo)), esc(month(e.ultimoPeriodoTreino)), esc(e.horizonteMeses) + ' meses', esc(e.produtosPrevistos), badge(e.estado), `<a class="btn small" href="#/previsao/${esc(e.id)}">Consultar</a>`])) + pager(data, 'forecasts'));
   }
@@ -285,6 +331,7 @@ export function createViews(ctx) {
 
   async function backtests() {
     const data = await page('backtests', '/backtests');
+    if (firstVisit(data)) return back('previsoes','Previsões') + heading('', 'Comparação de modelos','') + await forecastStart(true);
     return back('previsoes', 'Previsões') + heading('', 'Comparação de modelos', '', newButton('Nova comparação', 'backtest')) +
       panel('Simulações retrospetivas', 'Parâmetros estimados apenas com os dados anteriores a cada corte.', table(['Simulação', 'Histórico', 'Cortes', 'Horizonte', 'Células', 'Estado', ''], data.items.map(t => [`#${esc(t.id)}`, `Lote #${esc(t.loteHistoricoId)}`, `${esc(monthRange(t.primeiroCorte, t.ultimoCorte))}`, esc(t.horizonteMeses), esc(t.totalCelulas), badge(t.estado), `<a class="btn small" href="#/backtest/${esc(t.id)}">Comparar</a>`])) + pager(data, 'backtests'));
   }
@@ -308,7 +355,8 @@ export function createViews(ctx) {
     const executions = (await api.all('/execucoes-previsao')).filter(e => e.estado === 'CONCLUIDA' && e.totalLinhas > 0);
     const id = params.get('execucaoId') || state.executionId || executions[0]?.id;
     if (state.executionId !== id) { state.compareIds = []; state.compareNames = {}; state.comparison = null; state.executionId = id; state.pages.scenarios = 0; }
-    if (!id) return heading('', 'Cenários', '') + panel('Começar um cenário', '', empty('Ainda não há previsões elegíveis', 'Gera uma previsão concluída com linhas antes de criar cenários.') + '<div class="panel-body"><a class="btn primary" href="#/previsoes">Ir para previsões</a></div>');
+    if (!id) return heading('', 'Cenários', '') + empty('Ainda não há previsões elegíveis',
+      'Para criar um cenário é necessária uma previsão concluída com quantidades por produto.',nextLink('previsoes','Ver previsões'),'chart');
     const data = await page('scenarios', `/cenarios?execucaoId=${encodeURIComponent(id)}`);
     state.compareNames ||= {};
     for (const c of data.items) state.compareNames[c.ultimaRevisaoId] = c.nome;
@@ -326,6 +374,10 @@ export function createViews(ctx) {
         `<div class="comparison">${table(headers, comparison.produtos.items.flatMap(p => p.periodos.map(period => [`<strong>${esc(p.produto)}</strong><small>${esc(month(period.periodo))} · ${esc(p.unidade)}</small>`, q(period.quantidadeBase), ...period.cenarios.map(c => `<strong class="num">${q(c.quantidadeFinal)}</strong><small>Desvio ${percent(c.desvioPercentual)}</small>`)])))}</div>` + pager(searchable(comparison.produtos, 'comparison'), 'comparison'));
     }
     const source = `<div class="scenario-source">${field('Previsão de origem', select('scenarioExecution', executions.map(e => [e.id, `#${e.id} · ${label(e.metodo)} · treino até ${e.ultimoPeriodoTreino}`]), id))}<a class="btn small" href="#/previsao/${esc(id)}">Ver previsão</a></div>`;
+    if (firstVisit(data)) return heading('', 'Cenários', '', '<a class="btn" href="#/simulador">Simular plano</a>') +
+      panel('Cenários da previsão #'+esc(id),'',empty('Ainda não há cenários para esta previsão',
+        writer() ? 'Cria um cenário para ajustar as quantidades sem alterar a previsão original.' : 'Escolhe outra previsão para consultar os cenários da equipa.',
+        newButton('Novo cenário','scenario',`data-execution="${esc(id)}"`),'chart'),'',source);
     const needsSecond = data.totalElements === 1 && !['busca', 'desde', 'ate'].some(k => state.tableFilters?.scenarios?.[k]);
     const guidance = needsSecond ? `<p class="comparison-tip">${writer() ? 'Cria um segundo cenário para comparar.' : 'A comparação exige pelo menos dois cenários para a mesma previsão.'}</p>` : '';
     return heading('', 'Cenários', '', '<a class="btn" href="#/simulador">Simular plano</a>' + newButton('Novo cenário', 'scenario', `data-execution="${esc(id)}"`)) +
@@ -388,6 +440,10 @@ export function createViews(ctx) {
 
   async function plans() {
     const data = await page('plans', '/planos');
+    if (firstVisit(data)) return heading('', 'Planos publicados', '') + empty('Ainda não há planos publicados',
+      writer() ? 'Envia uma revisão de cenário para aprovação. O plano fica disponível assim que a revisão for aprovada.' :
+        'Os planos aparecem aqui assim que uma revisão de cenário for aprovada.',
+      writer() ? nextLink('cenarios','Ver cenários') : ctx.approver() ? nextLink('visao','Ver revisões pendentes') : '', 'plan');
     return heading('', 'Planos publicados', '', ctx.internal() ? '<a class="btn" href="#/capacidade">Capacidade produtiva</a>' : '') +
       panel('Publicações', '', table(['Plano', 'Cenário / revisão', 'Publicação', 'Linhas', ''], data.items.map(p => [`<strong>Plano #${esc(p.id)}</strong>`, `Cenário #${esc(p.cenarioId)}<small>Revisão #${esc(p.revisaoId)}</small>`, esc(date(p.publicadoEm)), esc(p.totalLinhas), `<div class="actions"><a class="btn small" href="#/plano/${esc(p.id)}">Consultar</a>${rowAction('CSV', 'download', p.id)}</div>`])) + pager(data, 'plans'));
   }
@@ -413,6 +469,15 @@ export function createViews(ctx) {
   }
   async function monitoring() {
     const data = await page('assessments', '/avaliacoes');
+    if (firstVisit(data)) {
+      const title = heading('', 'Monitorização', '', '<a class="btn" href="#/alertas">Centro de alertas</a>');
+      if (!writer()) return title + empty('Ainda não há avaliações','Quando a equipa avaliar um plano, podes comparar as previsões com a procura real.',nextLink('planos','Ver planos'),'chart');
+      if (!(await api.get('/planos?size=1')).totalElements) return title + empty('Ainda não há planos publicados',
+        'A primeira avaliação exige um plano aprovado e dados da procura real.', nextLink('cenarios','Ver cenários'),'plan');
+      if (!await hasLot('REALIZADOS')) return title + empty('Faltam dados da procura real',
+        'Importa a procura realizada para os produtos e meses do plano que queres avaliar.',nextLink('importacoes','Importar dados'),'upload');
+      return title + empty('Ainda não há avaliações','Seleciona o plano e o lote de procura realizada para medir o erro da previsão.',newButton('Nova avaliação','assessment'),'chart');
+    }
     return heading('', 'Monitorização', '', '<a class="btn" href="#/alertas">Centro de alertas</a>' + newButton('Nova avaliação', 'assessment')) +
       panel('Avaliações guardadas', 'Se mudares os lotes ou a data de corte, a avaliação anterior fica guardada.', table(['Avaliação', 'Plano', 'Janela', 'Corte dos resultados', 'Células', ''], data.items.map(a => [`<strong>#${esc(a.id)}</strong><small>Realizados #${esc(a.loteRealizadosId)}</small>`, `<a href="#/plano/${esc(a.planoId)}">Plano #${esc(a.planoId)}</a>`, `${esc(monthRange(a.periodoInicio, a.periodoFim))}`, esc(date(a.corteRealizados)), esc(a.totalCelulas), `<div class="actions"><a href="#/alertas/${esc(a.id)}">Alertas</a><a class="btn small" href="#/avaliacao/${esc(a.id)}">Analisar</a></div>`])) + pager(data, 'assessments'));
   }

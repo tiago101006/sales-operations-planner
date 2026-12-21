@@ -125,6 +125,8 @@ function mount(root,ctx,data,selected,load,showMeetings) {
       if (shown && historyPanel.hidden) refreshHistory();
       historyPanel.hidden=!shown;
     }
+    const filtered = filter.value || search.value.trim();
+    const clear = '<button type="button" class="btn small" data-clear-calendar>Limpar filtros</button>';
     const all = events();
     const groups = new Map();
     for (const e of all) {
@@ -136,7 +138,8 @@ function mount(root,ctx,data,selected,load,showMeetings) {
     root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='list')===list));
     if (list) {
       body.innerHTML = [...groups].map(([d,items])=>`<section class="cal-list-day"><h3>${readable(d)}</h3><div>${items.map(entry).join('')}</div></section>`).join('')
-        || empty('Sem eventos neste mês',filter.value || search.value ? 'Experimenta outros filtros.' : '');
+        || (filtered ? empty('Sem eventos para estes filtros','',clear,'search')
+          : empty('Sem eventos neste mês',dialog?'Usa «Novo compromisso» para agendar uma reunião ou uma tarefa.':'Escolhe outro mês para consultar a agenda.', '', 'calendar'));
     } else {
       body.innerHTML = `<div class="cal-grid">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(s=>`<span>${s}</span>`).join('')}
         ${calendarDays(data.mes).map(day=>{
@@ -151,7 +154,7 @@ function mount(root,ctx,data,selected,load,showMeetings) {
     const dayItems = groups.get(selected)||[];
     aside.innerHTML = (list ? `<h2>${all.length} ${all.length===1?'evento':'eventos'}</h2><p>${title}</p>` :
       `<div aria-live="polite"><small>${format(selected,{weekday:'long'})}</small><h2>${format(selected,{day:'numeric',month:'long'})}</h2>
-      ${dayItems.map(entry).join('') || '<p>Sem eventos para este dia.</p>'}</div>
+      ${dayItems.map(entry).join('') || (filtered ? '<p>Sem eventos para este dia com os filtros atuais.</p>'+clear : '<p>Sem eventos para este dia.</p>')}</div>
       ${dialog ? '<button class="btn link" data-new>+ Adicionar neste dia</button>':''}`)
       + (pending.length ? `<section class="cal-pending"><h3>Prazos da equipa</h3><small>Em atraso e nos próximos 7 dias</small>
         ${pending.map(e=>`<button data-jump="${e.dia}"><b class="${e.dia<data.hoje?'cal-late':''}">${compact(e.dia)}</b>${esc(e.titulo)}</button>`).join('')}</section>` : '');
@@ -234,6 +237,12 @@ function mount(root,ctx,data,selected,load,showMeetings) {
     const button=e.target.closest('button');
     if (!button || busy) return;
     const d=button.dataset;
+    if ('clearCalendar' in d) {
+      search.value=filter.value='';
+      draw();
+      search.focus();
+      return;
+    }
     if ('meetings' in d) {
       filter.value = filter.value === 'REUNIAO' ? '' : 'REUNIAO';
       draw();

@@ -1,5 +1,5 @@
 import { workingPlan, planLabel } from './planning-context.mjs';
-import { esc, empty, month, monthRange, summaryNumber as num, icon } from './ui.mjs';
+import { esc, empty, month, monthRange, summaryNumber as num, icon, noPlan, nextLink } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
 
 const round = n => Math.round(n * 10000) / 10000;
@@ -46,7 +46,8 @@ const option = (value, label, selected = false) => `<option value="${esc(value)}
 export async function simulator(api, id, canSave, header, ctx = {api}) {
   const plans = await api.all('/planos');
   const plan = await workingPlan(ctx, plans, id);
-  if (!plan) return header + empty(id ? 'Plano não encontrado' : 'Ainda não há planos publicados', 'Escolhe um plano publicado para simular alterações.');
+  if (!plans.length) return header + noPlan(ctx,'Com um plano aprovado, podes testar alterações sem modificar o original.');
+  if (!plan) return header + empty('Plano não encontrado','Escolhe outro plano publicado.',nextLink('simulador','Escolher plano'),'plan');
   const rows = await api.all('/planos/' + plan.id + '/linhas');
   if (!rows.length) return header + empty('Este plano não tem quantidades.');
   const grouped = new Map();

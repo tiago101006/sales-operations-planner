@@ -1,6 +1,6 @@
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
-import {esc,empty,date,month,monthRange,summaryNumber} from './ui.mjs';
+import {esc,empty,date,month,monthRange,summaryNumber, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
 import {workload} from './capacity.mjs';
 import {projectStock} from './stocks.mjs';
@@ -72,7 +72,8 @@ export async function financeView(ctx,id,heading) {
   const plan = await workingPlan(ctx, plans, id);
   const title=heading('','Planeamento financeiro','',plan?`<a class="btn" href="#/plano/${plan.id}">Ver plano</a>
     <button class="btn" data-fin-csv>Descarregar CSV</button><button class="btn" data-fin-print>Imprimir / PDF</button>`:'');
-  if(!plan) return title+empty('Sem plano disponível','Escolhe um plano publicado para estimar os custos.');
+  if (!plans.length) return title + noPlan(ctx,'O orçamento usa as quantidades aprovadas para estimar os custos e as receitas.');
+  if (!plan) return title + empty('Plano não encontrado','Escolhe outro plano publicado.',nextLink('financeiro','Escolher plano'),'plan');
   const path='/financeiro/'+plan.id;
   const [lines,snapshot,stocks,capacity]=await Promise.all([ctx.api.all('/planos/'+plan.id+'/linhas'),ctx.api.get(path),
     ctx.api.get('/stocks/'+plan.id),ctx.api.get('/capacidade/'+plan.id)]);
@@ -173,7 +174,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
         ${field('custo','Custo direto',rate.custo,'0.0001')}
         ${field('armazenagem','Armazenagem',rate.armazenagem,'0.0001')}
         <div>Contribuição<strong></strong></div></div>`;
-    }).join('')||empty('Nenhum produto encontrado');
+    }).join('')||noProducts();
     bulk.update(matches.map(p=>p.produtoId));
     find('.pagination span').textContent=matches.length?`${start+1} a ${Math.min(start+10,matches.length)} de ${matches.length}`:'0 produtos';
     find('[data-fin-prev]').disabled=!page;
@@ -297,6 +298,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     calculate();
   });
   search.oninput=()=>{bulk.reset();page=0;showProducts();};
+  bindProductReset(items, search);
   find('[data-fin-prev]').onclick=()=>{page--;showProducts();search.focus();};
   find('[data-fin-next]').onclick=()=>{page++;showProducts();search.focus();};
   find('[data-fin-edit]').onclick=()=>find('[data-amount=fixos]').focus();

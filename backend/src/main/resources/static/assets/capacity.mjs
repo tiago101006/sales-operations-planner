@@ -1,6 +1,6 @@
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
-import { esc, empty, quantity, month, monthRange, summaryNumber as num, date } from './ui.mjs';
+import { esc, empty, quantity, month, monthRange, summaryNumber as num, date, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
 
 const options = (values, selected) => values.map(([key,label]) =>
@@ -82,7 +82,8 @@ export async function capacityView(ctx,id,heading) {
   const plans=await ctx.api.all('/planos');
   const plan = await workingPlan(ctx, plans, id);
   const title=heading('', 'Capacidade produtiva','',plan ? `<a class="btn" href="#/plano/${plan.id}">Ver plano</a>` : '');
-  if (!plan) return title+empty(id?'Plano não encontrado':'Ainda não há planos publicados','Escolhe um plano publicado para calcular as horas necessárias.');
+  if (!plans.length) return title + noPlan(ctx,'As quantidades aprovadas permitem calcular as horas de produção necessárias.');
+  if (!plan) return title + empty('Plano não encontrado','Escolhe outro plano publicado.',nextLink('capacidade','Escolher plano'),'plan');
   const path='/capacidade/'+plan.id;
   const [rows,snapshot,list]=await Promise.all([ctx.api.all('/planos/'+plan.id+'/linhas'),ctx.api.get(path),ctx.api.get(path+"?lista=true")]);
   if (!rows.length) return title+empty('O plano não tem quantidades.');
@@ -325,7 +326,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
       return `<div class="cap-product" data-product="${p.produtoId}"><label class="cap-mark"><input type="checkbox" data-mark="${p.produtoId}"><b>${esc(p.produto)}</b></label>
         <label>Centro<select data-assignment>${options(choices(),rate.centro)}</select></label>
         <label>Minutos por ${esc(p.unidade)}${number('Minutos por '+p.unidade+' de '+p.produto,rate.minutos,'data-rate',0.0001)}</label></div>`;
-    }).join('') || empty('Nenhum produto encontrado');
+    }).join('') || noProducts();
     selection();
   }
   function changePage(next) {
@@ -337,6 +338,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   find('[data-next]').onclick=()=>changePage(page+1);
   size.onchange=()=>changePage(1);
   search.oninput=filter.onchange=()=>{ clearSelection(); page=1; editProducts(); };
+  bindProductReset(find('[data-products]'), search, () => { filter.value=''; });
   check.onchange=()=>{
     for(const p of visible) check.checked ? selected.add(String(p.produtoId)) : selected.delete(String(p.produtoId));
     selection();

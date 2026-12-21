@@ -892,3 +892,52 @@ test('o resumo de alertas distingue melhorias e trata o singular',async()=>{
   assert.equal(occurrenceCount([{level:0},{level:3}]),'1 alerta e 1 melhoria');
   assert.equal(occurrenceCount([{level:1},{level:2},{level:3},{level:3}]),'2 alertas e 2 melhorias');
 });
+
+function emptyViews({writer=true, lots=[], plans=0, tableFilters={}} = {}) {
+  const calls=[];
+  const api={get:async path=>{
+    calls.push(path);
+    const url=new URL(path,'http://localhost');
+    const page=Number(url.searchParams.get('page'));
+    const items=url.pathname==='/lotes' ? lots[page] || [] : [];
+    return {page,items,totalPages:url.pathname==='/lotes'?lots.length:0,
+      totalElements:url.pathname==='/planos'?plans:items.length};
+  }};
+  return {calls,views:createViews({api,state:{pages:{},tableFilters},writer:()=>writer,approver:()=>false})};
+}
+
+test('só um histórico validado permite iniciar a primeira previsão ou comparação',async()=>{
+  const rejected={tipo:'HISTORICO',estado:'REJEITADO'};
+  const missing=emptyViews({lots:[[rejected]]});
+  assert.match(await missing.views.previsoes(),/Falta o histórico/);
+  assert.match(await missing.views.backtests(),/Importar dados/);
+  const ready=emptyViews({lots:[[rejected],[{tipo:'HISTORICO',estado:'VALIDADO'}]]});
+  assert.match(await ready.views.previsoes(),/data-kind="forecast"/);
+  assert.match(await ready.views.backtests(),/data-kind="backtest"/);
+});
+
+test('a primeira avaliação distingue a falta de plano da falta de procura realizada',async()=>{
+  const start=emptyViews();
+  assert.match(await start.views.monitorizacao(),/Ver cenários/);
+  assert.equal(start.calls.length,2);
+  assert.match(await emptyViews({plans:1}).views.monitorizacao(),/Faltam dados da procura real/);
+  const ready=emptyViews({plans:1,lots:[[{tipo:'REALIZADOS',estado:'VALIDADO'}]]});
+  assert.match(await ready.views.monitorizacao(),/data-kind="assessment"/);
+});
+
+test('os perfis de consulta não recebem ações de escrita nem pedidos de dados adicionais',async()=>{
+  const {views,calls}=emptyViews({writer:false});
+  for(const view of [views.previsoes,views.monitorizacao,views.importacoes,views.planos]){
+    assert.doesNotMatch(await view(),/data-kind=|Importar dados|Ver cenários/);
+  }
+  assert.equal(calls.length,4);
+});
+
+test('uma pesquisa sem resultados mantém os filtros e dispensa a paginação',async()=>{
+  const {views,calls}=emptyViews({tableFilters:{forecasts:{busca:'NX-404'}}});
+  const html=await views.previsoes();
+  assert.match(html,/Nenhum resultado para estes filtros/);
+  assert.match(html,/clear-table-search/);
+  assert.doesNotMatch(html,/Falta o histórico|class="pagination"/);
+  assert.equal(calls.length,1);
+});

@@ -118,7 +118,38 @@ export function termHelp(term) {
   return helpButton(`O que significa ${term}?`, definitions[term]);
 }
 
-export const empty = (title, detail = '') => `<div class="empty">${icon('layers', 30)}<h3>${esc(title)}</h3>${detail ? `<p>${esc(detail)}</p>` : ''}</div>`;
+const motifs = {
+  records: '<path d="M25 14h25l9 9v28H25zM50 14v10h9M33 31h17m-17 7h12m-12 7h7"/>',
+  catalogue: '<path d="m22 22 20-10 20 10v22L42 54 22 44zM22 22l20 10 20-10M42 32v22M32 17l20 10v9"/>',
+  upload: '<path d="M24 32v18h36V32M42 40V13m-10 10 10-10 10 10M24 32h10l3 5h10l3-5h10"/>',
+  chart: '<path d="M20 14v35h44M27 37l10-12 10 6 13-16m-9 0h9v9"/><circle cx="37" cy="25" r="2"/><circle cx="47" cy="31" r="2"/>',
+  plan: '<path d="M34 17h-9v35h34V17h-9M34 13h16v9H34zM32 35l7 7 13-13"/>',
+  search: '<circle cx="38" cy="28" r="15"/><path d="m49 39 13 13M32 28h12"/>',
+  calendar: '<rect x="22" y="17" width="40" height="34" rx="4"/><path d="M22 27h40M32 12v10m20-10v10M31 35h3m6 0h3m6 0h3M31 43h3m6 0h3"/>'
+};
+export function empty(title, detail = '', action = '', motif = 'records') {
+  return `<div class="empty"><svg class="empty-art" viewBox="0 0 84 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="42" cy="32" r="31" fill="var(--tint)" stroke="none"/>
+    <g>${motifs[motif]}</g><path stroke="var(--copper)" d="M71 10v8m-4-4h8M11 42v5m-2.5-2.5h5"/>
+  </svg><h3>${esc(title)}</h3>${detail ? `<p>${esc(detail)}</p>` : ''}${action}</div>`;
+}
+export const nextLink = (path,title) => `<a class="btn" href="#/${esc(path)}">${esc(title)} ${icon('arrow',16)}</a>`;
+export function noPlan(ctx,detail) {
+  const action = ctx.writer?.() ? nextLink('cenarios','Ver cenários') :
+    ctx.approver?.() ? nextLink('visao','Ver revisões pendentes') : nextLink('planos','Consultar planos');
+  return empty('Ainda não há planos publicados',detail,action,'plan');
+}
+export const noProducts = () => empty('Nenhum produto encontrado','',
+  '<button class="btn" type="button" data-reset-products>Limpar filtros</button>','search');
+export function bindProductReset(container, search, reset = () => {}) {
+  container.addEventListener('click', event => {
+    if (!event.target.closest('[data-reset-products]')) return;
+    search.value = '';
+    reset();
+    search.dispatchEvent(new Event('input'));
+    search.focus({preventScroll:true});
+  });
+}
 const numericHeaders = new Set(['Registos', 'Linhas', 'Células', 'Horizonte', 'Produtos previstos', 'Revisões guardadas', 'Ajustes locais', 'Fator', 'Quantidade', 'Quantidade aprovada', 'Previsão base', 'Base', 'Calculada', 'Final', 'Desvio', 'Pares / candidatos', 'Cobertura', 'MAE MM', 'MAE ETS', 'MAE base', 'MAE aprovado', 'MAPE base', 'MAPE aprovado', 'MAPE MM', 'MAPE ETS', 'Solicitadas / satisfeitas', 'Dias observados / sem stock', 'Stock / limite', 'Perdas', 'Realizado', 'Média Móvel', 'ETS', 'Base / aprovado', 'Serviço / rutura', 'Excesso / perdas']);
 export const table = (headers, rows, title = 'Ainda não há registos', detail = '') => rows.length ? `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th scope="col"${numericHeaders.has(h) ? ' class="numeric"' : ''}>${h || '<span class="visually-hidden">Ações</span>'}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, i) => `<td${numericHeaders.has(headers[i]) ? ' class="numeric"' : ''}>${cell ?? 'Indisponível'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : empty(title, detail);
 export const panel = (title, subtitle, content, actions = '', beforeFilters = '') => {
@@ -126,8 +157,8 @@ export const panel = (title, subtitle, content, actions = '', beforeFilters = ''
   const help = subtitle && !context;
   const filters = [];
   content = content.replace(/<form class="table-search"[\s\S]*?<\/form>/g, form => { filters.push(form);return ''; });
-  if (filters.some(form => /value="[^"<>]+"/.test(form)) && content.includes('class="empty"')) {
-    content = content.replace(/<div class="empty">[\s\S]*?<\/div>/g, empty('Nenhum resultado para estes filtros', 'Altera a pesquisa ou usa Limpar filtros.'));
+  if (filters.some(form => form.includes('data-filtered="true"')) && content.includes('class="empty"')) {
+    content = content.replace(/<div class="empty">[\s\S]*?<\/div>/g, empty('Nenhum resultado para estes filtros', 'Experimenta outra pesquisa ou limpa os filtros acima.', '', 'search'));
   }
   return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2>${context ? `<p class="panel-caption">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div>${help ? helpButton('Sobre esta secção: ' + title, subtitle) : ''}</div>${beforeFilters}${filters.join('')}${content}</section>`;
 };
@@ -141,7 +172,7 @@ const tableSearch = search => {
       ${field('Mês inicial', input('desde', 'month', values.desde || ''))}
       ${field('Mês final', input('ate', 'month', values.ate || ''))}
     </div>` : '';
-  return `<form class="table-search" data-search-key="${esc(key)}">
+  return `<form class="table-search" data-search-key="${esc(key)}" data-filtered="${!!(values.busca || values.desde || values.ate)}">
     ${field('Pesquisar nesta tabela', input('busca', 'search', values.busca || '', `maxlength="160" placeholder="${esc(hint)}"`))}
     ${range}
     <button type="submit" class="btn">Pesquisar</button>
@@ -149,7 +180,7 @@ const tableSearch = search => {
     <span class="visually-hidden">Pesquisa em todas as páginas</span>
   </form>`;
 };
-export const pager = (data, key) => `${tableSearch(data.search)}<div class="pagination"><span>${esc(data.totalElements)} ${data.totalElements === 1 ? 'registo' : 'registos'} · Página ${data.page + 1} de ${Math.max(1, data.totalPages)}</span><div>${button('Anterior', 'page', `data-key="${key}" data-page="${data.page - 1}" ${data.page <= 0 ? 'disabled' : ''}`)}${button('Seguinte', 'page', `data-key="${key}" data-page="${data.page + 1}" ${data.page + 1 >= data.totalPages ? 'disabled' : ''}`)}</div></div>`;
+export const pager = (data, key) => data.totalElements === 0 ? tableSearch(data.search) : `${tableSearch(data.search)}<div class="pagination"><span>${esc(data.totalElements)} ${data.totalElements === 1 ? 'registo' : 'registos'} · Página ${data.page + 1} de ${Math.max(1, data.totalPages)}</span><div>${button('Anterior', 'page', `data-key="${key}" data-page="${data.page - 1}" ${data.page <= 0 ? 'disabled' : ''}`)}${button('Seguinte', 'page', `data-key="${key}" data-page="${data.page + 1}" ${data.page + 1 >= data.totalPages ? 'disabled' : ''}`)}</div></div>`;
 export function chartScale(numbers, { intervals = 4, padding = .15 } = {}) {
   const low = Math.min(...numbers), high = Math.max(...numbers);
   const span = high - low || Math.max(Math.abs(high) * .02, 1);

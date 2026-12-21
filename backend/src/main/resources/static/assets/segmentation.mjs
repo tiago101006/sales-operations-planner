@@ -1,5 +1,5 @@
 import { workingPlan } from './planning-context.mjs';
-import { esc, icon, empty, monthRange } from './ui.mjs';
+import { esc, icon, empty, monthRange, noPlan, noProducts, bindProductReset } from './ui.mjs';
 
 const guidance={
   AX:['Proteger a disponibilidade','Revê o ponto de encomenda com frequência. Usa o consumo médio durante o prazo de entrega para planear reposições regulares.'],
@@ -69,7 +69,7 @@ function focus(rows,key,id) {
 
 export async function segmentation(ctx,heading,id,params) {
   const plans=await ctx.api.get('/abcxyz');
-  if(!plans.length)return heading('','Análise ABC/XYZ','')+empty('Publica um plano para analisar os produtos.');
+  if (!plans.length) return heading('','Análise ABC/XYZ','') + noPlan(ctx,'A análise ABC/XYZ classifica os produtos de um plano publicado.');
   const plan = await workingPlan(ctx, plans, id);
   if(!plan)return heading('','Análise ABC/XYZ','')+'<a href="#/abcxyz">Escolher outro plano</a>';
   id=plan.id;
@@ -135,7 +135,7 @@ export async function segmentation(ctx,heading,id,params) {
       const key=filter.value;
       const products=subset(rows,key,query.value);
       const pages=Math.ceil(products.length/10);
-      find('[data-rows]').innerHTML=products.slice(page*10,page*10+10).map(p=>product(p,id,months)).join('')||empty('Sem produtos com estes critérios.');
+      find('[data-rows]').innerHTML=products.slice(page*10,page*10+10).map(p=>product(p,id,months)).join('')|| (rows.length ? noProducts() : empty('Sem produtos para analisar.'));
       find('[role=status]').textContent=count(products.length)+(pages>1?' · Página '+(page+1)+' de '+pages:'');
       find('[data-prev]').disabled=!page;
       find('[data-next]').disabled=page+1>=pages;
@@ -155,6 +155,7 @@ export async function segmentation(ctx,heading,id,params) {
     });
     filter.onchange=()=>choose(filter.value);
     query.oninput=()=>{page=0;draw();};
+    bindProductReset(find('[data-rows]'), query, () => { filter.value='';filter.dispatchEvent(new Event('change')); });
     find('[data-prev]').onclick=()=>{page--;draw();};
     find('[data-next]').onclick=()=>{page++;draw();};
     choose('');

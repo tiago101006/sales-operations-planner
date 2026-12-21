@@ -29,7 +29,6 @@
 .is-done :is(.cycle-number,.cycle-state){background:var(--positive);color:var(--good);border-color:transparent}
 .cycle-state.started{background:var(--tint);color:var(--green)}
 .cycle-row .cycle-late,.cycle-strip .cycle-late,.cycles [role=alert]{color:var(--bad);font-weight:600}
-.cycle-empty{padding:42px 12px;text-align:center;border-block:1px solid var(--line)}
 .cycles .form-actions{margin-top:20px}
 @media(max-width:940px){
  .cycle-row{grid-template-columns:32px 1.5fr 1fr}

@@ -1091,6 +1091,7 @@ document.addEventListener('click', async event => {
         openDialog();
         break;
       }
+      case 'reset-catalogue': state.productStatus = 'todos';state.search = '';state.pages.products = 0;await render();break;
       case 'clear-search': state.search = '';state.pages.products = 0;await render();break;
       case 'remove-compare': state.compareIds = state.compareIds.filter(id => id !== target.dataset.id);if (state.compareIds.length < 2) state.comparison = null;await render();break;
       case 'compare': {

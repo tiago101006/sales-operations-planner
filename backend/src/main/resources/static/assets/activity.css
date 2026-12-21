@@ -36,7 +36,6 @@
 .activity-detail dl>div{border-left:2px solid var(--edge);padding:0 12px}
 .activity-detail dl>div:last-child:not(:first-child){border-color:var(--accent)}
 .activity-detail a{display:inline-flex;align-items:center;gap:8px;margin-top:12px}
-.activity-empty{padding:28px 0;border-top:1px solid var(--rule);color:var(--muted)}
 .activity[aria-busy=true]{cursor:progress}
 @media(max-width:940px){
   .activity-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}

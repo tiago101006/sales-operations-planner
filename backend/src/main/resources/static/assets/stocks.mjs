@@ -1,6 +1,6 @@
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
-import {esc, month, monthRange, empty, quantity} from './ui.mjs';
+import {esc, month, monthRange, empty, quantity, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
 
 const day=86400000;
@@ -74,7 +74,8 @@ export async function stockView(ctx,id,params,heading) {
   const title=heading('', 'Stocks e aprovisionamento','',plan?`<a class="btn" href="#/plano/${plan.id}">Ver plano</a>
     <a class="btn" href="#/abcxyz/${plan.id}">Análise ABC/XYZ</a>
     <button class="btn" data-print-stock>Imprimir / PDF</button>`:'');
-  if(!plan) return title+empty('Escolhe um plano publicado para projetar o stock.');
+  if (!plans.length) return title + noPlan(ctx,'As quantidades do plano servem de base ao cálculo das necessidades de aprovisionamento.');
+  if (!plan) return title + empty('Plano não encontrado','Escolhe outro plano publicado.',nextLink('stocks','Escolher plano'),'plan');
   const path='/stocks/'+plan.id;
   const [lines,saved]=await Promise.all([ctx.api.all('/planos/'+plan.id+'/linhas'),ctx.api.get(path)]);
   const products=new Map(), policies=new Map(saved.map(s=>[String(s.produtoId),s.politica]));
@@ -171,13 +172,14 @@ export async function stockView(ctx,id,params,heading) {
           return `<tr><th>${policy&&bulk?pick(k,item.produto):''}${esc(item.produto)}</th><td>${policy?month(policy.inicio):'Por indicar'}</td>
             <td>${policy?q(policy.saldo)+' '+esc(item.unidade):''}</td><td>${order?q(order.order)+' '+esc(item.unidade):''}</td>
             <td>${order?date(order.due):''}</td><td><button class="btn small" data-stock-id="${esc(k)}" ${k===key?'disabled':''}>${k===key?'Em consulta':'Abrir'}</button></td></tr>`;
-        }).join('')}</tbody></table>`:empty('Nenhum produto encontrado');
+        }).join('')}</tbody></table>`:noProducts();
       bulk?.update(items.filter(([k])=>policies.has(k)).map(([k])=>k));
       find('.stock-list .pagination [role=status]').textContent=items.length?`${start+1} a ${Math.min(start+10,items.length)} de ${items.length}`:'';
       find('[data-prev-stock]').disabled=page===0;
       find('[data-next-stock]').disabled=start+10>=items.length;
     }
     find('[data-find-stock]').oninput=()=>{bulk?.reset();page=0;inventory();};
+    bindProductReset(find('[data-inventory]'), find('[data-find-stock]'));
     find('[data-prev-stock]').onclick=()=>{page--;inventory();};
     find('[data-next-stock]').onclick=()=>{page++;inventory();};
     find('[data-inventory]').onclick=e=>{

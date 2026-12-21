@@ -1,4 +1,4 @@
-import { esc, icon, role } from './ui.mjs';
+import { esc, icon, role, empty } from './ui.mjs';
 
 const zone = {timeZone:'Europe/Lisbon'};
 const day = new Intl.DateTimeFormat('pt-PT',{...zone,day:'numeric',month:'long',year:'numeric'});
@@ -75,7 +75,9 @@ export async function activityView(ctx,heading) {
       page=result.pagina;
       const pages=Math.ceil(result.total/result.tamanho);
       find('[role=status]').textContent=result.total+(result.total===1?' registo':' registos');
-      feed.innerHTML=timeline(result.items)||'<p class="activity-empty">Sem registos para estes filtros.</p>';
+      feed.innerHTML=timeline(result.items)|| (applied
+        ? empty('Sem registos para estes filtros','Experimenta outro intervalo de datas ou limpa os filtros.','','search')
+        : empty('Ainda não há atividade','As alterações da equipa ficam registadas aqui.'));
       find('.activity-pages').hidden=pages<2;
       find('.activity-pages span').textContent='Página '+(page+1)+' de '+pages;
       find('[data-prev]').disabled=!page;

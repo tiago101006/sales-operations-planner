@@ -1,4 +1,4 @@
-import { esc, empty, month, monthRange, quantity, button } from './ui.mjs';
+import { esc, empty, month, monthRange, quantity, button, nextLink, noProducts, bindProductReset } from './ui.mjs';
 import { lineChart } from './monthly-chart.mjs';
 
 const percent = n => (n < 100 && n >= 99.995 ? '>99,99' : n.toLocaleString('pt-PT',{maximumFractionDigits:2})) + '%';
@@ -42,12 +42,13 @@ function mountList(root, products, id) {
   function show() {
     const term = normalize(search.value);
     const rows = products.filter(p => filters[choices.selectedIndex][1](p) && normalize(p.produto.codigo+' '+p.produto.nome).includes(term));
-    find('[data-quality-list]').innerHTML = rows.length ? rows.slice(page*10,page*10+10).map(p=>diagnosis(p,id)).join('') : empty('Sem produtos com estes critérios');
+    find('[data-quality-list]').innerHTML = rows.length ? rows.slice(page*10,page*10+10).map(p=>diagnosis(p,id)).join('') : products.length ? noProducts() : empty('Este histórico não tem produtos.');
     find('[role=status]').textContent = count(rows.length,'produto','produtos') + (rows.length>10 ? ` · Página ${page+1} de ${Math.ceil(rows.length/10)}` : '');
     find('[data-prev]').disabled = !page;
     find('[data-next]').disabled = (page+1)*10>=rows.length;
   }
   search.oninput = choices.onchange = () => { page=0; show(); };
+  bindProductReset(find('[data-quality-list]'), search, () => { choices.value='0'; });
   for (const [selector,delta] of [['[data-prev]',-1],['[data-next]',1]]) {
     find(selector).onclick = () => { page+=delta; show(); search.focus({preventScroll:true}); search.scrollIntoView({block:'center'}); };
   }
@@ -58,8 +59,10 @@ export async function quality(ctx,id,params,heading,charts) {
   const lots = (await ctx.api.all('/lotes')).filter(l=>l.tipo==='HISTORICO' && l.estado==='VALIDADO');
   const lot = id ? lots.find(l=>l.id===id) : lots[0];
   const title = 'Qualidade dos dados';
-  if (!lot) return heading('',title,'','<a class="btn" href="#/importacoes">Importações</a>') +
-    empty(id?'Histórico indisponível':'Ainda não há históricos validados','Escolhe um lote validado de vendas ou consumo nas importações.');
+  if (!lot) return heading('',title,'') +
+    empty(id?'Histórico indisponível':'Ainda não há históricos validados',
+      lots.length?'Escolhe outro histórico para analisar a qualidade dos dados.':'A análise usa dados mensais de vendas ou consumo.',
+      lots.length?nextLink('qualidade','Ver históricos'):nextLink('importacoes',ctx.writer()?'Importar dados':'Ver importações'),'upload');
   const reports = await ctx.api.get('/lotes/'+encodeURIComponent(lot.id)+'/qualidade');
   const report = reports.find(r=>r.serie===params.get('serie')) || reports[0];
   if (!report) return heading('',title,'')+empty('Não há observações neste lote');
