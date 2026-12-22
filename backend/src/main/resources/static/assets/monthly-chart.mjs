@@ -76,14 +76,15 @@ function plot(periods, series, values, primary, linked, id, percentage, axis) {
   const months = periods.map((period, i) => {
     const label = [dateLabel(period), ...series.map(s => s.name + ' ' + quantity(s.values[i]))].join(', ');
     return `<button type="button" class="month-band${i === 0 ? ' selected' : ''}" data-result-month="${i}"
-      aria-pressed="${i === 0}" tabindex="${i ? -1 : 0}" ${linked ? '' : 'data-chart-point'} aria-label="${esc(label)}">
-      <span>${monthName(period).slice(0, 3)}</span></button>`;
+      aria-pressed="${i === 0}" tabindex="${i ? -1 : 0}" ${linked ? '' : 'data-chart-point'}>
+      <span class="visually-hidden">${esc(label)}</span>
+      <span aria-hidden="true">${monthName(period).slice(0, 3)}</span></button>`;
   }).join('');
   // Draw the dashed baseline on top so equality with the approved plan remains visible.
   return `<div class="month-plot">
     <div class="month-axis" aria-hidden="true">${ticks.slice().reverse().map(v => `<span>${tick.format(v)}</span>`).join('')}</div>
     <div class="month-canvas">
-      <div class="month-bands" role="group" aria-label="Valores mensais">${months}</div>
+      <div class="month-bands" role="group" aria-label="Valores mensais. Usa as setas para mudar de mês, Home para o primeiro e End para o último.">${months}</div>
       <svg width="100%" height="100%" aria-hidden="true">
         <defs>
           <linearGradient id="${shade}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="100">

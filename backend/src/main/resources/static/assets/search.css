@@ -15,7 +15,7 @@
   .search-trigger{width:40px;padding:0;justify-content:center;border:0;border-radius:50%;background:none}
   .search-trigger svg{color:var(--ink)}
   .search-trigger:hover{background:var(--tint)}
-  .search-trigger span,.search-trigger kbd{display:none}
+  .search-trigger span:not(.visually-hidden),.search-trigger kbd{display:none}
 }
 @media(max-width:455px){
   .topbar .brand{font-size:19px;gap:4px}

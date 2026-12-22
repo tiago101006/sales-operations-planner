@@ -355,8 +355,8 @@ test('monthly plot keeps gaps, isolated actuals and real zeros distinct', () => 
   assert.equal((actual.match(/data-point=/g) || []).length, 4);
   assert.equal((actual.match(/isolated/g) || []).length, 2);
   assert.equal((actual.match(/class="trace"/g) || []).length, 1);
-  assert.match(html, /Realizado 0"/);
-  assert.match(html, /Realizado Indisponível"/);
+  assert.match(html, /<span class="visually-hidden">[^<]*Realizado 0<\/span>/);
+  assert.match(html, /<span class="visually-hidden">[^<]*Realizado Indisponível<\/span>/);
   assert.match(html, /data-result-month="0"\s+aria-pressed="true" tabindex="0"/);
   assert.match(html, /data-result-month="1"\s+aria-pressed="false" tabindex="-1"/);
 });

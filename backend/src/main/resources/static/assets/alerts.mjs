@@ -112,6 +112,7 @@ export async function alertCenter(api, id, header) {
       <p>Um MAPE aprovado de pelo menos ${limits.mape}% indica erro elevado. Qualquer aumento do MAE indica um ajuste desfavorável. Uma redução de pelo menos ${limits.improvement}% em ${limits.sample} ou mais meses comparáveis conta como melhoria.</p>
       <p>A cobertura é insuficiente se faltar pelo menos um mês para comparar o plano com a procura real.</p>
     </details></div>
+    <h2 class="visually-hidden">Lista de alertas</h2>
     <div data-list></div>
     <div class="alert-pages"><button class="btn small" type="button">Anterior</button><span></span><button class="btn small" type="button">Seguinte</button></div>
   </section>`;

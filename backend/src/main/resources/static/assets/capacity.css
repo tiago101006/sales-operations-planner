@@ -19,6 +19,7 @@
 .cap-cols button[aria-expanded=true]:before{content:'▾'}
 .cap-over strong,.cap-total .cap-over{color:var(--bad)}
 .cap-over .cap-cols{background:var(--negative)}
+.cap-over .cap-cols strong{color:var(--bad-on-tint)}
 .cap-month,.cap-total,.cap-product{border-bottom:1px solid var(--line)}
 .cap-total,.cap-breakdown>div,.cap-product{grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere}
 .cap-total{width:100%;border:0;border-bottom:1px solid var(--line);font:inherit;background:none;color:var(--text);cursor:pointer}

@@ -20,6 +20,10 @@ A barra principal mostra até cinco entradas, de acordo com o teu perfil.
 
 Passa o rato sobre um grupo para ver as opções ou usa Enter para abrir e Escape para fechar. Se só tiveres acesso a uma opção, podes abri-la diretamente. No telemóvel, toca em **Abrir navegação**.
 
+Com o teclado, prime Tab para aceder a **Saltar para o conteúdo**. Nos menus da barra, usa as setas para baixo e para cima para percorrer as opções. Home e End levam-te à primeira e à última. Escape fecha o menu e devolve o foco ao botão que o abriu.
+
+Nos gráficos mensais, usa Tab para chegar ao mês selecionado e as setas para a esquerda e para a direita para mudar de mês. O leitor de ecrã indica o mês, o ano e os valores de cada série. Um valor em falta surge como **Indisponível**. Para reduzir as animações, ativa a opção de redução de movimento no sistema operativo.
+
 O ícone de calendário junto ao sino abre a agenda. Usa **Reuniões S&OP** para ver apenas as reuniões e volta a selecionar o botão para retirar o filtro. Os administradores e planeadores podem marcar uma reunião em **Novo compromisso**, escolhendo o tipo **Reunião**.
 
 Abre o menu do perfil para consultar **A minha conta** ou terminar sessão. Os administradores também encontram aí a opção **Equipa**.

@@ -70,9 +70,9 @@ function record(type, row, byId) {
 export function searchButton() {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const key = mac ? '⌘ K' : 'Ctrl K';
-  return `<button type="button" class="search-trigger" aria-label="Pesquisa global" aria-haspopup="dialog"
+  return `<button type="button" class="search-trigger" aria-haspopup="dialog"
     aria-keyshortcuts="Control+k Meta+k" title="Pesquisa global (${key})">
-    ${icon('search',19)}<span>Pesquisar</span><kbd>${key}</kbd></button>`;
+    ${icon('search',19)}<span>Pesquisar</span><kbd aria-hidden="true">${key}</kbd><span class="visually-hidden">Pesquisa global</span></button>`;
 }
 
 export function mountSearch(trigger, { api, pages, prepare, open }) {

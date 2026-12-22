@@ -146,8 +146,9 @@ function mount(root,ctx,data,selected,load,showMeetings) {
         ${calendarDays(data.mes).map(day=>{
           const items = groups.get(day)||[], outside = !day.startsWith(data.mes);
           return `<button class="cal-day ${outside?'outside':''}" data-day="${day}" aria-pressed="${day===selected}"
-            ${day===data.hoje?'aria-current="date"':''} aria-label="${readable(day)}${outside?'':', '+items.length+' eventos'}">
-            <b>${Number(day.slice(-2))}</b>${items.slice(0,2).map(e=>`<span class="cal-chip ${task(e)?e.concluido?'complete':'planned':'record'}" title="${esc(e.titulo)}">${esc(e.titulo)}</span>`).join('')}
+            ${day===data.hoje?'aria-current="date"':''}>
+            <span class="visually-hidden">${readable(day)}${outside?'':', '+items.length+(items.length===1?' evento':' eventos')}</span>
+            <b aria-hidden="true">${Number(day.slice(-2))}</b>${items.slice(0,2).map(e=>`<span class="cal-chip ${task(e)?e.concluido?'complete':'planned':'record'}" title="${esc(e.titulo)}">${esc(e.titulo)}</span>`).join('')}
             ${items.length>2 ? `<small>+${items.length-2}</small>` : ''}</button>`;
         }).join('')}</div><div class="cal-key"><span>Registo</span>${ctx.internal()?'<span>Compromisso</span><span>Concluído</span>':''}<small>Hora de Lisboa</small></div>`;
     }

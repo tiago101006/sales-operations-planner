@@ -10,7 +10,8 @@ function createList(field) {
   list.id = 'field-options';
   list.popover = 'auto';
   list.setAttribute('role','listbox');
-  list.setAttribute('aria-label',field.getAttribute('aria-label') || 'Opções');
+  const label = field.getAttribute('aria-label') || field.labels?.[0]?.firstChild?.textContent?.trim();
+  list.setAttribute('aria-label', label ? 'Opções de ' + label : 'Opções');
   list.innerHTML = [...field.options].map((option,i) => option.hidden ? '' : `
     <div role="option" id="field-option-${i}" data-index="${i}" aria-selected="${option.selected}" aria-disabled="${option.matches(':disabled')}">
       <span>${esc(option.label)}</span>

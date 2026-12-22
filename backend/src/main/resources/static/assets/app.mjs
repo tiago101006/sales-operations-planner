@@ -1,3 +1,4 @@
+import './validation.mjs';
 import { mountOverview, loadOverview } from './overview.mjs';
 import { closeDrafts, formDraft } from './drafts.mjs';
 import { sectionLinks } from './compact-tables.mjs';
@@ -307,8 +308,8 @@ function shell() {
           <a class="btn icon-button calendar-link" href="#/calendario" data-nav="calendario" aria-label="Calendário" title="Calendário">${icon('calendar',18)}</a>
           ${inboxButton()}
           <div class="nav-group profile-menu">
-            <button type="button" class="nav-trigger account-link" aria-label="Menu do perfil" aria-expanded="false" aria-controls="profile-links">
-              ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span>${icon('chevron',14)}
+            <button type="button" class="nav-trigger account-link" aria-expanded="false" aria-controls="profile-links">
+              ${accountAvatar(state.user, photoRevision)}<span class="account-name">${esc(state.user.nome)}</span><span class="visually-hidden">Menu do perfil</span>${icon('chevron',14)}
             </button>
             <div class="nav-dropdown" id="profile-links">
               <a href="#/conta" data-nav="conta">A minha conta</a>
@@ -434,7 +435,7 @@ function applyTableFilter(key,filter){
   navigate(current.name+(current.id?'/'+current.id:'')+(current.params.size?'?'+current.params:''));
 }
 
-async function render({ pagination, preserveFocus } = {}) {
+async function render({ pagination, preserveFocus, navigation } = {}) {
   closeDrafts();
   edits.clear();
   disposeTables();disposeTables = () => {};
@@ -512,6 +513,15 @@ async function render({ pagination, preserveFocus } = {}) {
       refresh:key=>render({preserveFocus:{trigger:document.activeElement,selector:`[data-preferences="${key}"] [data-custom-table]`}})});
     disposeCharts = charts.mount(main, hideChartTooltip, initTables);
     shortcuts.refresh();
+    const heading = main.querySelector('h1');
+    if (heading) {
+      heading.id ||= 'page-title';
+      main.setAttribute('aria-labelledby', heading.id);
+    } else main.removeAttribute('aria-labelledby');
+    if (navigation && !modal.open && !main.contains(document.activeElement)
+        && (document.activeElement === document.body || document.activeElement.closest('header,nav'))) {
+      main.focus({preventScroll:true});
+    }
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
     if (current.name === 'analise') {
       const start = state.insightStartId === current.id;
@@ -554,6 +564,8 @@ function formError(form, error) {
   if (error.status === 409 && error.problem?.currentVersion !== undefined) {
     const refresh = document.createElement('button');refresh.type = 'button';refresh.className = 'btn small';refresh.dataset.action = 'refresh-stale';refresh.textContent = 'Atualizar os dados';box.append(document.createElement('br'), refresh);
   }
+  box.tabIndex = -1;
+  box.focus({preventScroll:true});
   revealContent(box, { block: 'nearest', animate: motion.allowed() });
 }
 function formHtml(kind, title, content, submit, context = {}, submitStyle = 'primary', extraAction = '') {
@@ -1198,7 +1210,8 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && activeChartPoint) hideChartTooltip();
 });
 document.addEventListener('scroll', () => {
-  if (activeChartPoint && document.activeElement !== activeChartPoint) hideChartTooltip();
+  // A deslocação automática pode terminar depois de o ponteiro já estar sobre o mês.
+  if (activeChartPoint && document.activeElement !== activeChartPoint && !activeChartPoint.matches(':hover')) hideChartTooltip();
 }, true);
 window.addEventListener('resize', hideChartTooltip);
 modal.addEventListener('focusin', event => {
@@ -1329,9 +1342,27 @@ document.addEventListener('click',e=>{
 document.addEventListener('focusin',e=>closeGroups(e.target.closest('.nav-group')?.querySelector('.nav-trigger')));
 document.addEventListener('keydown',e=>{
   const open=document.querySelector('.nav-trigger[aria-expanded=true]');
-  if(e.key==='Escape' && open) { closeGroups(); open.focus(); }
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape' && open) {
+    closeGroups();
+    open.focus();
+    return;
+  }
+  const group = e.target.closest('.nav-group');
+  if (!group || !['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+  const trigger = group.querySelector('.nav-trigger');
+  if (!trigger?.getClientRects().length || (trigger !== open && !e.key.startsWith('Arrow'))) return;
+  closeGroups(trigger);
+  trigger.setAttribute('aria-expanded','true');
+  const links = [...group.querySelectorAll('.nav-dropdown a[href],.nav-dropdown button:enabled')]
+    .filter(link => link.getClientRects().length);
+  if (!links.length) return;
+  e.preventDefault();
+  const i = links.indexOf(e.target), n = links.length;
+  const next = {Home:0, End:n-1, ArrowDown:(i+1)%n, ArrowUp:i<0?n-1:(i+n-1)%n};
+  links[next[e.key]].focus();
 });
-window.addEventListener('hashchange', async () => { if (modal.querySelector('[data-busy]') || !await edits.acceptHistoryChange()) return;closeDialog();closeGroups();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render();else { activationToken = '';logoutView(); } });
+window.addEventListener('hashchange', async () => { if (modal.querySelector('[data-busy]') || !await edits.acceptHistoryChange()) return;closeDialog();closeGroups();setNavigation(false);state.pages = {};if (activationRequested()) logoutView('', Boolean(state.user));else if (state.user) render({navigation:true});else { activationToken = '';logoutView(); } });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !modal.open && document.querySelector('.sidebar.open')) {
     setNavigation(false);document.querySelector('[data-action=toggle-nav]')?.focus();

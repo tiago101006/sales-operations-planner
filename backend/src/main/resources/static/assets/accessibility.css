@@ -1,0 +1,64 @@
+/* O segundo contorno mantém o foco visível sobre fundos claros e escuros. */
+:where(a,button,input,textarea,select,summary,[tabindex]):focus-visible {
+  scroll-margin-block: 1rem;
+}
+:is(a,button,input,textarea,select,summary,[tabindex]):focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+:is(.nav-dropdown,.table-wrap,.monthly-scroll,.month-bands) :focus-visible {
+  outline-offset: -3px !important;
+}
+.field > label:has(+ :required)::after {
+  content: " (obrigatório)" / "";
+  font-weight: 400;
+  font-size: .88em;
+}
+.validation-note {
+  display:block;
+  grid-column:1/-1;
+  color:var(--bad-on-tint);
+  font-size:.875rem;
+  overflow-wrap:anywhere;
+}
+.field .validation-note { color:var(--bad-on-tint) }
+:is(input,select,textarea)[aria-invalid=true] { border-color:var(--bad) }
+.month-chart .trace-series:not(.hidden-trace) .trace-point { opacity:1 }
+.month-chart .line-2:not(:only-child) .trace { stroke-dasharray: 9 4 }
+.legend i.line-2 { border-top-style:dashed }
+
+/* A largura útil também pode diminuir sem mudar a largura da janela. */
+.topbar { container: topbar / inline-size }
+@container topbar (max-width: 860px) {
+  .workspace-label, .account-name { display:none }
+  .search-trigger { width:40px; padding:0; justify-content:center; border:0; background:none }
+  .search-trigger span:not(.visually-hidden), .search-trigger kbd { display:none }
+}
+@media screen {
+  .workbench, .stocks { container-type:inline-size }
+  @container (max-width: 760px) {
+    .planning-route, .stocks .sim-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .planning-route a { padding-inline:6px; column-gap:6px }
+    .planning-route a:nth-child(odd) { border-left:0 }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    animation-delay:0s !important;
+    transition-duration:.01ms !important;
+    transition-delay:0s !important;
+    scroll-behavior:auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline:3px solid Highlight !important }
+  :is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {
+    border:2px solid Highlight;
+  }
+  .trace-series .trace { stroke:CanvasText }
+  .trace-series .trace-point { stroke:CanvasText; fill:Canvas }
+  .chart-lines path[fill^="url"] { fill:none }
+}

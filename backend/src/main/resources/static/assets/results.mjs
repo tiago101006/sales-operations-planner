@@ -72,7 +72,7 @@ function monthly(points, m) {
   const rows = points.map((p, i) => {
     const name = monthName(p.periodo);
     return `<tr data-result-month="${i}" class="${i === 0 ? 'selected' : ''}">
-      <th scope="row"><button type="button" aria-pressed="${i === 0}" aria-label="${esc(month(p.periodo))}">${name}</button></th>
+      <th scope="row"><button type="button" aria-pressed="${i === 0}" aria-label="${esc(name)} ${p.periodo.slice(0,4)}">${name}</button></th>
       <td>${q(p.quantidadeBase)}</td><td>${q(p.quantidadeAprovada)}</td><td>${q(p.quantidadeRealizada)}</td>
       ${gainCell(monthGain(p))}
     </tr>`;

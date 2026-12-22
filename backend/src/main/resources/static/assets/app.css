@@ -297,3 +297,5 @@ th[aria-sort=ascending] .column-sort::after{transform:translateY(2px) rotate(225
  .stock-table.data-grid tr>:first-child{min-width:6em;white-space:normal;overflow-wrap:anywhere}
 }
 @media print{.scroll-guide{display:none}}
+
+p a[href]:not(.btn),.seg-controls span a{text-decoration:underline;text-underline-offset:.18em}

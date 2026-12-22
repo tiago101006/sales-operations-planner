@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 import { readFile, mkdir } from 'node:fs/promises';
 import { month as displayMonth, quantity as displayQuantity } from '../backend/src/main/resources/static/assets/ui.mjs';
@@ -814,9 +815,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(months).toHaveCount(published.items.length);
     for (const [i, line] of published.items.entries()) {
       // Each month's accessible name contains all the exact values, including coincident points.
-      const name = await months.nth(i).getAttribute('aria-label');
-      expect(name).toContain('Plano aprovado ' + displayQuantity(line.quantidade));
-      expect(name).toContain('Previsão base ' + displayQuantity(line.quantidadeBase));
+      const approved = displayQuantity(line.quantidade);
+      const baseline = displayQuantity(line.quantidadeBase);
+      await expect(months.nth(i)).toHaveAccessibleName(new RegExp('Previsão base ' + baseline + ', Plano aprovado ' + approved + '$'));
     }
     const tooltip = chart.getByRole('tooltip');
     const lastMonth = months.last();
@@ -1899,4 +1900,45 @@ test('rascunhos locais respeitam o utilizador, a versão e os outros separadores
   await page.locator('textarea').fill('Proposta');
   await expect(page.locator('.local-draft')).toContainText('Não foi possível guardar');
   await expect(page.locator('textarea')).toHaveValue('Proposta');
+});
+
+test('acessibilidade no início de sessão, navegação e criação de produtos', async ({page}) => {
+  const audit = async () => {
+    const {violations} = await new AxeBuilder({page})
+      .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])
+      .analyze();
+    expect(violations.map(v => [v.id,v.nodes.map(n => n.target)])).toEqual([]);
+  };
+  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'light'});
+  await page.goto('/');
+  const email = page.getByLabel('Email',{exact:true});
+  await expect(email).toBeVisible();
+  await audit();
+  await email.fill('email-incompleto');
+  await email.press('Enter');
+  await expect(email).toHaveAttribute('aria-invalid','true');
+  await expect(email).toHaveAccessibleDescription(/email válido/);
+  await login(page,'admin@ui.test');
+  await expect(page.locator('#conteudo h1')).toBeVisible();
+  const data = page.locator('#main-navigation .nav-trigger').first();
+  const products = page.locator('#main-navigation [data-nav=produtos]');
+  await data.press('ArrowDown');
+  await expect(products).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(products).not.toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(data).toBeFocused();
+  await data.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  const create = page.getByRole('button',{name:'Novo produto',exact:true});
+  await expect(create).toBeVisible();
+  await audit();
+  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});
+  await page.setViewportSize({width:320,height:640});
+  await create.press('Enter');
+  await expect(modal(page)).toBeVisible();
+  await audit();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.keyboard.press('Escape');
+  await expect(create).toBeFocused();
 });
