@@ -238,6 +238,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(definition).toBeHidden();
     await technical.getByRole('button', { name: 'O que significa SHA-256?' }).press('Enter');
     await expect(definition).toBeVisible();
+    // Reproduce a pending focus scroll delivered after the help was positioned.
+    await page.evaluate(() => document.dispatchEvent(new Event('scroll')));
+    await expect(definition).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(definition).toBeHidden();
     await expect(technical.getByRole('button', { name: 'Copiar SHA-256' })).toBeVisible();

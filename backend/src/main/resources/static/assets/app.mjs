@@ -27,6 +27,7 @@ const disclosures = createDisclosureController({ shouldAnimate: motion.allowed }
 
 // Keep definitions in the top layer so tables and disclosure animations cannot clip them.
 let preview;
+let helpAnchor;
 document.addEventListener('beforetoggle', event => {
   const box = event.target;
   if (!box.matches('.term-definition')) return;
@@ -35,6 +36,7 @@ document.addEventListener('beforetoggle', event => {
     return;
   }
   const rect = box.previousElementSibling.getBoundingClientRect();
+  helpAnchor = rect;
   const below = rect.bottom + 160 < window.innerHeight;
   box.style.left = Math.max(12, Math.min(rect.left, document.documentElement.clientWidth - 292)) + 'px';
   box.style.top = below ? rect.bottom + 'px' : 'auto';
@@ -78,7 +80,14 @@ function closeTermHelp() {
   document.querySelector('.term-definition:popover-open')?.hidePopover();
 }
 window.addEventListener('resize', closeTermHelp);
-document.addEventListener('scroll', closeTermHelp, true);
+document.addEventListener('scroll', () => {
+  document.querySelector('.plan-choices:popover-open')?.hidePopover();
+  const box = document.querySelector('.term-definition:popover-open');
+  if (!box) return;
+  // Focus can scroll the page before activation, but dispatch scroll after opening.
+  const rect = box.previousElementSibling.getBoundingClientRect();
+  if (rect.top !== helpAnchor.top || rect.left !== helpAnchor.left) box.hidePopover();
+}, true);
 
 const api = new Api();
 const edits = pendingEdits();
