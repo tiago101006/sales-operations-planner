@@ -1,7 +1,7 @@
 import { compactTable } from './compact-tables.mjs';
 
 // Columns supported by the paginated queries. A null entry is never sortable.
-const ordersByTable = {
+export const ordersByTable = {
   products: ['codigo', 'unidade', 'ativo'],
   lots: ['nome_ficheiro', 'tipo', 'total_linhas', 'estado', 'importado_em'],
   forecasts: ['id', 'metodo_pedido', 'ultimo_periodo_treino', 'horizonte_meses', 'previstos', 'estado'],
@@ -14,7 +14,7 @@ const ordersByTable = {
 };
 
 // Principal field, then the field that should stay visible next to the action.
-const layouts = {
+export const layouts = {
   products: [0, 2], lots: [0, 3], forecasts: [0, 5], backtests: [0, 5],
   team: [1, 4], scenarios: [1, 0], plans: [0, 2], assessments: [0, 2], revisions: [0, 2],
   revisionLines: [0, 3], backtestGroups: [0, 1],

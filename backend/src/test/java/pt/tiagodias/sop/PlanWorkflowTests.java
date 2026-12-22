@@ -430,6 +430,23 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void tablePreferencesArePrivateAndValidated() throws Exception {
+        String path="/api/v1/preferencias/tabelas";
+        var filter=Map.of("nome","Arroz","busca","arroz","desde","","ate","","estado","ativo","ordem","-codigo");
+        var settings=Map.of("tabela","products","tamanho","25","ordem","-codigo",
+                "colunas",List.of(2,1),"ocultas",List.of(1),"filtros",List.of(filter));
+        response(consumer.request("PUT",path,settings,false),403);
+        response(consumer.request("PUT",path,settings,true),200);
+        var result=consumer.get(path).get("products");
+        assertThat(result.get("filtros").get(0).get("nome").asText()).isEqualTo("Arroz");
+        assertThat(result.get("ocultas").get(0).asInt()).isEqualTo(1);
+        assertThat(admin.get(path).has("products")).isFalse();
+        var invalid=new java.util.HashMap<String,Object>(settings);
+        invalid.put("tamanho","1000");
+        response(consumer.request("PUT",path,invalid,true),422);
+    }
+
+    @Test
     void overviewPreferencesBelongToTheSignedInUser() throws Exception {
         String path="/api/v1/preferencias/visao";
         var layout=Map.of("ordem",List.of("links","plans"),"ocultos",List.of("summary"),

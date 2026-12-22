@@ -77,6 +77,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/ciclos/*/etapas/*").hasAnyRole("ADMIN","PLANEADOR","COMERCIAL","APROVADOR")
                         .requestMatchers("/api/v1/ciclos/**").hasAnyRole("ADMIN","PLANEADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/atividade", "/api/v1/atividade/exportacao.csv").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/preferencias/tabelas").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/preferencias/tabelas").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/preferencias/visao").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/v1/preferencias/visao").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/agenda").authenticated()

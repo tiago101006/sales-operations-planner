@@ -5,15 +5,17 @@ const finance = {title:0, main:8, preview:[1,7]};
 const order = {title:0, main:6, preview:[1,5]};
 const lot = {title:0, main:1, preview:[2,3]};
 function compactRow(row, headings, layout, expanded) {
-  const {title, main, preview} = layout;
+  const {title, main} = layout;
   const cells = [...row.cells];
+  const visible = cells.map((_,i)=>i).filter(i=>i!==title && i!==main && !cells[i].hidden);
+  const preview = layout===lot ? visible.slice(0,2) : layout.preview;
   const value = index => esc(cells[index].textContent.trim());
   const info = (index, detail = false) => {
     const link = cells[index].querySelector('a');
     const text = detail && link ? `<a href="${esc(link.getAttribute('href'))}">${value(index)}</a>` : value(index);
     return `<span><small>${esc(headings[index])}</small>${text}</span>`;
   };
-  const rest = cells.map((_,i) => i).filter(i => i !== title && i !== main && !preview.includes(i));
+  const rest = visible.filter(i=>!preview.includes(i));
   return `<details ${expanded?'open':''} class="brief-row ${row.classList.contains('fin-over')?'over-limit':''}">
     <summary><b>${value(title)}</b>${info(main)}${icon('chevron',16)}
     <span class="brief-pair">${preview.map(i=>info(i)).join('')}</span></summary>
@@ -47,6 +49,7 @@ export function compactTable(wrap, key, observers) {
     control.setAttribute('aria-pressed',String(full));
   };
   small.addEventListener('change', update);
+  if(layout===lot)wrap.querySelector('table').addEventListener('table-layout',update);
   observers.push({disconnect:()=>small.removeEventListener('change', update)});
   if (layout !== lot) {
     const observer = new MutationObserver(update);

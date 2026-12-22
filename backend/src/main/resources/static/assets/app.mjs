@@ -10,6 +10,7 @@ import { inboxButton, mountInbox } from './notifications.mjs';
 import { searchButton, mountSearch } from './search.mjs';
 import { mountGuide } from './guide.mjs';
 import { mountTables } from './table-controls.mjs';
+import { loadTables, personaliseTables, saveSort } from './table-preferences.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { createViews } from './views.mjs';
 import { accountAvatar, accountPage, mountAccountPage, closePasswordEditor, requireCurrentPassword } from './profile.mjs';
@@ -399,6 +400,25 @@ function setNavigation(open) {
   } else change();
 }
 let disposeTables = () => {};
+function applyTableFilter(key,filter){
+  state.pages[key]=0;
+  if(key==='products'){
+    state.search=filter.busca||'';
+    state.productStatus=filter.estado||'ativo';
+    return render();
+  }
+  const current=route();
+  if(['planLines','forecastLines'].includes(key)){
+    for(const field of ['produto','mes','inicio','meses','exato'])current.params.delete(field);
+  }
+  for(const field of ['busca','desde','ate']){
+    const name=`f_${key}_${field}`;
+    if(filter[field])current.params.set(name,filter[field]);
+    else current.params.delete(name);
+  }
+  navigate(current.name+(current.id?'/'+current.id:'')+(current.params.size?'?'+current.params:''));
+}
+
 async function render({ pagination, preserveFocus } = {}) {
   closeDrafts();
   edits.clear();
@@ -432,6 +452,8 @@ async function render({ pagination, preserveFocus } = {}) {
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
   if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
   try {
+    await loadTables(state,api,notify);
+    if(version!==epoch || !state.user)return;
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);
     let chosenPlan, fallback;
@@ -471,6 +493,8 @@ async function render({ pagination, preserveFocus } = {}) {
     const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
     sectionLinks(main,current.name);
     disposeTables = initTables(main);
+    personaliseTables(main,{api,state,notify,apply:applyTableFilter,exact:current.params.has('exato'),
+      refresh:key=>render({preserveFocus:{trigger:document.activeElement,selector:`[data-preferences="${key}"] [data-custom-table]`}})});
     disposeCharts = charts.mount(main, hideChartTooltip, initTables);
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
     if (current.name === 'analise') {
@@ -1005,7 +1029,7 @@ document.addEventListener('click', async event => {
       case 'sort': {
         const { key, column } = target.dataset;
         const orders = state.orders ||= {};
-        orders[key] = orders[key] === column ? '-' + column : orders[key] === '-' + column ? '' : column;
+        await saveSort({state,api,notify},key,orders[key] === column ? '-' + column : orders[key] === '-' + column ? '' : column);
         state.pages[key] = 0;
         await render({ preserveFocus: { trigger: target, selector: `[data-action=sort][data-key="${key}"][data-column="${column}"]` } });
         break;
@@ -1243,7 +1267,7 @@ document.addEventListener('change', async event => {
     }
     if (target.name === 'sortOrder') {
       const key = target.dataset.key;
-      (state.orders ||= {})[key] = target.value;
+      await saveSort({state,api,notify},key,target.value);
       state.pages[key] = 0;
       await render({ preserveFocus: { trigger: target, selector: `[name=sortOrder][data-key="${key}"]` } });return;
     }

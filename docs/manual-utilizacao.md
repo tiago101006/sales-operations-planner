@@ -47,6 +47,16 @@ Ao editar um orçamento, a capacidade, o stock ou uma simulação, a NexoPlan gu
 
 Os rascunhos expiram ao fim de 14 dias sem alterações. Limpar os dados do site elimina as cópias locais. Em computadores partilhados, usa um perfil de navegador próprio. As palavras-passe, os ficheiros importados e as decisões de aprovação ficam fora da gravação automática.
 
+## Personalizar tabelas e guardar filtros
+
+Nas tabelas com pesquisa, escolhe **Personalizar tabela**. Podes ver 10, 25, 50 ou 100 registos por página. Arrasta as colunas pelo símbolo à esquerda ou usa as setas. Desmarca as que queres ocultar. Os identificadores principais e as ações ficam sempre disponíveis. A galeria de produtos mantém oito cartões por página.
+
+Nas tabelas com ordenação, seleciona um cabeçalho para alternar entre ordem crescente, decrescente e inicial. A aplicação guarda a ordenação, as colunas e o tamanho da página na tua conta, separadamente para cada tabela.
+
+Para repetir uma pesquisa, preenche os filtros, escolhe **Guardar filtro**, dá-lhe um nome e seleciona **Guardar e aplicar**. O nome fica junto à pesquisa. Seleciona-o para aplicar os critérios e a ordenação aos dados atuais. Podes guardar até 30 filtros por tabela. Usa o mesmo nome para substituir um filtro ou o símbolo × para o eliminar.
+
+**Repor predefinições** recupera a disposição inicial, limpa os filtros em uso e mantém os filtros guardados. A personalização não altera os relatórios nem os dados de origem.
+
 ## Personalizar a Visão geral
 
 Em **Visão geral**, escolhe **Personalizar**. Em **Secções**, arrasta cada linha pelo símbolo à esquerda ou usa as setas. Desmarca as secções que queres ocultar. Pelo menos uma fica visível.

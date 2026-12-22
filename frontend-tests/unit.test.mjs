@@ -2,6 +2,26 @@ import test from 'node:test';
 import { noticeLink, inboxButton } from '../backend/src/main/resources/static/assets/notifications.mjs';
 import { modelDetail, forecastPreset } from '../backend/src/main/resources/static/assets/model-comparison.mjs';
 import assert from 'node:assert/strict';
+import {columnsFor,tableSize} from '../backend/src/main/resources/static/assets/table-preferences.mjs';
+
+test('a disposição conserva as colunas essenciais e ignora índices repetidos ou desconhecidos',()=>{
+  const layout=columnsFor('products',['Produto','Unidade','Estado','Ações'],
+    {colunas:[2,2,0,9,3],ocultas:[0,1,3]});
+  assert.deepEqual(layout.sequence,[0,2,1,3]);
+  assert.deepEqual(layout.hidden,[1]);
+  assert.equal(tableSize({tableSettings:{products:{tamanho:'25'}}},'products'),25);
+  assert.equal(tableSize({tableSettings:{products:{tamanho:'999'}}},'products'),10);
+});
+
+test('as importações operacionais e históricas mantêm disposições distintas',()=>{
+  const prefs={colunas:[14,3,2,12],ocultas:[3,14]};
+  const history=columnsFor('lotRows',['Produto','Mês','Tipo','Quantidade','Unidade','Disponível'],prefs);
+  const operations=columnsFor('lotRows',['Produto','Mês','Pedidos','Dias','Stock','Perdas','Disponível'],prefs);
+  assert.deepEqual(history.sequence,[0,1,3,2,4,5]);
+  assert.deepEqual(history.hidden,[3]);
+  assert.deepEqual(operations.sequence,[0,1,4,2,3,5,6]);
+  assert.deepEqual(operations.hidden,[4]);
+});
 import {normaliseLayout} from '../backend/src/main/resources/static/assets/overview.mjs';
 
 test('a Visão geral limita os atalhos às páginas autorizadas e preserva a ordem', () => {

@@ -1,3 +1,4 @@
+import { tableSize } from './table-preferences.mjs';
 import { autoDraft } from './drafts.mjs';
 import { segmentation } from './segmentation.mjs';
 import { nextLink } from './ui.mjs';
@@ -34,8 +35,7 @@ export function createViews(ctx) {
     return params.toString();
   };
   const searchable = (data, key) => ({ ...data, search: key === 'products' ? null : { key, values: state.tableFilters?.[key] || {}, months: !noMonths.has(key) } });
-  const pageSize = 10;
-  const page = async (key, path, size = pageSize) => searchable(await api.get(`${path}${path.includes('?') ? '&' : '?'}size=${size}&page=${state.pages[key] || 0}&${filterParams(key)}`), key);
+  const page = async (key, path, size = tableSize(state,key)) => searchable(await api.get(`${path}${path.includes('?') ? '&' : '?'}size=${size}&page=${state.pages[key] || 0}&${filterParams(key)}`), key);
   async function detailLines(key, path, params) {
     if (params?.get('exato') !== '1') return page(key, path);
     const filters = state.tableFilters[key] || {};
@@ -227,7 +227,7 @@ export function createViews(ctx) {
     const params = new URLSearchParams();
     if (state.search) params.set('q', state.search);
     if (productStatus !== 'todos') params.set('ativo', String(productStatus === 'ativo'));
-    const data = await page('products', '/produtos?' + params, gallery ? 8 : pageSize);
+    const data = await page('products', '/produtos?' + params, gallery ? 8 : tableSize(state,'products'));
     const canEdit = writer();
     if (!data.items.length && !state.search && productStatus !== 'inativo' && !data.page) {
       const archived = productStatus === 'ativo' && (await api.get('/produtos?size=1&ativo=false')).totalElements;
@@ -363,7 +363,7 @@ export function createViews(ctx) {
     for (const c of data.items) state.compareNames[c.ultimaRevisaoId] = c.nome;
     let result = '';
     if (state.comparison && state.compareIds.length >= 2) {
-      const comparison = await api.get(`/comparacao-cenarios?revisaoIds=${state.compareIds.map(encodeURIComponent).join(',')}&porPeriodo=true&size=${pageSize}&page=${state.pages.comparison || 0}&${filterParams('comparison')}`);
+      const comparison = await api.get(`/comparacao-cenarios?revisaoIds=${state.compareIds.map(encodeURIComponent).join(',')}&porPeriodo=true&size=${tableSize(state,'comparison')}&page=${state.pages.comparison || 0}&${filterParams('comparison')}`);
       const revisions = await Promise.all(comparison.revisoes.map(async r => ({ ...r, cenarioNome: state.compareNames[r.id] || (await api.get(`/cenarios/${r.cenarioId}`)).nome })));
       const headers = ['Produto / mês', 'Previsão base', ...revisions.map(r => `${esc(r.cenarioNome)}<br><small>${esc(revisionCaption(r))}</small>`)];
       const first = comparison.produtos.items[0];
