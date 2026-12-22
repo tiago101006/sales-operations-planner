@@ -1,3 +1,4 @@
+import { mountOverview, loadOverview } from './overview.mjs';
 import { closeDrafts, formDraft } from './drafts.mjs';
 import { sectionLinks } from './compact-tables.mjs';
 import { pendingEdits } from './pending-edits.mjs';
@@ -438,9 +439,11 @@ async function render({ pagination, preserveFocus } = {}) {
       usePlan: id => { chosenPlan = id; }, planUnavailable: plan => { fallback = plan; }, writer, internal, approver, charts, refreshRevision: () => render(), refreshInbox: inbox.refresh });
     if (!permission || (active !== 'conta' && !views[current.name])) throw new Error('Esta página não existe. Escolhe uma opção do menu.');
     if (!permission[3]()) throw new Error('O teu perfil não tem acesso a esta área. Consulta os planos publicados e a monitorização.');
+    const layout = current.name === 'visao' ? loadOverview(api) : null;
     const html = active === 'conta'
       ? accountPage(state.user, photoRevision)
       : await views[current.name](current.name === 'cenarios' ? current.params : current.id, current.params);
+    const preferences = await layout;
     if (version !== epoch || !state.user) return;
     if (current.name === 'plano') chosenPlan = current.id;
     if (chosenPlan) {
@@ -461,7 +464,10 @@ async function render({ pagination, preserveFocus } = {}) {
       main.innerHTML = html.html;
       html.mount?.(main);
     }
-    if (current.name === 'visao') guide.invite(main);
+    if (current.name === 'visao') {
+      mountOverview(main.querySelector('.workbench'),preferences,api,routes.filter(([path,,,allowed])=>path!=='visao' && allowed()));
+      guide.invite(main);
+    }
     const initTables = container => mountTables(container, state.orders || {}, current.params.get('mes'));
     sectionLinks(main,current.name);
     disposeTables = initTables(main);

@@ -1,0 +1,62 @@
+.layout-trigger{color:var(--green)}
+.layout-dialog[open]{display:flex;flex-direction:column;width:min(594px,96vw);max-height:min(90dvh,740px);overflow:hidden}
+.layout-dialog .modal-head{padding:18px 22px 10px;background:var(--paper);border:0}
+.layout-dialog h2{font-size:clamp(23px,4vw,30px);line-height:1.12}
+.layout-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 24px}
+.layout-tabs button{font-weight:600;min-height:44px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent}
+.layout-tabs button[aria-pressed=true]{color:var(--green);border-color:currentColor}
+.layout-help{font-size:14px;line-height:1.5;color:var(--muted);margin:16px 24px 10px}
+.layout-list{min-height:0;overflow:auto;padding:3px 18px 18px;overscroll-behavior:contain}
+.layout-row,.layout-choice{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--ink);font-weight:550;font-size:15px}
+.layout-choice{flex:1;cursor:pointer;line-height:1.25}
+.layout-choice input{width:17px;height:17px;margin:0;flex:none;accent-color:var(--green)}
+.layout-choice svg{color:var(--green);flex:none}
+.layout-row,.layout-list>.layout-choice{border-radius:7px;padding:3px 8px;position:relative}
+.layout-row{gap:4px;padding-left:0}
+.layout-list>*+*{margin-top:4px}
+.layout-list>.layout-choice{padding-inline:13px}
+.layout-list>.layout-choice:has(:checked){background:var(--tint)}
+.layout-choice:has(:disabled:not(:checked)){cursor:default;color:var(--muted)}
+.layout-row [data-step],.layout-grip{display:grid;place-items:center;flex:0 0 38px;height:40px;border-radius:6px;color:var(--green)}
+.layout-grip{cursor:grab;color:var(--muted);touch-action:none;user-select:none}
+.layout-row [data-step="-1"] svg{transform:rotate(-90deg)}
+.layout-row [data-step="1"] svg{transform:rotate(90deg)}
+.layout-row.moving{background:var(--tint);cursor:grabbing}
+.layout-row:is(.before-row,.after-row)::after{content:"";position:absolute;inset:auto 4px -3px;height:2px;background:var(--green)}
+.layout-row.before-row::after{top:-3px}
+.layout-bottom{border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:16px 22px;flex-wrap:wrap}
+.layout-bottom [role=status]{font-size:13px;color:var(--muted);margin-left:auto}
+.overview-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.overview-links a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:6px;background:var(--tint);color:var(--green);font-size:14px;font-weight:600}
+.overview-links a svg{flex:none}
+.workbench>.overview-wide{margin-top:28px;min-width:0}
+.workbench>:is(.overview-wide,.overview-columns,.overview-imports,.executive,.planning-hero,.planning-route,.work-summary)+:is(.planning-hero,.executive,.overview-links,.cycle-strip){margin-top:24px}
+.exec-grid .exec-metric:not([hidden]):not(.exec-metric:not([hidden])~.exec-metric){border:0;padding-left:0}
+@media(min-width:601px){
+ .exec-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .exec-grid[data-count="1"]{grid-template-columns:1fr}
+}
+@media(min-width:961px){.overview-columns.overview-reversed{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+@media(hover:hover){
+ .layout-list>*:hover,.layout-row [data-step]:enabled:hover,.overview-links a:hover{background:var(--hover)}
+ .layout-row [data-step]:enabled:hover{background:var(--tint)}
+ .layout-tabs button:hover{color:var(--green)}
+}
+@media(max-width:540px){
+ .layout-dialog .modal-head,.layout-bottom{padding:12px}
+ .layout-tabs,.layout-help{margin-inline:14px}
+ .layout-tabs{justify-content:space-between;gap:5px}
+ .layout-list{padding-inline:6px}
+ .layout-grip{flex-basis:28px}
+ .layout-row{padding-right:0}
+ .layout-row [data-step]{flex-basis:34px}
+ .layout-row .btn{font-size:12px;padding:2px;max-width:64px}
+ .layout-choice{gap:7px;font-size:14px}
+ .layout-bottom [role=status]:not(:empty){order:-1;width:100%}
+ .layout-bottom [data-done]{margin-left:auto}
+ .layout-bottom .btn{font-size:13px;padding:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .layout-dialog[open]{animation:overview-open .2s ease-out}
+ @keyframes overview-open{from{opacity:.6;transform:translateY(8px)}}
+}

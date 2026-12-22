@@ -911,6 +911,34 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.screenshot({ path: '../tmp/ui-preview/mobile.png', fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
   });
+  await test.step('personalizar a Visão geral, voltar a carregar e repor', async () => {
+    const open = () => page.locator('.layout-trigger').click();
+    const panel = page.locator('.layout-dialog');
+    const finish = async () => {
+      await panel.getByRole('button', { name: 'Concluir', exact: true }).click();
+      await expect(panel).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('.layout-trigger')).toBeVisible();
+    };
+    await open();
+    await panel.locator('[data-row=route] [data-step="-1"]').press('Enter');
+    await panel.locator('[data-choice=plans]').click();
+    await panel.locator('[data-tab=metrics]').click();
+    await panel.locator('[data-choice=service]').click();
+    await panel.locator('[data-tab=links]').click();
+    await panel.locator('[data-choice=alertas]').click();
+    await finish();
+    await expect(page.locator('.overview-links a')).toHaveAttribute('href', '#/alertas');
+    await expect(page.locator('[data-block=plans]')).toBeHidden();
+    await expect(page.locator('[data-indicator=service]')).toBeHidden();
+    await expect(page.locator('.planning-route ~ .executive')).toBeVisible();
+    await open();
+    await panel.locator('[data-reset-layout]').click();
+    await finish();
+    await expect(page.locator('.overview-links')).toBeHidden();
+    await expect(page.locator('[data-block=plans]')).toBeVisible();
+    await expect(page.locator('[data-indicator=service]')).toBeVisible();
+  });
   await test.step('painéis de planeador e comercial com ações adequadas ao papel', async () => {
     await logout(page);await login(page, 'planner@ui.test');
     await page.getByRole('link', { name: 'Visão geral', exact: true }).click();

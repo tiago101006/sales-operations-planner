@@ -8,8 +8,8 @@ const euros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR
 const money = cents => euros.format(cents / 100);
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const link = (path, title) => `<a href="#/${esc(path)}">${esc(title)} ${icon('arrow',15)}</a>`;
-const metric = (path, title, value, note, warning = false) =>
-  `<a href="#/${esc(path)}" class="exec-metric${warning ? ' exec-warning' : ''}">
+const metric = (key, path, title, value, note, warning = false) =>
+  `<a href="#/${esc(path)}" data-indicator="${key}" class="exec-metric${warning ? ' exec-warning' : ''}">
     <span>${esc(title)} ${icon('arrow',14)}</span><strong${value == null ? ' class="exec-empty"' : ''}>${esc(value ?? 'Sem dados')}</strong>
     <small>${esc(note)}</small></a>`;
 
@@ -42,11 +42,11 @@ async function observed(api, id) {
   return { critical: m.critical, alerts, html:
     `<h3>Última avaliação #${esc(a.id)} <span>${esc(monthRange(a.periodoInicio,a.periodoFim))}</span></h3>
     <div class="exec-grid">` +
-    metric(detail, 'Erro do plano (MAPE)', m.pairs ? pct(m.approved) : null,
+    metric('error', detail, 'Erro do plano (MAPE)', m.pairs ? pct(m.approved) : null,
       m.pairs ? 'Base ' + pct(m.base) + ' · ' + count(m.pairs,'par','pares') : 'Sem pares comparáveis', m.approved > m.base) +
-    metric(detail, 'Serviço médio', m.products ? pct(m.service) : null,
+    metric('service', detail, 'Serviço médio', m.products ? pct(m.service) : null,
       m.products ? count(m.products,'produto','produtos') : 'Sem dados de serviço') +
-    metric(alerts, 'Alertas críticos', precision.length ? m.critical : null,
+    metric('critical', alerts, 'Alertas críticos', precision.length ? m.critical : null,
       !precision.length ? 'Sem produtos avaliados' : 'Atenção · ' + m.warnings, m.critical > 0) + '</div>' };
 }
 
@@ -99,19 +99,19 @@ function projected(id, rows, snapshots) {
     const lower = rows.filter(r => Number(r.quantidade) < Number(r.quantidadeBase)).length;
     return {
       html: `<h3>Plano aprovado <span>${esc(monthRange(periods[0],periods.at(-1)))}</span></h3><div class="exec-grid">` +
-        metric(plan, 'Produtos', groups.size, count(periods.length,'mês','meses')) +
-        metric(plan, 'Acima da base', higher, 'Quantidades mensais') +
-        metric(plan, 'Abaixo da base', lower, 'Quantidades mensais') + '</div>',
+        metric('products', plan, 'Produtos', groups.size, count(periods.length,'mês','meses')) +
+        metric('above', plan, 'Acima da base', higher, 'Quantidades mensais') +
+        metric('below', plan, 'Abaixo da base', lower, 'Quantidades mensais') + '</div>',
       setupLinks: [link(fin,'Orçamento'), link(cap,'Capacidade'), link(stock,'Stocks')].join(' ')
     };
   }
   const html = `<h3>Projeção do plano <span>${esc(monthRange(periods[0],periods.at(-1)))}</span></h3><div class="exec-grid">` +
-    metric(fin, 'Resultado previsto', totals ? money(totals.net) : null,
+    metric('income', fin, 'Resultado previsto', totals ? money(totals.net) : null,
       totals ? (partial ? 'Custos parciais · ' : '') + (totals.sales ? 'Margem ' + pct(100*totals.net/totals.sales) : 'Sem vendas')
         : finance.status === 'rejected' || budget ? failure : 'Sem orçamento guardado', totals?.net < 0) +
-    metric(cap, 'Horas em falta', setup ? num(hours)+' h' : null,
+    metric('hours', cap, 'Horas em falta', setup ? num(hours)+' h' : null,
       setup ? overload.length ? count(overload.length,'mês com défice','meses com défice') : 'Sem sobrecarga' : capacity.status === 'rejected' ? failure : 'Sem capacidade guardada', hours > 0) +
-    metric(stock, 'Risco de rutura', covered ? count(risks.length,'produto','produtos') : null,
+    metric('risk', stock, 'Risco de rutura', covered ? count(risks.length,'produto','produtos') : null,
       stocks.status === 'rejected' ? failure : covered ? 'Sem reposição · ' + covered + '/' + groups.size : 'Sem stocks configurados', risks.length > 0) + '</div>';
   const adjustments = rows.filter(r => Number(r.quantidade) !== Number(r.quantidadeBase)).length;
   const scope = count(groups.size,'produto','produtos') + ' · ' + adjustments + ' de ' + rows.length + ' quantidades ajustadas';

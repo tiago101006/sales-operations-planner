@@ -63,12 +63,12 @@ class SalesOperationsPlannerApplicationTests {
 	void startsWithRealMysqlSchemaAndExposesHealthWithoutDatabaseDetails() throws Exception {
 		assertThat(jdbc.queryForObject(
 				"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()",
-				Integer.class)).isEqualTo(41);
+				Integer.class)).isEqualTo(42);
 		assertThat(jdbc.queryForObject(
 				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='1' AND type='SQL' AND success=1",
 				Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject(
-				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='18' AND type='SQL' AND success=1",
+				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='19' AND type='SQL' AND success=1",
 				Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM utilizador", Integer.class)).isZero();
 

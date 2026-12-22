@@ -430,6 +430,22 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void overviewPreferencesBelongToTheSignedInUser() throws Exception {
+        String path="/api/v1/preferencias/visao";
+        var layout=Map.of("ordem",List.of("links","plans"),"ocultos",List.of("summary"),
+            "indicadoresOcultos",List.of("service"),"atalhos",List.of("planos"));
+        response(consumer.request("PUT",path,layout,false),403);
+        response(consumer.request("PUT",path,layout,true),200);
+        assertThat(consumer.get(path).get("atalhos").get(0).asText()).isEqualTo("planos");
+        assertThat(admin.get(path).get("atalhos").size()).isZero();
+        response(consumer.request("PUT",path,Map.of("ordem",List.of(),"ocultos",List.of(),
+            "indicadoresOcultos",List.of(),"atalhos",List.of("../conta")),true),422);
+        response(consumer.request("PUT",path,Map.of("ordem",List.of(),"ocultos",List.of(),
+            "indicadoresOcultos",List.of(),"atalhos",List.of()),true),200);
+        assertThat(consumer.get(path).get("ordem").size()).isZero();
+    }
+
+    @Test
     void simulationUsesFrozenPlanAndKeepsItsSourceOnRecalculation() throws Exception {
         String original=rev(create());
         response(admin.post(path(original,"ajustes"),adjustment(0)),201);

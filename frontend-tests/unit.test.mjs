@@ -2,6 +2,19 @@ import test from 'node:test';
 import { noticeLink, inboxButton } from '../backend/src/main/resources/static/assets/notifications.mjs';
 import { modelDetail, forecastPreset } from '../backend/src/main/resources/static/assets/model-comparison.mjs';
 import assert from 'node:assert/strict';
+import {normaliseLayout} from '../backend/src/main/resources/static/assets/overview.mjs';
+
+test('a Visão geral limita os atalhos às páginas autorizadas e preserva a ordem', () => {
+  const allowed=['planos','produtos','alertas','stocks','importacoes','previsoes','conta'];
+  assert.deepEqual(normaliseLayout({
+    ordem:['plans','plans','chart','outro'], ocultos:'plans',
+    indicadoresOcultos:['service','service','foo'],
+    atalhos:['equipa','alertas',...allowed]
+  },allowed), {
+    ordem:['plans','chart'], ocultos:[], indicadoresOcultos:['service'],
+    atalhos:['alertas','planos','produtos','stocks','importacoes','previsoes']
+  });
+});
 import { periodMetrics } from '../backend/src/main/resources/static/assets/period-metrics.mjs';
 import { esc, quantity, percent, summaryNumber, summaryPercent, factorValue, independent, role, chartScale, lastMonth, monthRange, month, date, label, panel, pager, table } from '../backend/src/main/resources/static/assets/ui.mjs';
 import { lineChart, monthChart } from '../backend/src/main/resources/static/assets/monthly-chart.mjs';

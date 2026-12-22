@@ -47,6 +47,14 @@ Ao editar um orçamento, a capacidade, o stock ou uma simulação, a NexoPlan gu
 
 Os rascunhos expiram ao fim de 14 dias sem alterações. Limpar os dados do site elimina as cópias locais. Em computadores partilhados, usa um perfil de navegador próprio. As palavras-passe, os ficheiros importados e as decisões de aprovação ficam fora da gravação automática.
 
+## Personalizar a Visão geral
+
+Em **Visão geral**, escolhe **Personalizar**. Em **Secções**, arrasta cada linha pelo símbolo à esquerda ou usa as setas. Desmarca as secções que queres ocultar. Pelo menos uma fica visível.
+
+Em **Indicadores**, escolhe os valores que queres acompanhar. A escolha mantém-se nos planos que apresentem os mesmos indicadores. Em **Atalhos**, escolhe até seis páginas pela ordem em que as queres ver. As opções dependem das permissões da tua conta.
+
+As alterações são guardadas automaticamente na tua conta. Se a gravação falhar, escolhe **Tentar novamente**. Para recuperar a organização inicial do teu perfil e remover os atalhos, escolhe **Repor predefinições**. O plano favorito mantém-se.
+
 ## Indicadores executivos na Visão geral
 
 O seletor identifica cada plano pelo número e pelos meses abrangidos. Seleciona a estrela para definir o plano favorito da tua conta. Para o substituir, escolhe outro plano e marca a estrela. Para o remover, volta a selecionar a estrela preenchida.
