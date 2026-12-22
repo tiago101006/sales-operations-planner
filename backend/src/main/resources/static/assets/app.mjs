@@ -14,7 +14,6 @@ import { mountGuide } from './guide.mjs';
 import { mountTables } from './table-controls.mjs';
 import { loadTables, personaliseTables, saveSort } from './table-preferences.mjs';
 import { createChartControls } from './chart-controls.mjs';
-import { createViews } from './views.mjs';
 import { accountAvatar, accountPage, mountAccountPage, closePasswordEditor, requireCurrentPassword } from './profile.mjs';
 import { themeButton } from './theme.mjs';
 import { createMotionController, revealContent } from './motion.mjs';
@@ -237,6 +236,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  api.resetSession();
   shortcuts?.dispose();shortcuts=null;
   guide?.dispose(); guide = null;
   search?.dispose();search = null;
@@ -466,9 +466,14 @@ async function render({ pagination, preserveFocus, navigation } = {}) {
   motion.navigateSelection(previousNav, document.querySelector('.sidebar .nav-link.active'));
   document.querySelector('#breadcrumb').textContent = permission?.[1] || 'Página';
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
-  if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
+  if (!pagination && !preserveFocus) {
+    main.innerHTML = `<div class="page-loading" role="status">
+      <span class="visually-hidden">A carregar os dados…</span>
+      <div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>`;
+  }
   try {
-    await Promise.all([loadTables(state,api,notify),shortcuts.ready]);
+    const [{createViews}] = await Promise.all([import('./views.mjs'), loadTables(state,api,notify),shortcuts.ready]);
     if(version!==epoch || !state.user)return;
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);

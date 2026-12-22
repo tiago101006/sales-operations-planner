@@ -165,9 +165,12 @@ export function mountMonthChart(root, view) {
   const keys = [...chart.querySelectorAll('[data-key-index]')];
   const cursor = chart.querySelector('.month-cursor strong');
   const prev = chart.querySelector('[data-step="-1"]'), next = chart.querySelector('[data-step="1"]');
+  const markers = bands.map(() => []);
+  chart.querySelectorAll('[data-point]').forEach(point => markers[Number(point.dataset.point)].push(point));
   let current = -1;
   function select(index, fromTable = false) {
     if (index === current || !bands[index]) return;
+    const previous = current;
     current = index;
     view.period = periods[index];
     view.onSelect?.();
@@ -177,15 +180,16 @@ export function mountMonthChart(root, view) {
       next.setAttribute('aria-disabled', String(index === periods.length - 1));
     }
     keys.forEach((key, i) => { key.querySelector('strong').textContent = readout(series[i].values[index]); });
-    bands.forEach((band, i) => {
+    for (const i of new Set([Math.max(0, previous), index])) {
+      const band = bands[i];
       const active = i === index;
       band.classList.toggle('selected', active);
       band.setAttribute('aria-pressed', String(active));
       band.tabIndex = active ? 0 : -1;
       rows[i]?.classList.toggle('selected', active);
       rows[i]?.querySelector('button').setAttribute('aria-pressed', String(active));
-    });
-    chart.querySelectorAll('[data-point]').forEach(p => p.classList.toggle('current', Number(p.dataset.point) === index));
+      for (const marker of markers[i]) marker.classList.toggle('current', active);
+    }
     if (!fromTable && rows[index]) revealRow(rows[index]);
   }
   select(Math.max(0, periods.indexOf(view.period)));

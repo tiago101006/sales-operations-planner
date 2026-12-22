@@ -2,7 +2,7 @@ import { esc, field, input, label, button, initials, badge } from './ui.mjs';
 
 export function accountAvatar(user, revision, large = false) {
   const photo = user.temFoto
-    ? `<img src="/api/v1/auth/foto?v=${esc(revision)}" alt="${large ? 'Foto de perfil' : ''}" data-profile-photo>`
+    ? `<img decoding="async" src="/api/v1/auth/foto?v=${esc(revision)}" alt="${large ? 'Foto de perfil' : ''}" data-profile-photo>`
     : '';
   return `<span class="avatar${large ? ' profile-avatar' : ''}" data-account-avatar>
     <span aria-hidden="true">${esc(initials(user.nome))}</span>${photo}

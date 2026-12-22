@@ -11,11 +11,11 @@ export function chartWindow(rows, selection = {}) {
   return { sizes, size, start, count, points: rows.slice(start, start + size) };
 }
 
-function toolbar(view, products, key) {
+function toolbar(view, products, key, reuseSelector) {
   const { points, sizes, size, start, count } = view;
   if (!points.length) return '';
   const options = products.map(p => `<option value="${esc(p.produtoId)}"${p.produtoId === points[0].produtoId ? ' selected' : ''}>${esc(p.produto)} · ${esc(p.unidade)}</option>`).join('');
-  const product = options ? field('Produto no gráfico', `<select name="chartProduct" data-chart-selection="${esc(key)}">${options}</select>`) : '';
+  const product = options || reuseSelector ? field('Produto no gráfico', `<select name="chartProduct" data-chart-selection="${esc(key)}">${options}</select>`) : '';
   const range = monthRange(points[0].periodo, points.at(-1).periodo);
   const step = (direction, label, disabled) => `<button type="button" data-shift="${direction}" aria-label="${label}" ${disabled ? 'disabled' : ''}>${icon('arrow', 16)}</button>`;
   const dates = `<div class="chart-range">${size < count ? step(-1, 'Período anterior', !start) : icon('calendar', 16)}
@@ -41,7 +41,7 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
     const chart = { key, linked, plan: key.startsWith('overview/planos/') ? key.split('/').at(-1) : null };
     let product = linked && params.has('produto') ? params.get('produto') : state.chartProducts?.[key] ?? defaultProduct;
     let range = linked && params.has('meses') ? null : state.chartRanges?.[key];
-    chart.redraw = () => {
+    chart.redraw = (reuseSelector = false) => {
       const series = groups.get(String(product)) || groups.values().next().value || [];
       if (!range) range = {
         size: Number(params.get('meses')),
@@ -51,7 +51,7 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
       chart.view = view;
       const invalid = linked && params.has('produto') && product && !groups.has(String(product));
       return (invalid ? '<p class="info warn">Este produto não está disponível. A mostrar o primeiro da lista.</p>' : '') +
-        draw({ ...view, first: series[0], control: toolbar(view, products, key) });
+        draw({ ...view, first: series[0], control: toolbar(view, reuseSelector ? [] : products, key, reuseSelector) });
     };
     chart.changeProduct = value => {
       product = value;
@@ -76,7 +76,7 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
     }) : null;
     for (const root of container.querySelectorAll('[data-chart-view]')) {
       const chart = charts[root.dataset.chartView];
-      const { key, redraw } = chart;
+      const { redraw } = chart;
       const selection = { hidden: new Set(), period: chart.linked ? params.get('mes') : null };
       const sync = persist => {
         const { points, size } = chart.view;
@@ -122,7 +122,15 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
         const previous = root.querySelector('.month-canvas');
         if (previous) observer?.unobserve(previous);
         disposeContent?.();
-        root.innerHTML = redraw();
+        // Manter as opções já criadas, mesmo em catálogos com milhares de produtos.
+        const picker = root.querySelector('[data-chart-selection]');
+        root.innerHTML = redraw(Boolean(picker));
+        if (picker) {
+          const replacement = root.querySelector('[data-chart-selection]');
+          replacement.id = picker.id;
+          replacement.closest('.field').querySelector('label').htmlFor = picker.id;
+          replacement.replaceWith(picker);
+        }
         mountPlot(true);
         const focus = root.querySelector(selector);
         (focus?.disabled ? root.querySelector('[data-shift]:enabled') : focus)?.focus({ preventScroll: true });

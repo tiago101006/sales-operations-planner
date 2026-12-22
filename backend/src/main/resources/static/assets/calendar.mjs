@@ -8,9 +8,13 @@ const automatic = { CICLO:'Etapa do ciclo', TAREFA:'Tarefa S&OP', STOCK:'Encomen
 const labels = { ...manual, ...automatic };
 const routes = { CICLO:'ciclos', STOCK:'stocks', LOTE:'lote', PREVISAO:'previsao', CENARIO:'revisao', DECISAO:'revisao', PLANO:'plano', AVALIACAO:'avaliacao' };
 const option = ([key,label]) => `<option value="${key}">${label}</option>`;
-const pad = n => String(n).padStart(2,'0');
 const iso = date => date.toISOString().slice(0,10);
-const format = (day, options) => new Date(day + 'T12:00:00Z').toLocaleDateString('pt-PT',{timeZone:'UTC',...options});
+const formats = new Map();
+const format = (day, options) => {
+  const key = JSON.stringify(options);
+  if (!formats.has(key)) formats.set(key, new Intl.DateTimeFormat('pt-PT',{timeZone:'UTC',...options}));
+  return formats.get(key).format(new Date(day + 'T12:00:00Z'));
+};
 const readable = day => format(day,{day:'numeric',month:'long',weekday:'long'});
 const compact = day => format(day,{day:'numeric',month:'short'});
 const fold = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');

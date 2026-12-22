@@ -1,13 +1,12 @@
 /* O movimento dos painéis, do cursor e do menu acompanha as interações em JS. */
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}
 @keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes turn{to{transform:rotate(1turn)}}
 @keyframes dim{from{opacity:0}}
 .nav-toggle[aria-expanded=true] span:first-child{transform:translateY(3px) rotate(45deg)}
 .nav-toggle[aria-expanded=true] span:last-child{transform:translateY(-3px) rotate(-45deg)}
 @media(prefers-reduced-motion:no-preference){
   :root{--ease:cubic-bezier(.22,.75,.22,1)}
-  :is(.btn,.close,.nav-toggle,.theme-toggle,.notice-dismiss,.nav-toggle span,.nav-link:before,.route-arrow,.month-band,.monthly td,.monthly th){
+  :is(.btn,.close,.nav-toggle,.theme-toggle,.notice-dismiss,.nav-toggle span,.nav-link:before,.month-band,.monthly td,.monthly th){
     transition:background-color .16s,color .15s,border-color .15s,transform .2s var(--ease)
   }
   :is(.btn,.nav-toggle,.close):not(:disabled):active{transform:scale(.97);transition-duration:70ms}
@@ -20,7 +19,6 @@
   dialog[open]::backdrop{animation:dim .16s ease-out}
   #account-password-form[inert]{animation:dim .14s ease-out reverse both}
   .profile-security:has(form[inert]) .profile-password-start{animation:dim .1s ease-out .12s backwards}
-  .spinner{animation:turn .85s linear infinite}
   @media(hover:hover){
     .product-card-image img{transition:transform .32s var(--ease)}
     .product-card:hover img{transform:scale(1.025)}

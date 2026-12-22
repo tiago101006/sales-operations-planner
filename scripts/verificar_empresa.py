@@ -156,9 +156,9 @@ def verify_company(sql, base, accounts, report):
 
     # A troca de dados usa FOREIGN_KEY_CHECKS=0; validar cada FK incluindo compostas.
     foreign_keys = defaultdict(list)
-    for table, constraint, column, target, target_column, position in rows(
+    for table, constraint, column, target, target_column in rows(
             "SELECT TABLE_NAME,CONSTRAINT_NAME,COLUMN_NAME,REFERENCED_TABLE_NAME,"
-            "REFERENCED_COLUMN_NAME,ORDINAL_POSITION FROM information_schema.KEY_COLUMN_USAGE "
+            "REFERENCED_COLUMN_NAME FROM information_schema.KEY_COLUMN_USAGE "
             "WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL "
             "ORDER BY TABLE_NAME,CONSTRAINT_NAME,ORDINAL_POSITION"):
         if not all(re.fullmatch(r'[A-Za-z0-9_]+', identifier)

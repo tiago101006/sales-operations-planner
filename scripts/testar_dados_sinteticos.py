@@ -1,7 +1,6 @@
 """Valida agregação diária, repetibilidade, importações reais e previsões isoladas."""
 import csv
 from datetime import datetime, timezone
-import io
 import json
 from pathlib import Path
 import tempfile

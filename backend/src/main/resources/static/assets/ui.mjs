@@ -19,8 +19,10 @@ export const factorValue = value => {
   return integer + '.' + fraction.replace(/0+$/, '').padEnd(2, '0');
 };
 export const revisionCaption = revision => `Revisão #${revision.id} · ${revision.numero}.ª versão`;
-export const date = value => value ? new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Indisponível';
-export const month = value => value ? new Intl.DateTimeFormat('pt-PT', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + '-01T00:00:00Z')) : 'Indisponível';
+const dateFormat = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium', timeStyle: 'short' });
+export const date = value => value ? dateFormat.format(new Date(value)) : 'Indisponível';
+const monthFormat = new Intl.DateTimeFormat('pt-PT', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const month = value => value ? monthFormat.format(new Date(value + '-01T00:00:00Z')) : 'Indisponível';
 const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 export const monthName = value => monthNames[Number(value.slice(5, 7)) - 1];
 export function monthRange(from, to) {
@@ -84,13 +86,13 @@ export function initials(name) {
 
 export function memberAvatar(user, { prominent = false } = {}) {
   const size = prominent ? 144 : 32;
-  const photo = user.temFoto ? `<img src="/api/v1/utilizadores/${esc(encodeURIComponent(user.id))}/foto" alt="" width="${size}" height="${size}" loading="${prominent ? 'eager' : 'lazy'}">` : '';
+  const photo = user.temFoto ? `<img decoding="async" src="/api/v1/utilizadores/${esc(encodeURIComponent(user.id))}/foto" alt="" width="${size}" height="${size}" loading="${prominent ? 'eager' : 'lazy'}">` : '';
   return `<span class="inline-photo member-avatar${prominent ? ' member-portrait' : ''}" data-inline-photo aria-hidden="true"><span>${esc(initials(user.nome))}</span>${photo}</span>`;
 }
 
 export function productThumbnail(product, { current = false, gallery = false } = {}) {
   const size = gallery ? 256 : 36;
-  const photo = product?.temFoto ? `<img src="/api/v1/produtos/${esc(encodeURIComponent(product.id))}/foto" alt="${current ? 'Foto atual do produto' : ''}" width="${size}" height="${size}" ${current ? '' : 'loading="lazy"'}>` : '';
+  const photo = product?.temFoto ? `<img decoding="async" src="/api/v1/produtos/${esc(encodeURIComponent(product.id))}/foto" alt="${current ? 'Foto atual do produto' : ''}" width="${size}" height="${size}" ${current ? '' : 'loading="lazy"'}>` : '';
   const fallback = gallery ? `<span class="catalogue-photo-placeholder">${icon('box', 28)}<span>Sem foto</span></span>` : icon('box', 18);
   return `<span class="inline-photo product-thumbnail" data-inline-photo ${current || gallery ? '' : 'aria-hidden="true"'}>${fallback}${photo}</span>`;
 }
@@ -164,7 +166,6 @@ export const panel = (title, subtitle, content, actions = '', beforeFilters = ''
   }
   return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2>${context ? `<p class="panel-caption">${subtitle}</p>` : ''}</div><div class="actions">${actions}</div>${help ? helpButton('Sobre esta secção: ' + title, subtitle) : ''}</div>${beforeFilters}${filters.join('')}${content}</section>`;
 };
-export const metric = (name, value, note, tone = '') => `<article class="metric ${tone}"><p>${esc(name)}</p><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`;
 const tableSearch = search => {
   if (!search) return '';
   const { key, values, months } = search;

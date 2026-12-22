@@ -147,12 +147,10 @@ tbody tr:last-child>td{border-bottom-color:var(--rule)}
 @media(hover:hover){.table-wrap tbody tr:hover{background:var(--hover)}}
 .pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0;font-size:13px;color:var(--muted)}
 .pagination>div{display:flex;gap:8px}
-.empty,.initial,.loading{display:grid;justify-items:center;align-content:center;gap:9px;text-align:center;padding:46px 16px;color:var(--muted);min-height:180px}
+.empty,.initial{display:grid;justify-items:center;align-content:center;gap:9px;text-align:center;padding:46px 16px;color:var(--muted);min-height:180px}
 .empty{background:var(--wash);border-radius:6px}
 .empty h3{margin-top:6px}.empty p{max-width:55ch}
 .initial{min-height:100vh}
-.spinner{display:inline-block;width:19px;height:19px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;flex:none;vertical-align:middle}
-button .spinner{width:15px;height:15px}
 dialog{padding:0;width:min(620px,94vw);max-width:96vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:12px;color:var(--text);background:var(--paper);box-shadow:0 24px 80px rgb(var(--shadow) / .26)}
 dialog::backdrop{background:rgb(var(--shadow) / .55)}
 body:has(dialog[open]){overflow:hidden}
@@ -299,3 +297,22 @@ th[aria-sort=ascending] .column-sort::after{transform:translateY(2px) rotate(225
 @media print{.scroll-guide{display:none}}
 
 p a[href]:not(.btn),.seg-controls span a{text-decoration:underline;text-underline-offset:.18em}
+
+/* Evita mostrar a animação em mudanças de página quase instantâneas. */
+.page-loading { padding-block: 36px; }
+.page-loading > div { display:grid; gap:16px; }
+.page-loading i {
+  display:block;
+  height:44px;
+  border-radius:8px;
+  background:linear-gradient(100deg,var(--wash) 32%,var(--line) 50%,var(--wash) 68%);
+  background-size:240% 100%;
+}
+.page-loading i:first-child { width:min(340px,65%); margin-bottom:16px; }
+.page-loading i:nth-child(2) { height:92px; }
+@media (prefers-reduced-motion:no-preference) {
+  .page-loading > div { animation:loading-appear .16s .14s backwards; }
+  .page-loading i { animation:loading-sweep 1.8s linear infinite; }
+}
+@keyframes loading-appear { from {opacity:0} }
+@keyframes loading-sweep { to {background-position:-240% 0} }

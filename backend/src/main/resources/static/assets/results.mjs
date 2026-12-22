@@ -2,7 +2,7 @@ import { buildAlerts } from './alerts.mjs';
 import { monthChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { periodMetrics } from './period-metrics.mjs';
-import { pdfButton, termHelp, summaryNumber, summaryPercent, esc, quantity as q, month, monthName, monthRange, button, icon, empty } from './ui.mjs';
+import { pdfButton, termHelp, summaryNumber, summaryPercent, esc, quantity as q, monthName, monthRange, button, icon, empty } from './ui.mjs';
 
 const formatPct = n => new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(n) + '%';
 const fixed = n => q(n?.toFixed(4));

@@ -44,21 +44,19 @@
 .heading-reference,.heading-context{margin-top:7px;color:var(--muted);font-size:14px}
 .back{display:inline-block;margin-top:24px;font-size:14px;font-weight:600}
 .back+.page-heading{padding-top:14px}
-.content>:is(.info,.loading):first-child{margin-top:25px}
-.content>:is(.panel,.secondary-details,.metrics,.info,.detail-meta,.toolbar)+:is(.panel,.metrics,.info,.secondary-details,.timeline),
-.overview-columns .panel+.panel,.overview-disclosure,.comparison,.subheading,.workbench>.panel{margin-top:28px}
-.detail-meta,.work-summary,.metrics{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));padding:20px 0 24px}
+.content>.info:first-child{margin-top:25px}
+.content>:is(.panel,.secondary-details,.info,.detail-meta,.toolbar)+:is(.panel,.info,.secondary-details,.timeline),
+.overview-columns .panel+.panel,.overview-disclosure,.comparison,.workbench>.panel{margin-top:28px}
+.detail-meta,.work-summary{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));padding:20px 0 24px}
 .detail-meta{border-bottom:1px solid var(--line)}
 .content>.panel:has(>.lot-technical)+:is(.panel,.info){margin-top:0}
 .lot-technical .lot-checksum{padding-bottom:18px}
-.detail-meta small,.work-summary span,.metric>p,.subheading{color:var(--muted);font-size:14px;font-weight:560}
+.detail-meta small,.work-summary span{color:var(--muted);font-size:14px;font-weight:560}
 .detail-meta p{margin-top:6px;overflow-wrap:anywhere;font-weight:600}
-.work-summary,.metrics{border-block:1px solid var(--rule)}
-.metrics>.metric+.metric,.work-summary>div+div{padding-left:22px;border-left:1px solid var(--line)}
-.metric strong,.work-summary strong{display:block;color:var(--ink);font:500 32px/1.1 var(--heading);letter-spacing:-.03em;margin:8px 0 3px;overflow-wrap:anywhere}
-.metric.highlight strong{color:var(--green)}
-.metric.compact strong{font-size:24px}
-.subheading{margin-bottom:10px}.timeline{display:grid;gap:10px}
+.work-summary{border-block:1px solid var(--rule)}
+.work-summary>div+div{padding-left:22px;border-left:1px solid var(--line)}
+.work-summary strong{display:block;color:var(--ink);font:500 32px/1.1 var(--heading);letter-spacing:-.03em;margin:8px 0 3px;overflow-wrap:anywhere}
+.timeline{display:grid;gap:10px}
 .event{padding:16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .event p{margin-top:6px}.compare-control{padding:13px 0}.comparison{min-width:0}
 .scenario-source{display:grid;grid-template-columns:minmax(0,400px) max-content;align-items:end;gap:12px;margin-bottom:18px}
@@ -87,8 +85,8 @@
 }
 @media(max-width:800px){
   .page-heading{padding:25px 0 20px;gap:14px}
-  .metrics,.work-summary,.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-  .metrics>.metric+.metric,.work-summary>div+div{padding-left:0;border-left:none}
+  .work-summary,.detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .work-summary>div+div{padding-left:0;border-left:none}
   .content{padding-bottom:24px}.app-footer span:last-child{text-align:right}
 }
 @media(max-width:380px){.account{gap:0}.account .btn.icon-button,.nav-toggle{width:35px}.brand{font-size:20px}.nav-link{font-size:12px}}

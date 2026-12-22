@@ -122,3 +122,11 @@ Essas medições exigem participantes reais; os resultados automáticos não as 
 Referências do mecanismo de medição:
 [Performance.now](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now)
 e [execução de JavaScript no navegador com Playwright](https://playwright.dev/docs/evaluating).
+
+## Verificações de desempenho da interface
+
+O comando `npm test` em `frontend-tests` inclui ensaios com 500 e 2 000 produtos, com 12 meses por produto. Os testes usam respostas simuladas para confirmar a ordem das linhas, o limite de três páginas em simultâneo e a seleção do último produto. Verificam também a recuperação após falhas e a separação entre sessões. O teste de navegador em `scripts/testar_interface.py` verifica o carregamento inicial, o indicador de espera e a paginação de um catálogo simulado com 2 000 produtos. Estas verificações fazem parte da execução normal do GitHub Actions.
+
+A aplicação pede sempre ao servidor a primeira página de linhas de cada plano publicado. Pode reutilizar as restantes durante 60 segundos se a primeira página e a dimensão coincidirem. Guarda apenas um plano com até 30 000 linhas em memória no separador atual. As gravações, as recusas de acesso e a saída da conta invalidam estes dados. As revisões editáveis não usam esta cache.
+
+O ensaio com a aplicação e a base de dados temporárias descrito acima mede o tempo de gravação. Os testes com dados simulados não medem a capacidade do servidor nem o número de utilizadores em simultâneo.

@@ -24,7 +24,7 @@
 .cycle-row .actions{justify-content:flex-end}
 .cycle-number{border:1px solid var(--line);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:13px;font-weight:600}
 .cycle-row h3{font:650 16px/1.35 'DM Sans',sans-serif;letter-spacing:normal;margin:0}
-.cycle-row small,.cycle-row p,.cycle-empty p,.cycles dialog small{display:block;color:var(--muted);margin:4px 0 0;font-size:14px}
+.cycle-row small,.cycle-row p,.cycles dialog small{display:block;color:var(--muted);margin:4px 0 0;font-size:14px}
 .cycle-state{background:var(--wash);color:var(--muted);padding:4px 10px;border-radius:5px;font-weight:650;font-size:13px;justify-self:start}
 .is-done :is(.cycle-number,.cycle-state){background:var(--positive);color:var(--good);border-color:transparent}
 .cycle-state.started{background:var(--tint);color:var(--green)}

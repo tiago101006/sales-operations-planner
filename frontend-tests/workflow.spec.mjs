@@ -1942,3 +1942,41 @@ test('acessibilidade no início de sessão, navegação e criação de produtos'
   await page.keyboard.press('Escape');
   await expect(create).toBeFocused();
 });
+
+test('catálogo com 2 000 produtos carrega apenas a página visível', async ({page}) => {
+  const modules = new Set();
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('.mjs')) modules.add(path);
+  });
+  await page.goto('/');
+  await expect(page.locator('#login-form')).toBeVisible();
+  expect(modules.has('/assets/views.mjs')).toBe(false);
+  await login(page,'admin@ui.test');
+  await expect(page.locator('#conteudo h1')).toBeVisible();
+  expect(modules.has('/assets/calendar.mjs')).toBe(false);
+  const pages = [];
+  let release;
+  const ready = new Promise(resolve => { release = resolve; });
+  await page.route('**/api/v1/produtos?*',async route=>{
+    const params = new URL(route.request().url()).searchParams;
+    const size = Number(params.get('size')), index = Number(params.get('page'));
+    pages.push(index);
+    await ready;
+    const items = Array.from({length:size}, (_,i)=>{
+      const id = String(index*size+i+1);
+      return {id,codigo:'PERF-'+id,nome:'Artigo '+id,unidade:'un',ativo:true};
+    });
+    await route.fulfill({json:{items,page:index,size,totalPages:Math.ceil(2000/size),totalElements:2000}});
+  });
+  await openSection(page,'produtos');
+  try { await expect(page.locator('.page-loading')).toBeVisible(); }
+  finally { release(); }
+  await expect(page.locator('.photo-cell')).not.toHaveCount(0);
+  const size = await page.locator('.photo-cell').count();
+  expect(size).toBeLessThanOrEqual(100);
+  await page.locator('[data-action=page][data-key=products]:enabled').last().click();
+  await expect(page.locator('.photo-cell strong').first()).toHaveText('PERF-'+(size+1));
+  await expect(page.locator('.photo-cell')).toHaveCount(size);
+  expect(pages).toEqual([0,1]);
+});

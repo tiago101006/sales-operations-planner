@@ -1,5 +1,4 @@
 """Importa os dados sintéticos pela API local; pede credenciais sem as guardar."""
-import csv
 import getpass
 import hashlib
 import http.cookiejar

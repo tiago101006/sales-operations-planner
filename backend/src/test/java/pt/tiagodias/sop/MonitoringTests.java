@@ -2,7 +2,6 @@ package pt.tiagodias.sop;
 
 import java.net.*;
 import java.net.http.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;

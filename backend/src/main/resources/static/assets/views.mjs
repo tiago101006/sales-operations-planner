@@ -1,23 +1,18 @@
 import { tableSize } from './table-preferences.mjs';
 import { autoDraft } from './drafts.mjs';
-import { segmentation } from './segmentation.mjs';
 import { nextLink } from './ui.mjs';
 import { cycleView, cycleSummary } from './cycles.mjs';
-import { activityView } from './activity.mjs';
 import { executivePanel, selectOverviewPlan } from './executive.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from './bulk.mjs';
 import { financeView } from './finance.mjs';
 import { stockView, stockAlerts } from './stocks.mjs';
 import { capacityView } from './capacity.mjs';
-import { quality } from './quality.mjs';
-import { calendar } from './calendar.mjs';
-import { simulator } from './simulator.mjs';
 import { alertCenter } from './alerts.mjs';
 import { modelPanel } from './model-comparison.mjs';
 import { lineChart } from './monthly-chart.mjs';
 import { createChartControls } from './chart-controls.mjs';
 import { resultSummary } from './results.mjs';
-import { pdfButton, termHelp, summaryNumber, esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, metric, pager, empty, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
+import { pdfButton, termHelp, summaryNumber, esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, pager, empty, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
 import { renderInsightContent } from './insight.mjs';
 
 const rowAction = (text, action, id) => b(text, action, `data-id="${esc(id)}"`, 'small');
@@ -320,8 +315,8 @@ export function createViews(ctx) {
       panel('Execuções de previsão', 'Abre uma previsão para consultar o histórico e os parâmetros usados.', table(['Execução', 'Método', 'Último mês de treino', 'Horizonte', 'Produtos previstos', 'Estado', ''], data.items.map(e => [`<strong>#${esc(e.id)}</strong><small>Lote #${esc(e.loteHistoricoId)} · ${esc(e.tipoSerie)}</small>`, esc(label(e.metodo)), esc(month(e.ultimoPeriodoTreino)), esc(e.horizonteMeses) + ' meses', esc(e.produtosPrevistos), badge(e.estado), `<a class="btn small" href="#/previsao/${esc(e.id)}">Consultar</a>`])) + pager(data, 'forecasts'));
   }
   async function forecast(id, params) {
-    const [e, lines, diagnostics] = await Promise.all([api.get(`/execucoes-previsao/${id}`), detailLines('forecastLines', `/execucoes-previsao/${id}/linhas`, params), page('diagnostics', `/execucoes-previsao/${id}/diagnosticos`)]);
-    const chartRows = await api.all(`/execucoes-previsao/${id}/linhas`);
+    const [e, lines, diagnostics, chartRows] = await Promise.all([api.get(`/execucoes-previsao/${id}`), detailLines('forecastLines', `/execucoes-previsao/${id}/linhas`, params), page('diagnostics', `/execucoes-previsao/${id}/diagnosticos`),
+      api.all(`/execucoes-previsao/${id}/linhas`)]);
     return back('previsoes', 'Previsões') + heading('Previsão #' + esc(id), esc(label(e.metodo)) + ' · ' + e.horizonteMeses + (e.horizonteMeses === 1 ? ' mês' : ' meses'), '', badge(e.estado) + (chartRows.length ? pdfButton('execucoes-previsao',id) : '') + `<a class="btn primary" href="#/cenarios?execucaoId=${esc(id)}">Explorar cenários ${icon('arrow', 16)}</a>`) +
       panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ...(e.parametros?.produtoId ? [['Produto', esc(chartRows[0]?.produto || diagnostics.items[0]?.produto || '#' + e.parametros.produtoId)]] : []), ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
       charts.render('forecast-' + id, chartRows, ({ first, points, control }) =>
@@ -349,7 +344,8 @@ export function createViews(ctx) {
     return { html, context: { modelComparison: { test: t, groups: comparison.items, selected } } };
   }
 
-  function simulatePlan(id) {
+  async function simulatePlan(id) {
+    const { simulator } = await import('./simulator.mjs');
     return simulator(api, id, writer(), back('cenarios', 'Cenários') + heading('', 'Simulador de cenários', ''), ctx);
   }
   async function scenarios(params) {
@@ -399,13 +395,17 @@ export function createViews(ctx) {
       panel('Histórico de revisões', '', table(['Revisão', 'Fator', 'Estado', 'Ajustes locais', 'Criada', ''], revisions.items.map(r => [`<strong>Revisão #${esc(r.id)}</strong><small>${r.numero}.ª versão deste cenário</small>`, q(factorValue(r.fator)), badge(r.estado), esc(r.totalAjustesLocais), esc(date(r.criadoEm)), `<a class="btn small" href="#/revisao/${esc(r.id)}">Abrir</a>`])) + pager(revisions, 'revisions'));
   }
   async function revision(id) {
-    const [r, lines, adjustments, events] = await Promise.all([api.get(`/revisoes/${id}`), page('revisionLines', `/revisoes/${id}/linhas`), api.all(`/revisoes/${id}/ajustes?incluirHerdados=true`), page('events', `/revisoes/${id}/eventos`)]);
-    const c = await api.get(`/cenarios/${r.cenarioId}`);
-    const audit = await page('audit', `/revisoes/${id}/ajustes?incluirHerdados=true`);
+    const path = `/revisoes/${id}`;
+    const review = api.get(path);
+    const [r, lines, adjustments, events, c, audit, chartRows] = await Promise.all([
+      review, page('revisionLines', path + '/linhas'),
+      api.all(path + '/ajustes?incluirHerdados=true'), page('events', path + '/eventos'),
+      review.then(item => api.get('/cenarios/' + item.cenarioId)),
+      page('audit', path + '/ajustes?incluirHerdados=true'), api.all(path + '/linhas')
+    ]);
     const canDecide = ctx.approver() && independent(state.user, r, adjustments);
     const actions = pdfButton('revisoes',id) + (writer() ? b('Novo cenário', 'dialog', `data-kind="scenario" data-execution="${esc(r.execucaoId)}"`) + b('Criar nova revisão', 'dialog', 'data-kind="copy" title="Guardar outra versão deste mesmo cenário"') : '') + (writer() && r.estado === 'RASCUNHO' ? b('Enviar para aprovação', 'dialog', 'data-kind="submit"', 'primary') : '') +
       (canDecide && r.estado === 'EM_REVISAO' ? b('Devolver', 'dialog', 'data-kind="return"', 'danger') + b('Aprovar e publicar', 'dialog', 'data-kind="approve"', 'primary') : '');
-    const chartRows = await api.all(`/revisoes/${id}/linhas`);
     let note = writer() && r.estado !== 'RASCUNHO' ? info('Para alterar as quantidades, cria uma nova revisão.') : '';
     if (ctx.approver() && !canDecide && r.estado === 'EM_REVISAO') note += info('Outro aprovador terá de decidir porque criaste a revisão ou fizeste ajustes que ela inclui.', true);
     const editable=writer() && r.estado==='RASCUNHO' && lines.items.length>0;
@@ -564,5 +564,18 @@ export function createViews(ctx) {
       </details>`;
   }
 
-  return { abcxyz: (id,params)=>segmentation(ctx,heading,id,params), ciclos: id => cycleView(ctx,heading,id), atividade: () => activityView(ctx,heading), visao: overview, produtos: products, importacoes: imports, qualidade: (id, params) => quality(ctx,id,params,heading,charts), lote: lot, previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan, cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan, financeiro: id=>financeView(ctx,id,heading), stocks: (id,params)=>stockView(ctx,id,params,heading), capacidade: id => capacityView(ctx,id,heading), monitorizacao: monitoring, calendario: (id, params) => calendar(ctx, id, params, heading), alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team };
+  return {
+    visao: overview, produtos: products, importacoes: imports, lote: lot,
+    previsoes: forecasts, previsao: forecast, backtests, backtest, simulador: simulatePlan,
+    cenarios: scenarios, cenario: scenario, revisao: revision, planos: plans, plano: plan,
+    financeiro: id => financeView(ctx,id,heading),
+    stocks: (id,params) => stockView(ctx,id,params,heading),
+    capacidade: id => capacityView(ctx,id,heading),
+    ciclos: id => cycleView(ctx,heading,id),
+    abcxyz: (id,params) => import('./segmentation.mjs').then(m => m.segmentation(ctx,heading,id,params)),
+    atividade: () => import('./activity.mjs').then(m => m.activityView(ctx,heading)),
+    qualidade: (id,params) => import('./quality.mjs').then(m => m.quality(ctx,id,params,heading,charts)),
+    calendario: (id,params) => import('./calendar.mjs').then(m => m.calendar(ctx,id,params,heading)),
+    monitorizacao: monitoring, alertas: alerts, avaliacao: assessment, analise: intelligentAnalysis, equipa: team
+  };
 }

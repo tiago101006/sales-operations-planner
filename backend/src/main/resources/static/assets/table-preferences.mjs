@@ -84,6 +84,9 @@ function readFilters(form,key,order){
 
 function displayColumns(table,layout){
   if(!table)return;
+  // A primeira apresentação já segue a ordem original.
+  if (!layout.hidden.length && layout.sequence.every((value,i)=>value===i)
+      && !table.querySelector('th[hidden],td[hidden]')) return;
   for(const row of table.rows){
     const cells=[...row.cells];
     if(cells.length!==layout.sequence.length)continue;

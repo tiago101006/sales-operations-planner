@@ -46,7 +46,7 @@ export function installPickers() {
     const list = native ? createList(field) : document.getElementById(field.getAttribute('aria-controls'));
     const options = [...list.querySelectorAll('[role=option]:not([aria-disabled=true])')];
     let index = options.findIndex(item => item.matches('[aria-selected=true]'));
-    let query = '', lastKey = 0;
+    let query = '', lastKey = 0, searchLabels;
     const controller = new AbortController();
     const {signal} = controller;
     const update = () => position(field,list);
@@ -89,7 +89,8 @@ export function installPickers() {
       const now = performance.now();
       query = (now - lastKey < 800 ? query : '') + normalize(key);
       lastKey = now;
-      const match = options.findIndex(item => normalize(item.textContent.trim()).startsWith(query));
+      searchLabels ??= options.map(item => normalize(item.textContent.trim()));
+      const match = searchLabels.findIndex(text => text.startsWith(query));
       if (match >= 0) highlight(match);
     }
 
