@@ -36,6 +36,25 @@ Uma conta pode ter vários papéis. Ser administrador, por si só, não permite 
 O aprovador não pode decidir uma revisão criada por si nem uma que conserve ajustes
 seus. O backend verifica estas condições mesmo que o endereço seja aberto diretamente.
 
+## Atalhos de teclado
+
+Prime **?** ou abre **Atalhos de teclado** no menu do perfil. A lista adapta-se às tuas permissões. No macOS, usa **⌘** em vez de **Ctrl**.
+
+| Teclas | Ação |
+|---|---|
+| Ctrl + K | Abrir a pesquisa global |
+| / | Focar o primeiro campo de pesquisa visível da página |
+| N | Iniciar a criação de um registo, quando disponível |
+| Ctrl + S | Guardar num editor compatível, como o de produtos, capacidade, stocks ou orçamento |
+| Ctrl + Enter | Confirmar um formulário compatível, com as mesmas validações do botão |
+| Esc | Fechar a janela ou o menu aberto |
+
+Para mudar de página, prime **G**, solta a tecla e escolhe **V** para a Visão geral, **P** para Produtos, **I** para Importações, **C** para Cenários ou **A** para Alertas. Uma faixa mostra os destinos disponíveis. Se deixares a faixa desaparecer, volta a premir **G**.
+
+Enquanto escreves, as teclas isoladas e as sequências de navegação ficam suspensas. A confirmação rápida não permite eliminar nem arquivar registos, aprovar planos ou alterar palavras-passe.
+
+Em **A minha conta > Preferências**, podes desativar os atalhos. A escolha fica guardada na conta. O Escape e o acesso pelo menu do perfil continuam disponíveis.
+
 ## Recuperar alterações em rascunho
 
 Ao editar um orçamento, a capacidade, o stock ou uma simulação, a NexoPlan guarda um rascunho neste navegador após uma breve pausa. Também podes recuperar cenários, revisões, ajustes, a ordem de trabalhos, notas, decisões e tarefas de reuniões. As alterações em grupo aos preços e tempos entram no rascunho depois de as aplicares à seleção.

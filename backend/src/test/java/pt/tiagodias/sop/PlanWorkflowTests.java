@@ -430,6 +430,18 @@ class PlanWorkflowTests {
     }
 
     @Test
+    void keyboardPreferenceIsPrivateAndEnabledByDefault() throws Exception {
+        String path="/api/v1/preferencias/teclado";
+        assertThat(consumer.get(path).get("ativos").asBoolean()).isTrue();
+        response(consumer.request("PUT",path,Map.of("ativos",false),false),403);
+        response(consumer.request("PUT",path,Map.of("ativos",false),true),200);
+        assertThat(consumer.get(path).get("ativos").asBoolean()).isFalse();
+        assertThat(admin.get(path).get("ativos").asBoolean()).isTrue();
+        response(consumer.request("PUT",path,Map.of(),true),422);
+        response(consumer.request("PUT",path,Map.of("ativos",true),true),200);
+    }
+
+    @Test
     void tablePreferencesArePrivateAndValidated() throws Exception {
         String path="/api/v1/preferencias/tabelas";
         var filter=Map.of("nome","Arroz","busca","arroz","desde","","ate","","estado","ativo","ordem","-codigo");

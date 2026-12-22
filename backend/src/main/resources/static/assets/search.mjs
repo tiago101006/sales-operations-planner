@@ -252,7 +252,8 @@ export function mountSearch(trigger, { api, pages, prepare, open }) {
     if (dialog.open && event.newState === 'open' && event.target !== dialog && event.target.matches('dialog')) close();
   },{capture:true,signal});
   document.addEventListener('keydown',event => {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.isComposing ||
+    if (!trigger.hasAttribute('aria-keyshortcuts') || event.defaultPrevented ||
+        !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.isComposing ||
         event.key.toLowerCase() !== 'k') return;
     event.preventDefault();
     if (!event.repeat) show();

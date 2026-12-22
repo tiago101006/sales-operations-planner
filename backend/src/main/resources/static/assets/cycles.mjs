@@ -188,6 +188,7 @@ export async function cycleView(ctx,heading,id) {
             <button type="submit" class="btn primary">${key==='create'?'Criar ciclo':key==='close'?'Encerrar ciclo':'Guardar'}</button></div>`);
           form.querySelector('.form-actions button').onclick=()=>dialog.close();
           if(key==='links') mountOrigins(form,c,opts);
+          if(key!=='close') form.dataset.keySave='';
         } catch(e) {form.querySelector('.form-grid').textContent='';error.textContent=e.message;return;}
         form.onsubmit=async e=>{
           e.preventDefault();e.stopPropagation();

@@ -8,6 +8,7 @@ import { esc, date, month, quantity as q, factorValue, revisionCaption, label, b
 import { forecastPreset, modelDetail } from './model-comparison.mjs';
 import { inboxButton, mountInbox } from './notifications.mjs';
 import { searchButton, mountSearch } from './search.mjs';
+import { mountShortcuts } from './shortcuts.mjs';
 import { mountGuide } from './guide.mjs';
 import { mountTables } from './table-controls.mjs';
 import { loadTables, personaliseTables, saveSort } from './table-preferences.mjs';
@@ -103,7 +104,7 @@ const writer = () => role(state.user, 'ADMIN', 'PLANEADOR');
 const internal = () => role(state.user, 'ADMIN', 'PLANEADOR', 'COMERCIAL', 'APROVADOR');
 const approver = () => role(state.user, 'APROVADOR');
 let epoch = 0, dialogContext = null, noticeTimer;
-let inbox, search, guide;
+let inbox, search, guide, shortcuts;
 let disposeInsight = () => {};
 let disposeCharts = () => {};
 let activeChartPoint = null, touchedChartPoint = null;
@@ -235,6 +236,7 @@ function showInvitation(invite) {
   modal.querySelector('[name=invitationLink]').focus();
 }
 function logoutView(message = '', loggedIn = false) {
+  shortcuts?.dispose();shortcuts=null;
   guide?.dispose(); guide = null;
   search?.dispose();search = null;
   closeDrafts();
@@ -311,6 +313,7 @@ function shell() {
             <div class="nav-dropdown" id="profile-links">
               <a href="#/conta" data-nav="conta">A minha conta</a>
               <button type="button" data-guide-start>Guia da NexoPlan ${icon('arrow',16)}</button>
+              <button type="button" data-shortcuts aria-haspopup="dialog">Atalhos de teclado <kbd aria-hidden="true">?</kbd></button>
               <a href="#/atividade" data-nav="atividade">Histórico de atividade</a>
               ${role(state.user, 'ADMIN') ? '<a href="#/equipa" data-nav="equipa">Equipa</a>' : ''}
               <button type="button" data-action="logout">Terminar sessão ${icon('logout',16)}</button>
@@ -367,18 +370,21 @@ function shell() {
   }
   guide = mountGuide(root.querySelector('.app-header'),state.user,prepareOverlay);
   search?.dispose();
-  search = mountSearch(root.querySelector('.search-trigger'), {
-    api, pages: routes.filter(([, , , allowed]) => allowed()), prepare:prepareOverlay,
-    async open(path) {
-      const hash = '#/' + path;
-      const user = state.user;
-      if (location.hash !== hash) {
-        if (!await edits.allow() || user !== state.user) return;
-        location.hash = hash;
-      }
-      document.querySelector('#conteudo')?.focus({preventScroll:true});
-      window.scrollTo({top:0,behavior:'instant'});
+  const pages=routes.filter(([, , , allowed]) => allowed());
+  async function openPage(path) {
+    const hash = '#/' + path;
+    const user = state.user;
+    if (location.hash !== hash) {
+      if (!await edits.allow() || user !== state.user) return;
+      location.hash = hash;
     }
+    document.querySelector('#conteudo')?.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  shortcuts?.dispose();
+  shortcuts=mountShortcuts({api,route,pages,prepare:prepareOverlay,go:openPage,notify,writer:writer()});
+  search=mountSearch(root.querySelector('.search-trigger'), {
+    api,pages,prepare:prepareOverlay,open:openPage
   });
 }
 function updateAccountPhoto(hasPhoto) {
@@ -461,7 +467,7 @@ async function render({ pagination, preserveFocus } = {}) {
   document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
   if (!pagination && !preserveFocus) main.innerHTML = '<div class="loading" role="status"><span class="spinner"></span>A carregar os dados…</div>';
   try {
-    await loadTables(state,api,notify);
+    await Promise.all([loadTables(state,api,notify),shortcuts.ready]);
     if(version!==epoch || !state.user)return;
     const chartLink = current.params.has('exato');
     const charts = createChartControls(state, current.params);
@@ -505,6 +511,7 @@ async function render({ pagination, preserveFocus } = {}) {
     personaliseTables(main,{api,state,notify,apply:applyTableFilter,exact:current.params.has('exato'),
       refresh:key=>render({preserveFocus:{trigger:document.activeElement,selector:`[data-preferences="${key}"] [data-custom-table]`}})});
     disposeCharts = charts.mount(main, hideChartTooltip, initTables);
+    shortcuts.refresh();
     if (active === 'conta') mountAccountPage(main, { change: disclosures.change });
     if (current.name === 'analise') {
       const start = state.insightStartId === current.id;

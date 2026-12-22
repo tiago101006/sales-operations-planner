@@ -64,6 +64,11 @@ export function accountPage(user, revision) {
             </form>
           </template>
         </section>
+        <section class="key-settings" aria-labelledby="key-settings-title">
+          <h2 id="key-settings-title">Preferências</h2>
+          <label><input type="checkbox" data-enable-keys disabled>Ativar atalhos de teclado</label>
+          <p class="profile-help">Podes consultar os atalhos no menu do perfil. O Escape continua disponível.</p>
+        </section>
       </div>
     </div>`;
 }

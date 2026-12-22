@@ -991,6 +991,72 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   expect(errors).toEqual([]);
 });
 
+test('atalhos de teclado respeitam a escrita, as permissões e a preferência da conta',async({page})=>{
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  const press=key=>page.keyboard.press(key);
+  const help=page.getByRole('dialog',{name:'Atalhos de teclado'});
+  await expect(page.locator('#conteudo h1')).toBeVisible();
+  await press('?');
+  await expect(help).toBeVisible();
+  await expect(help).toContainText('Importações');
+  await press('Escape');
+  await press('g');await press('p');
+  const search=page.locator('#product-search input[name=q]');
+  await expect(search).toBeVisible();
+  await press('/');
+  await expect(search).toBeFocused();
+  await page.keyboard.type('gn?/gi');
+  await expect(search).toHaveValue('gn?/gi');
+  await search.blur();
+  await press('n');
+  const form=page.locator('#command-form');
+  await expect(form).toBeVisible();
+  // Count valid submissions without creating any catalogue entries.
+  await form.evaluate(el=>{
+    el.dataset.calls='0';
+    el.addEventListener('submit',e=>{
+      e.preventDefault();e.stopPropagation();el.dataset.calls=String(Number(el.dataset.calls)+1);
+    });
+  });
+  await press('Control+s');
+  await expect(form).toHaveAttribute('data-calls','0');
+  await form.locator('[name=codigo]').fill('TECLAS');
+  await form.locator('[name=nome]').fill('Teste');
+  await form.locator('[name=unidade]').fill('un');
+  await press('Control+s');
+  await press('Meta+Enter');
+  await expect(form).toHaveAttribute('data-calls','2');
+  await press('Escape');
+  await expect(form).toHaveCount(0);
+  await page.goto('/#/conta');
+  const toggle=page.locator('[data-enable-keys]');
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await expect(toggle).toBeEnabled();
+  await page.reload();
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
+  await press('?');
+  await expect(help).toBeHidden();
+  await profileButton(page).click();
+  await page.locator('[data-shortcuts]').click();
+  await expect(help).toContainText('desativados');
+  await press('Escape');
+  await toggle.check();
+  await expect(toggle).toBeEnabled();
+  await logout(page);
+  await login(page,'consumer@ui.test');
+  await expect(page.locator('#conteudo h1')).toBeVisible();
+  await press('?');
+  await expect(help).toBeVisible();
+  await expect(help).not.toContainText('Importações');
+  await expect(help).not.toContainText('Cenários');
+  await press('Escape');
+  await press('g');await press('i');
+  await expect(page).toHaveURL(/#\/visao$/);
+});
+
 test('um consumidor consulta a conta, gere a foto e altera a palavra-passe', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

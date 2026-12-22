@@ -14,10 +14,13 @@
 .table-size button{border-radius:5px;width:46px;height:34px;font-weight:600}
 .table-size button[aria-pressed=true]{background:var(--green);color:var(--paper)}
 .table-editor .layout-choice{min-width:0;overflow-wrap:anywhere}
-.filter-editor{padding:16px 24px 24px}
-.filter-editor input{margin-top:6px}
-.filter-editor [role=status]{font-size:14px;color:var(--muted)}
-.filter-editor .primary{display:flex;margin-left:auto}
+.filter-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 22px 22px;overflow:auto}
+.filter-editor label{display:grid;gap:8px;font-size:14px;font-weight:600}
+.filter-editor input{font-weight:400}
+.filter-editor [role=status]{margin:-8px 0 0;font-size:14px;color:var(--muted)}
+.filter-editor [role=status]:empty{display:none}
+.filter-editor .primary{justify-self:end}
+@media(max-width:520px){.filter-editor{padding:12px 14px 16px}.filter-editor .primary{justify-self:stretch}}
 @media(max-width:600px){
  .table-size{margin-inline:14px}
  .table-preferences{justify-content:flex-start;gap:6px}
