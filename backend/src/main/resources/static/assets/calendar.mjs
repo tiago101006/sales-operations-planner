@@ -1,3 +1,4 @@
+import { formDraft } from './drafts.mjs';
 import { meetingFields, prepareEditor, meetingHistory, meetingView } from './meetings.mjs';
 import { stockEvents } from './stocks.mjs';
 import { esc, icon, empty } from './ui.mjs';
@@ -174,7 +175,10 @@ function mount(root,ctx,data,selected,load,showMeetings) {
     finally { busy=false; }
   }
 
-  function edit(item) {
+  let draft;
+  async function edit(item) {
+    draft?.close();
+    busy=true;
     current=item;
     const form=dialog.querySelector('form');
     form.reset();
@@ -186,8 +190,14 @@ function mount(root,ctx,data,selected,load,showMeetings) {
       for (const key of ['titulo','dia','hora','categoria','notas','responsavel']) form.elements[key].value=item[key];
       form.elements.concluido.checked=item.concluido;
     }
-    prepare(item);
-    dialog.showModal();
+    try {
+      await prepare(item);
+      if(!root.isConnected) return;
+      if(!item || item.categoria==='REUNIAO') {
+        draft=formDraft(ctx,form,'agenda/'+(item?.id??'nova'),item?.versao,()=>form.elements.categoria.onchange());
+      } else draft=null;
+      dialog.showModal();
+    } finally {busy=false;}
   }
   async function save(item,values,remove=false) {
     if (busy) return;
@@ -198,7 +208,7 @@ function mount(root,ctx,data,selected,load,showMeetings) {
       const path='/agenda'+(item?'/'+item.id:'')+(remove?'?versao='+item.versao:'');
       await ctx.api.send(path,remove ? null : {...values,versao:item?.versao??0},remove?'DELETE':item?'PUT':'POST');
       if (!root.isConnected) return;
-      if (dialog.open) dialog.close();
+      if (dialog.open) {draft?.clear();dialog.close();}
       ctx.refreshInbox?.();
       search.value=filter.value='';
       if (historyPanel) historyPanel.hidden=true;
@@ -231,6 +241,7 @@ function mount(root,ctx,data,selected,load,showMeetings) {
       save(current,values);
     };
     dialog.oncancel=e=>{ if(busy)e.preventDefault(); };
+    dialog.onclose=()=>{if(!dialog.open) draft?.close();};
   }
   search.oninput=filter.onchange=draw;
   root.addEventListener('click',async e=>{

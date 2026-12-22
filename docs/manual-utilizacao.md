@@ -36,6 +36,17 @@ Uma conta pode ter vários papéis. Ser administrador, por si só, não permite 
 O aprovador não pode decidir uma revisão criada por si nem uma que conserve ajustes
 seus. O backend verifica estas condições mesmo que o endereço seja aberto diretamente.
 
+## Recuperar alterações em rascunho
+
+Ao editar um orçamento, a capacidade, o stock ou uma simulação, a NexoPlan guarda um rascunho neste navegador após uma breve pausa. Também podes recuperar cenários, revisões, ajustes, a ordem de trabalhos, notas, decisões e tarefas de reuniões. As alterações em grupo aos preços e tempos entram no rascunho depois de as aplicares à seleção.
+
+1. Espera pela indicação **Rascunho guardado neste navegador**. Se a gravação falhar, mantém a página aberta até guardares os dados.
+2. Volta a entrar com a mesma conta, no mesmo navegador, e abre o mesmo plano, produto ou formulário. Para um ajuste em grupo, volta à mesma página de produtos e meses.
+3. Escolhe **Recuperar rascunho** para retomar o trabalho ou **Descartar rascunho** para eliminar a cópia local. Se a versão oficial mudou, só podes descartar o rascunho antigo.
+4. Confirma os dados e usa o botão de gravação do formulário para os partilhar. A submissão, a aprovação e a publicação continuam a exigir uma ação explícita.
+
+Os rascunhos expiram ao fim de 14 dias sem alterações. Limpar os dados do site elimina as cópias locais. Em computadores partilhados, usa um perfil de navegador próprio. As palavras-passe, os ficheiros importados e as decisões de aprovação ficam fora da gravação automática.
+
 ## Indicadores executivos na Visão geral
 
 O seletor identifica cada plano pelo número e pelos meses abrangidos. Seleciona a estrela para definir o plano favorito da tua conta. Para o substituir, escolhe outro plano e marca a estrela. Para o remover, volta a selecionar a estrela preenchida.

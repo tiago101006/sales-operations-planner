@@ -1,3 +1,4 @@
+import { closeDrafts, formDraft } from './drafts.mjs';
 import { sectionLinks } from './compact-tables.mjs';
 import { pendingEdits } from './pending-edits.mjs';
 import { installPickers } from './picker.mjs';
@@ -225,6 +226,7 @@ function showInvitation(invite) {
 function logoutView(message = '', loggedIn = false) {
   guide?.dispose(); guide = null;
   search?.dispose();search = null;
+  closeDrafts();
   edits.clear();
   inbox?.dispose();inbox = null;
   disposeTables();
@@ -397,6 +399,7 @@ function setNavigation(open) {
 }
 let disposeTables = () => {};
 async function render({ pagination, preserveFocus } = {}) {
+  closeDrafts();
   edits.clear();
   disposeTables();disposeTables = () => {};
   disposeInsight();disposeInsight = () => {};
@@ -494,6 +497,7 @@ function openDialog() {
   modal.showModal();
 }
 function closeDialog() {
+  dialogContext?.draft?.close();
   if (modal.open) modal.close();modal.innerHTML = '';dialogContext = null;
 }
 function formError(form, error) {
@@ -511,6 +515,17 @@ function formHtml(kind, title, content, submit, context = {}, submitStyle = 'pri
   dialogContext = { kind, ...context };
   modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2><button class="close" type="button" data-action="close-dialog" aria-label="Fechar">×</button></div><form id="command-form" data-kind="${kind}"><div class="form-grid">${content}</div><div class="form-error" role="alert"></div><div class="form-actions">${extraAction}${b('Cancelar', 'close-dialog')}<button class="btn ${submitStyle}" type="submit">${submit}</button></div></form>`;
   modal.querySelectorAll('input[type=datetime-local]').forEach(input => input.dataset.initial = input.value);
+  if (['scenario','copy','adjust'].includes(kind)) {
+    const {execution,revision,cell}=context;
+    const scope=[kind,execution ?? revision.id,cell?.produtoId,cell?.periodo].filter(v=>v!=null).join('/');
+    dialogContext.draft=formDraft({state},modal.querySelector('form'),scope,revision?.versao,()=>{
+      if(kind==='copy') {
+        const enabled=modal.querySelector('[name=recalcular]').checked;
+        modal.querySelector('#new-factor').classList.toggle('display-none',!enabled);
+        modal.querySelector('[name=fator]').disabled=!enabled;
+      }
+    });
+  }
   openDialog();
   modal.querySelector('input:not([type=hidden]),select,textarea,button[type=submit]')?.focus();
 }
@@ -902,6 +917,7 @@ document.addEventListener('submit', async event => {
       notify('Palavra-passe alterada. Volta a entrar com a nova palavra-passe.', 'success');
     } else if (form.id === 'command-form') {
       const result = await command(form, context);
+      context.draft?.clear();
       if (['approve', 'return', 'submit'].includes(context.kind)) inbox?.refresh();
       closeDialog();notify(result.message, 'success');
       if (context.kind === 'pdf') return;
@@ -1244,6 +1260,7 @@ document.addEventListener('change', async event => {
 modal.addEventListener('cancel', event => { if (modal.querySelector('[data-busy]')) event.preventDefault(); });
 modal.addEventListener('close', () => {
   if (modal.open) return;
+  dialogContext?.draft?.close();
   modal.innerHTML = '';dialogContext = null;
   if (dialogTrigger?.isConnected) dialogTrigger.focus({ preventScroll: true });
   dialogTrigger = null;

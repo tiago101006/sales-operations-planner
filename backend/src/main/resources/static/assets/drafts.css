@@ -1,0 +1,26 @@
+.local-draft {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin:12px 0;
+  padding:10px 14px;
+  border-radius:8px;
+  color:var(--green);
+  background:var(--tint);
+  font-size:14px;
+  font-weight:600;
+}
+.local-draft [role=status]{flex:1 1 210px;overflow-wrap:anywhere}
+.local-draft [role=status]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:9px}
+.local-draft.draft-warning{color:var(--ink);background:var(--wash);border-left:3px solid var(--series1)}
+.local-draft[hidden],.local-draft [hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .local-draft{animation:draft-in .18s ease-out}
+  @keyframes draft-in{from{opacity:0;transform:translateY(-3px)}}
+}
+@media screen and (min-width:761px){
+  :is(.capacity,.finance,.stocks,.simulation) > .local-draft{position:sticky;top:8px;z-index:4;box-shadow:0 0 0 3px var(--bg)}
+}
+@media print{.local-draft{display:none}}

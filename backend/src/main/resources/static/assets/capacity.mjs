@@ -1,3 +1,4 @@
+import { autoDraft, hasDraft } from './drafts.mjs';
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import { esc, empty, quantity, month, monthRange, summaryNumber as num, date, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
@@ -160,7 +161,7 @@ export async function capacityView(ctx,id,heading) {
 
 function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   const find=s=>root.querySelector(s);
-  let setup, index=0, dirty=false, busy=false;
+  let setup, index=0, dirty=false, busy=false, local;
   ctx.edits?.watch(()=>dirty || find('[data-name]').value !== current().nome ||
     !!root.querySelector('[data-pending]'));
   root.addEventListener('input',e=>{
@@ -169,7 +170,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   const state=find('[role=status]'), error=find('[role=alert]');
   const view={hidden:new Set()};
   const title=find('[data-title]'), saved=find('[data-saved]'), reference=find('[data-reference]');
-  let other=null, draft=null;
+  let other=null;
   const label=item=>item.nome+' · v'+item.versao+' · '+item.autor+' · '+date(item.atualizadoEm);
   function library() {
     const choices=list.map(s=>[s.id,label(s)]);
@@ -197,9 +198,11 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   saved.onchange=()=>{
     if(!discard()) { saved.value=snapshot.id||''; return; }
     request(async()=>{
-      snapshot=await ctx.api.get(path+'?simulacao='+saved.value);
-      draft=null;
+      const next=await ctx.api.get(path+'?simulacao='+saved.value);
+      local?.close();
+      snapshot=next;
       reset();
+      watchDraft();
     });
   };
   function compare() {
@@ -236,6 +239,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
         title.value=snapshot.nome;
         dirty=true;
         changeCenter(0);
+        local?.change();
         find('[data-history]').open=false;
       } else {
         other=v;
@@ -254,11 +258,19 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     function create(copy) {
       if(copy ? !validate() : !discard()) return;
       const name=copy ? 'Cópia de '+title.value : 'Nova simulação';
-      draft=copy ? structuredClone(setup) : null;
-      snapshot={id:0,nome:name.slice(0,100),versao:0};
+      local?.close();
+      const copied=copy ? structuredClone(setup) : null;
+      snapshot={id:0,nome:'Nova simulação',versao:0};
       reset();
+      watchDraft();
+      if(copied) {
+        title.value=name.slice(0,100);
+        setup=copied;
+        controls();
+      }
       dirty=true;
       message();
+      local?.change();
       title.select();
     }
     find('[data-new]').onclick=()=>create(false);
@@ -266,7 +278,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
   }
   function message() {
     const base=snapshot.configuracao ? 'Versão '+snapshot.versao+' · '+snapshot.autor+' · '+date(snapshot.atualizadoEm)+'.' :
-      dirty || draft ? 'Confirma os tempos de produção e a disponibilidade dos centros.' :
+      dirty ? 'Confirma os tempos de produção e a disponibilidade dos centros.' :
       'Simulação com valores de exemplo. Substitui as 160 horas mensais e o minuto por unidade pelos tempos reais.';
     state.textContent=(dirty && ctx.writer()?'Alterações por guardar. ':'')+base+(ctx.writer()?'':' Apenas podes simular alterações.');
     if (find('[data-save]')) find('[data-save]').disabled=busy || (!dirty && !!snapshot.configuracao);
@@ -373,6 +385,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     if(!confirm(`Alterar ${months.length} mês(es) em ${current().nome}?\n${description}`)) return;
     for(const m of months) current().horas[m]=values.hours;
     dirty=true;
+    local?.change();
     controls();
     return 'Disponibilidade atualizada na simulação.';
   });
@@ -434,7 +447,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     title.value=snapshot.nome;
     resetEditor();
     library();
-    setup=structuredClone(snapshot.configuracao || draft || example(rows));
+    setup=structuredClone(snapshot.configuracao || example(rows));
     index=0;
     dirty=false;
     warn();
@@ -446,6 +459,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     controls();
   }
   function changed() {
+    local?.change();
     dirty=true;
     warn();
     draw();
@@ -475,6 +489,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     if(!field.reportValidity()) return;
     for(const period of periods) current().horas[period]=field.valueAsNumber;
     dirty=true;
+    local?.change();
     controls();
   };
   find('[data-add]').onclick=()=>{
@@ -483,6 +498,7 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     while(setup.centros.some(c=>c.nome==='Centro '+n)) n++;
     setup.centros.push(center(periods,'Centro '+n,0));
     dirty=true;
+    local?.change();
     changeCenter(setup.centros.length-1);
     find('[data-name]').select();
   };
@@ -495,12 +511,13 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     setup.centros.splice(index,1);
     for(const p of Object.values(setup.produtos)) if(p.centro>index) p.centro--;
     dirty=true;
+    local?.change();
     warn();
     changeCenter(0);
   };
 
   find('[data-edit]').onclick=()=>find('[data-search]').focus();
-  find('[data-reset]').onclick=()=>{if(!dirty || confirm('Descartar as alterações e repor os valores iniciais?')) reset();};
+  find('[data-reset]').onclick=()=>{if(!dirty || confirm('Descartar as alterações e repor os valores iniciais?')) {reset();local?.clear();}};
   root.addEventListener('change',e=>{
     const f=e.target;
     f.removeAttribute('data-pending');
@@ -549,12 +566,50 @@ function mountCapacity(root,ctx,plan,path,rows,products,periods,snapshot,list) {
     try {
       snapshot=await ctx.api.send(path,{id:snapshot.id||null,nome:title.value.trim(),versao:snapshot.versao,configuracao:setup},'PUT');
       title.value=snapshot.nome;
-      draft=null;
       list=[snapshot,...list.filter(item=>item.id!==snapshot.id)];
       library();
       dirty=false;
+      local?.clear();
+      local?.close();
+      watchDraft();
     } catch (e) { warn(e.message); }
     finally { root.inert=false; busy=false; message(); }
   };
+  function watchDraft(){
+    local=autoDraft(ctx,root,{
+      scope:path+'/'+(snapshot.id||'nova'),version:snapshot.versao,anchor:find('.sim-source'),
+      fields:'[data-title],[data-rate],[data-name],[data-period],[data-assignment]',
+      read:()=>{
+        const copy=structuredClone(setup);
+        copy.centros[index].nome=find('[data-name]').value;
+        for(const f of root.querySelectorAll('[data-pending]')){
+          if(f.dataset.period) copy.centros[index].horas[f.dataset.period]=f.valueAsNumber;
+          if(f.matches('[data-rate]')) copy.produtos[f.closest('[data-product]').dataset.product].minutos=f.valueAsNumber;
+        }
+        return {name:title.value,setup:copy};
+      },
+      valid:({name,setup:s})=>{
+        const amount=n=>Number.isFinite(n) && n>=0 && n<=1e6;
+        return typeof name==='string' && Array.isArray(s?.centros) && s.centros.length
+          && s.centros.every(c=>typeof c.nome==='string' && periods.every(m=>amount(c.horas?.[m])))
+          && products.every(p=>{
+            const r=s.produtos?.[p.produtoId];
+            return r && Number.isInteger(r.centro) && s.centros[r.centro] && amount(r.minutos) && r.minutos>0;
+          });
+      },
+      apply:(data,edited)=>{
+        title.value=data.name;
+        setup=data.setup;
+        dirty=edited;
+        resetEditor();
+        warn();
+        changeCenter(0);
+      }
+    });
+  }
+  if(snapshot.id && !hasDraft(ctx,path+'/'+snapshot.id) && hasDraft(ctx,path+'/nova')){
+    snapshot={id:0,nome:'Nova simulação',versao:0};
+  }
   reset();
+  watchDraft();
 }

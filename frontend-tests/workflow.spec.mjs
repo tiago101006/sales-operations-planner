@@ -490,6 +490,11 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await page.screenshot({ path: '../tmp/ui-preview/cenario-formulario.png' });
     await modal(page).getByLabel('Nome', { exact: true }).fill('Otimista do navegador');
     await modal(page).getByLabel('Pressupostos').fill('Hipótese sintética de aumento de procura.');
+    await modal(page).getByRole('button',{name:'Cancelar'}).click();
+    await newScenario.click();
+    await expect(modal(page).getByLabel('Nome', {exact:true})).toHaveValue('');
+    await modal(page).getByRole('button',{name:'Recuperar rascunho'}).click();
+    await expect(modal(page).getByLabel('Nome', {exact:true})).toHaveValue('Otimista do navegador');
     let response = postResponse(page, '/cenarios');
     await modal(page).getByRole('button', { name: 'Criar cenário', exact: true }).click();
     const created = await (await response).json();scenarioId = created.cenario.id;revisionId = created.revisao.id;
@@ -499,6 +504,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await expect(page.locator('.detail-meta')).toContainText('1,10');
     await expect(scenarioHelp).toHaveCount(0);
     await page.getByRole('button', { name: 'Novo cenário', exact: true }).click();
+    await expect(modal(page).locator('[data-recover]')).toBeHidden();
     await modal(page).getByLabel('Nome', { exact: true }).fill('Alternativa da mesma previsão');
     await modal(page).getByLabel('Fator', { exact: true }).fill('1.123456');
     await modal(page).getByLabel('Pressupostos').fill('Outra hipótese, distinta de uma revisão do cenário existente.');
@@ -510,6 +516,17 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     expect(alternative.revisao.fator).toBe('1.123456');
     await expect(page).toHaveURL(new RegExp('#/revisao/' + alternative.revisao.id + '$'));
     await expect(page.locator('.detail-meta')).toContainText('1,123456');
+    await page.locator('[data-bulk-key]').first().check();
+    await page.locator('[data-patch=percent]').fill('8');
+    await page.locator('[data-reason]').fill('Proposta comercial');
+    await page.reload();
+    await page.locator('[data-recover]').click();
+    await expect(page.locator('[data-bulk-key]:checked')).toHaveCount(1);
+    await expect(page.locator('[data-patch=percent]')).toHaveValue('8');
+    await expect(page.locator('[data-reason]')).toHaveValue('Proposta comercial');
+    page.once('dialog',d=>d.accept());
+    await page.locator('[data-discard]').click();
+    await expect(page.locator('[data-bulk-key]:checked')).toHaveCount(0);
     await page.getByRole('button', { name: 'Criar nova revisão', exact: true }).click();
     await modal(page).getByLabel('Recalcular a partir da previsão base com outro fator').check();
     await expect(modal(page).getByLabel('Novo fator', { exact: true })).toHaveValue('1.123456');
@@ -1613,6 +1630,10 @@ test('reunião S&OP com decisão, tarefa, acompanhamento e ata', async ({page})=
   await page.locator('.meeting-summary').filter({hasText:'Revisão mensal de vendas'}).click();
   await page.getByRole('button',{name:'Registar decisão'}).click();
   await dialog.locator('[name=texto]').fill('Rever a quantidade encomendada');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Registar decisão'}).click();
+  await dialog.getByRole('button',{name:'Recuperar rascunho'}).click();
+  await expect(dialog.locator('[name=texto]')).toHaveValue('Rever a quantidade encomendada');
   await dialog.getByRole('button',{name:'Registar decisão'}).click();
   await expect(page.locator('.meeting article')).toContainText('Rever a quantidade encomendada');
   await page.getByRole('button',{name:'Atribuir tarefa'}).click();
@@ -1709,4 +1730,44 @@ test('matriz ABC/XYZ filtra produtos e abre o stock da referência escolhida',as
   await expect(page.locator('.seg-product')).toContainText('NX-01');
   await page.setViewportSize({width:360,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('rascunhos locais respeitam o utilizador, a versão e os outros separadores', async ({page,context})=>{
+  await context.route('**/draft-test',r=>r.fulfill({contentType:'text/html',body:'<form><textarea name="texto">Inicial</textarea></form>'}));
+  async function mount(p,id=1,version=1) {
+    await p.goto('/draft-test');
+    await p.evaluate(async ({id,version})=>{
+      const {formDraft}=await import('/assets/drafts.mjs');
+      window.editor=formDraft({state:{user:{id}}},document.querySelector('form'),'teste',version);
+    },{id,version});
+  }
+  await mount(page);
+  await page.locator('textarea').fill('Primeira edição');
+  await mount(page,2);
+  await expect(page.locator('.local-draft')).toBeHidden();
+  await mount(page,1,2);
+  await expect(page.locator('.local-draft')).toContainText('Os dados mudaram');
+  await expect(page.locator('[data-recover]')).toBeHidden();
+  await mount(page);
+  await page.locator('[data-recover]').click();
+  await expect(page.locator('textarea')).toHaveValue('Primeira edição');
+  const second=await context.newPage();
+  await mount(second);
+  await second.locator('[data-recover]').click();
+  await second.locator('textarea').fill('Segundo separador');
+  await second.evaluate(()=>window.editor.flush());
+  await page.locator('textarea').fill('Sem substituir');
+  await expect(page.locator('.local-draft')).toContainText('noutro separador');
+  await mount(page);
+  await page.locator('[data-recover]').click();
+  await expect(page.locator('textarea')).toHaveValue('Segundo separador');
+  page.once('dialog',d=>d.accept());
+  await page.locator('[data-discard]').click();
+  await expect(page.locator('textarea')).toHaveValue('Inicial');
+  await mount(page);
+  await expect(page.locator('.local-draft')).toBeHidden();
+  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('Sem espaço');};});
+  await page.locator('textarea').fill('Proposta');
+  await expect(page.locator('.local-draft')).toContainText('Não foi possível guardar');
+  await expect(page.locator('textarea')).toHaveValue('Proposta');
 });

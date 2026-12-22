@@ -1,3 +1,4 @@
+import { formDraft } from './drafts.mjs';
 import { esc, date, summaryPercent as pct, monthRange, icon } from './ui.mjs';
 import { observedMetrics } from './executive.mjs';
 import { buildAlerts } from './alerts.mjs';
@@ -53,7 +54,10 @@ export function prepareEditor(form,api) {
     try {
       const result=await agendaFor(api,planoId.value);
       if (token!==generation) return;
-      if (ordem.value===before) ordem.value=automatic=result;
+      if (ordem.value===before) {
+        ordem.value=automatic=result;
+        ordem.dispatchEvent(new Event('input',{bubbles:true}));
+      }
       message.textContent='';
     } catch {
       if (token===generation) message.textContent='Não foi possível gerar a agenda. Tenta novamente ou escreve os pontos a discutir.';
@@ -184,7 +188,7 @@ export async function meetingView(ctx,id,heading) {
   </div>`;
   return {html,mount(main) {
     const root=main.querySelector('.meeting'), dialog=root.querySelector('dialog'), error=root.querySelector('[role=alert]');
-    let busy=false;
+    let busy=false, draft;
     async function run(action,refresh=true) {
       if (busy) return;
       const message=dialog?.open?dialog.querySelector('form:not([hidden]) [role=alert]'):error;
@@ -204,7 +208,10 @@ export async function meetingView(ctx,id,heading) {
         root.querySelectorAll('button,select').forEach(el=>el.disabled=false);
       }
     }
-    if (dialog) dialog.oncancel=e=>{if (busy) e.preventDefault();};
+    if (dialog) {
+      dialog.oncancel=e=>{if (busy) e.preventDefault();};
+      dialog.onclose=()=>{if(!dialog.open) draft?.close();};
+    }
     root.onclick=e=>{
       const button=e.target.closest('button');
       if (!button || busy) return;
@@ -213,6 +220,10 @@ export async function meetingView(ctx,id,heading) {
       if (d.add) {
         dialog.querySelector('h2').textContent=button.textContent;
         for (const form of dialog.querySelectorAll('form')) form.hidden=form.dataset.form!==d.add;
+        draft?.close();
+        const active=dialog.querySelector('form:not([hidden])');
+        active.reset();
+        draft=formDraft(ctx,active,'ata/'+m.id+'/'+d.add,m.versao);
         dialog.showModal();
         dialog.querySelector('form:not([hidden]) :is(input,textarea)').focus();
       }
@@ -229,7 +240,11 @@ export async function meetingView(ctx,id,heading) {
       e.stopPropagation();
       const values=Object.fromEntries(new FormData(e.target));
       if (values.decisaoId==='') values.decisaoId=null;
-      run(()=>api.send(url+'/'+e.target.dataset.form,{...values,versao:m.versao}));
+      const submitted=draft;
+      run(async()=>{
+        await api.send(url+'/'+e.target.dataset.form,{...values,versao:m.versao});
+        submitted?.clear();
+      });
     };
     root.onchange=e=>{
       const field=e.target;

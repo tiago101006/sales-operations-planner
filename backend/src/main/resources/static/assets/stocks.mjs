@@ -1,3 +1,4 @@
+import { autoDraft } from './drafts.mjs';
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc, month, monthRange, empty, quantity, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
@@ -156,7 +157,7 @@ export async function stockView(ctx,id,params,heading) {
       const versoes=Object.fromEntries(ids.map(k=>[k,policies.get(k).versao]));
       await ctx.api.send(path+'/regras',{versoes,...changes},'PUT');
       for(const k of ids) policies.set(k,{...policies.get(k),...changes,versao:Number(versoes[k])+1});
-      if(ids.includes(key)) {stored=policies.get(key);reset();}
+      if(ids.includes(key)) {stored=policies.get(key);reset();draft?.clear(stored.versao);}
       inventory();
       return 'Regras guardadas para '+ids.length+' produto(s).';
     }):null;
@@ -246,11 +247,12 @@ export async function stockView(ctx,id,params,heading) {
       const button=e.target.closest('[data-policy]');
       if(!button) return;
       form.elements.cobertura.value=button.dataset.policy;
+      draft?.change();
       dirty=true;
       draw();
       find('[data-policy][aria-pressed=true]').focus({preventScroll:true});
     };
-    find('[data-restore]').onclick=reset;
+    find('[data-restore]').onclick=()=>{reset();draft?.clear();};
     find('[data-print-stock]').onclick=()=>{ if(form.reportValidity()) window.print(); };
     form.onsubmit=async e=>{
       e.preventDefault();
@@ -261,6 +263,7 @@ export async function stockView(ctx,id,params,heading) {
       try {
         const versao=await ctx.api.send(path,p,'PUT');
         stored={...p,versao};
+        draft?.clear(versao);
         policies.set(key,stored);
         inventory();
         productSelect.selectedOptions[0].textContent=produto+' · '+unidade+' · Guardado';
@@ -270,5 +273,15 @@ export async function stockView(ctx,id,params,heading) {
       finally {root.inert=false;}
     };
     reset();
+    const draft=autoDraft(ctx,root,{
+      scope:path+'/'+key,version:stored?.versao??0,anchor:find('.sim-source'),fields:'form [name]',
+      read:()=>Object.fromEntries(new FormData(form)),
+      valid:data=>[...form.querySelectorAll('select')].every(f=>[...f.options].some(o=>o.value===data[f.name])),
+      apply:(data,edited)=>{
+        for(const f of form.querySelectorAll('[name]')) f.value=data[f.name];
+        dirty=edited;
+        draw();
+      }
+    });
   }};
 }

@@ -72,5 +72,9 @@ export function mountBulk(root,apply) {
     } catch(e) {status.textContent=e.message;}
     finally {root.inert=false;}
   };
-  return {reset,update(keys=[]) {matches=keys.map(String);draw();}};
+  return {
+    reset,
+    update(keys=[]) {matches=keys.map(String);draw();},
+    restore(keys) {selected=new Set(keys.map(String));draw();}
+  };
 }

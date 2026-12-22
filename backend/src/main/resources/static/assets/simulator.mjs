@@ -1,3 +1,4 @@
+import { autoDraft } from './drafts.mjs';
 import { workingPlan, planLabel } from './planning-context.mjs';
 import { esc, empty, month, monthRange, summaryNumber as num, icon, noPlan, nextLink } from './ui.mjs';
 import { lineChart, mountMonthChart } from './monthly-chart.mjs';
@@ -95,10 +96,10 @@ export async function simulator(api, id, canSave, header, ctx = {api}) {
       <div><label>Nome do cenário<input required maxlength="120" name="title" value="Simulação do plano #${esc(plan.id)}"></label>
       <button type="submit" class="btn primary">Guardar cenário</button></div><div class="form-error" role="alert"></div></form>` : ''}
   </section>`;
-  return { html, mount: main => mountSimulator(main.querySelector('.simulation'), api, plan, products) };
+  return { html, mount: main => mountSimulator(main.querySelector('.simulation'), api, plan, products,ctx) };
 }
 
-function mountSimulator(root, api, plan, products) {
+function mountSimulator(root, api, plan, products,ctx) {
   const find = selector => root.querySelector(selector);
   const control = name => find(`[name="${name}"]`);
   const ranges = [...root.querySelectorAll('input[type=range]')];
@@ -181,7 +182,9 @@ function mountSimulator(root, api, plan, products) {
     costs.clear();
     cost.value = '';
     view.hidden.clear();
+    if (control('title')) control('title').value=control('title').defaultValue;
     calculate();
+    draft?.clear();
   };
   const form = find('.sim-save');
   if (form) form.onsubmit = async event => {
@@ -201,6 +204,7 @@ function mountSimulator(root, api, plan, products) {
     try {
       const result = await api.send('/cenarios',{ execucaoId:plan.execucaoId, planoOrigemId:plan.id, nome:name,
         tipo:'PERSONALIZADO', fator:((100 + settings.demand)/100).toFixed(2), pressupostos:{descricao:description} });
+      draft?.clear();
       if (root.isConnected) location.hash = '/revisao/' + result.revisao.id;
     } catch (e) {
       error.textContent = e.message;
@@ -209,4 +213,25 @@ function mountSimulator(root, api, plan, products) {
     }
   };
   calculate();
+  const inputs=[...ranges,control('period'),control('title')].filter(Boolean);
+  const draft=autoDraft(ctx,root,{
+    scope:'simulador/'+plan.id,anchor:find('.sim-source'),fields:'[name]:not([name=source],[name=product])',
+    read:()=>({
+      fields:Object.fromEntries(inputs.map(f=>[f.name,f.value])),
+      costs:Object.fromEntries([...costs].filter(([,v])=>v).map(([i,v])=>[products[i][0].produtoId,v])),
+      product:products[product.value][0].produtoId
+    }),
+    valid:data=>data.fields && data.costs && products.some(([p])=>p.produtoId===data.product),
+    apply:data=>{
+      for(const f of inputs) f.value=data.fields[f.name]??f.defaultValue;
+      costs.clear();
+      products.forEach(([p],i)=>{
+        if(p.produtoId===data.product) product.value=String(i);
+        if(data.costs[p.produtoId]) costs.set(String(i),data.costs[p.produtoId]);
+      });
+      cost.value=costs.get(product.value)||'';
+      view.scale=null;
+      calculate();
+    }
+  });
 }

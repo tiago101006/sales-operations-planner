@@ -1,3 +1,4 @@
+import { autoDraft } from './drafts.mjs';
 import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc,empty,date,month,monthRange,summaryNumber, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
@@ -158,6 +159,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     if(!confirm(`Aplicar a ${ids.length} produto(s) (${[...units].join(', ')})?\n${description}\nOs restantes valores mantêm-se.`)) return;
     for(const id of ids) Object.assign(budget.produtos[id],values);
     dirty=true;
+    draft?.change();
     report('');
     showProducts();
     calculate();
@@ -323,6 +325,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   find('[data-fin-clear]').onclick=()=>{
     for(const slider of shifts) {slider.value=0;updateShift(slider);}
     refreshSimulation();
+    draft?.change();
   };
   find('[data-fin-plan]').onchange=e=>{
     ctx.edits.change('/financeiro/'+e.target.value,()=>{e.target.value=plan.id;});
@@ -337,6 +340,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     });
     dirty=false;
     report('');
+    draft?.clear();
     showProducts();
     calculate();
   };
@@ -347,6 +351,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
     try {
       snapshot=await ctx.api.send(path,{versao:snapshot.versao,parametros:budget},'PUT');
       dirty=false;
+      draft?.clear(snapshot.versao);
       calculate();
       bulk.reset();
       report('Orçamento guardado.');
@@ -364,4 +369,37 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
   };
   showProducts();
   calculate();
+  const draft=autoDraft(ctx,root,{
+    scope:path,version:snapshot.versao,anchor:find('.sim-source'),fields:'[data-amount],[data-shift-cost]',
+    read:()=>{
+      // A focused field may not have emitted change yet.
+      const copy=structuredClone(budget);
+      for(const field of editor.querySelectorAll('[data-amount][data-pending]')){
+        const sku=field.closest('[data-sku]')?.dataset.sku;
+        (sku?copy.produtos[sku]:copy)[field.dataset.amount]=field.value==='' && !field.required ? null : field.valueAsNumber;
+      }
+      return {budget:copy,shifts:shiftsValue()};
+    },
+    valid:({budget:b,shifts:s})=>{
+      const amount=n=>Number.isFinite(n) && n>=0 && n<=1e9;
+      return b && s && [b.fixos,b.encomenda,b.suplemento,b.limite??0].every(amount)
+        && products.every(p=>{
+          const row=b.produtos?.[p.produtoId];
+          return row && [row.preco,row.custo,row.armazenagem].every(amount);
+        });
+    },
+    apply:(data,edited)=>{
+      budget=data.budget;
+      dirty=edited && JSON.stringify(budget)!==JSON.stringify(snapshot.parametros||example);
+      bulk.reset();
+      for(const f of root.querySelectorAll('.fin-fields input')){
+        f.value=budget[f.dataset.amount]??'';
+        f.removeAttribute('data-pending');
+      }
+      for(const f of shifts){f.value=data.shifts[f.dataset.shiftCost];updateShift(f);}
+      report('');
+      showProducts();
+      calculate();
+    }
+  });
 }

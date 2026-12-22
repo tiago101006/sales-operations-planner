@@ -1,3 +1,4 @@
+import { autoDraft } from './drafts.mjs';
 import { segmentation } from './segmentation.mjs';
 import { nextLink } from './ui.mjs';
 import { cycleView, cycleSummary } from './cycles.mjs';
@@ -413,7 +414,7 @@ export function createViews(ctx) {
     function mount(main) {
       if(!editable) return;
       const panel=main.querySelector('.bulk-bar').closest('.panel');
-      mountBulk(panel,async(ids,values,description)=>{
+      const bulk=mountBulk(panel,async(ids,values,description)=>{
         const justificacao=main.querySelector('[data-reason]').value.trim();
         if(!justificacao) throw new Error('Indica a justificação dos ajustes.');
         const factor=BigInt(Math.round((100+values.percent)*100));
@@ -426,8 +427,25 @@ export function createViews(ctx) {
         if(!values.percent) throw new Error('Escolhe uma variação diferente de zero.');
         if(!confirm(`Guardar ${linhas.length} ajuste(s) nesta revisão?\n${description}\n${justificacao}`)) return;
         await api.send(`/revisoes/${r.id}/ajustes/lote`,{versaoEsperada:r.versao,linhas,justificacao});
+        draft?.clear();
         if(panel.isConnected) await ctx.refreshRevision();
       });
+      // Only offer the same set of product/month pairs, even if the order changes.
+      const keys=lines.items.map(l=>l.produtoId+'@'+l.periodo);
+      const percent=panel.querySelector('[data-patch=percent]'), reason=panel.querySelector('[data-reason]');
+      const draft=autoDraft(ctx,panel,{
+        scope:'ajustes/'+r.id+'/'+[...keys].sort().join(','),version:r.versao,
+        anchor:panel.querySelector('.panel-head'),fields:'[data-patch=percent],[data-reason],[data-page-pick],[data-bulk-key]',
+        read:()=>({percent:percent.value,reason:reason.value,keys:percent.value||reason.value
+          ? [...panel.querySelectorAll('[data-bulk-key]:checked')].map(box=>keys[box.dataset.bulkKey]) : []}),
+        valid:data=>Array.isArray(data.keys) && data.keys.every(k=>keys.includes(k)),
+        apply:data=>{
+          percent.value=data.percent;
+          reason.value=data.reason;
+          bulk.restore(data.keys.map(k=>keys.indexOf(k)));
+        }
+      });
+      panel.querySelector('[data-clear-picks]').addEventListener('click',()=>draft?.change());
     }
     return { mount, context: { revision: r, adjustments, revisionCells: lines.items, currentScenario: c }, html: back(`cenarios?execucaoId=${r.execucaoId}`, 'Cenários da mesma previsão') + heading('Revisão #' + esc(r.id), esc(c.nome), `Cenário #${esc(c.id)} · ${r.numero}.ª versão deste cenário · ${esc(label(c.tipo))}`, actions, `data-revision-id="${esc(r.id)}" data-revision-version="${esc(r.versao)}"`) + note +
       panel('Pressupostos desta revisão', '', meta([['Estado', badge(r.estado)], [r.pressupostos.planoOrigemId ? 'Fator sobre o plano' : 'Fator', q(factorValue(r.fator))], ['Previsão', '#' + esc(r.execucaoId)], ['Origem', r.revisaoOrigemId ? `<a href="#/revisao/${esc(r.revisaoOrigemId)}">Revisão #${esc(r.revisaoOrigemId)}</a>` : r.pressupostos.planoOrigemId ? `<a href="#/plano/${esc(r.pressupostos.planoOrigemId)}">Plano #${esc(r.pressupostos.planoOrigemId)}</a>` : 'Previsão base'], ['Enviada para aprovação', esc(date(r.submetidoEm))]]) + `<p class="detail-description">${esc(r.pressupostos.descricao)}</p><div class="panel-body"><a class="btn small" href="#/cenario/${esc(c.id)}?revisaoId=${esc(r.id)}">Histórico de revisões deste cenário</a></div>`) +
