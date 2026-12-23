@@ -5,8 +5,7 @@
 Importação síncrona de vendas/consumo mensais, com ficheiro original, SHA-256, autor,
 origem, esquema, estado e diagnósticos por lote. Realizados e dados operacionais
 já têm [contratos próprios no módulo de monitorização](monitorizacao.md), usando
-o mesmo endpoint. Calendário e promoções ainda não são aceites.
-O esquema da V1 já contém as tabelas necessárias, sem nova migração nesta entrega.
+o mesmo endpoint. A migração V22 acrescenta o período especial ao calendário e um índice para as promoções.
 
 ADMIN e PLANEADOR podem importar. ADMIN, PLANEADOR, COMERCIAL e APROVADOR podem
 consultar lotes, diagnósticos e observações. CONSUMIDOR mantém consulta ao catálogo,
@@ -170,3 +169,53 @@ foi compilado sintaticamente; o ensaio com a conta real é executado pelo estuda
 
 - [Spring MVC: multipart](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/multipart-forms.html)
 - [Apache Commons CSV](https://commons.apache.org/proper/commons-csv/apidocs/org/apache/commons/csv/CSVFormat.html)
+
+## Calendários e promoções
+
+Em **Dados → Importações → Importar CSV**, escolhe o tipo e descarrega o exemplo.
+Os dois formatos usam o esquema v1, UTF-8 e o separador `;`. São aceites até
+100 000 registos e 10 MiB. O servidor guarda a data de receção como início de
+disponibilidade. Um único erro rejeita o lote completo. O original e os
+diagnósticos ficam disponíveis. Uma correção cria uma nova versão do mesmo tipo.
+
+### Calendário mensal (`CALENDARIO`)
+
+```csv
+periodo;dias_uteis;feriados;periodo_especial
+2027-01;20;1;Saldos de inverno
+2027-02;20;0;
+```
+
+Uma linha por mês. Os dois contadores são inteiros não negativos. Os dias
+úteis excluem os feriados e a soma não pode exceder os dias do mês.
+A última coluna é opcional e aceita até 160 caracteres. O calendário regista
+totais mensais, sem criar eventos individuais na agenda das reuniões.
+
+### Promoções (`PROMOCOES`)
+
+```csv
+produto;inicio;fim;descricao
+NX-001;2027-01-05;2027-01-20;Saldos de inverno
+```
+
+Usa o código exato de um produto ativo e datas válidas em AAAA-MM-DD.
+Os extremos são inclusivos. A descrição é obrigatória e aceita até 255
+caracteres. A mesma combinação de produto, datas e descrição não pode
+repetir-se no ficheiro, mesmo com diferenças de maiúsculas na descrição.
+Podem coexistir campanhas distintas nas mesmas datas.
+
+### Consulta e ligação à previsão
+
+- `GET /api/v1/lotes/{id}/calendario` e `GET /api/v1/lotes/{id}/promocoes`
+  devolvem registos paginados. Os filtros de mês nas promoções usam a data de início.
+- `POST /api/v1/execucoes-previsao` aceita os campos opcionais
+  `loteCalendarioId` e `lotePromocoesId`. Cada lote tem de estar validado
+  e disponível à data de corte. As ligações ficam guardadas com a execução.
+- `GET /api/v1/execucoes-previsao/{id}/contexto` apresenta os meses do
+  horizonte com dados de calendário e as campanhas dos produtos previstos.
+  Uma campanha que abranja dois meses aparece nos dois. Uma ausência de registos
+  não equivale a zero dias úteis.
+
+A previsão base continua a usar o histórico. A equipa pode consultar o contexto
+na previsão e nas revisões e justificar um ajuste no produto e mês em causa.
+Não se estima um efeito causal nem se aplica um acréscimo automático.

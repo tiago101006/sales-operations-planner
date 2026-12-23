@@ -20,8 +20,7 @@ operacionais ou desempenho de uma empresa real. Semente 42, referência fixa
 
 Há 20 produtos por padrão: estável, tendência, sazonal, intermitente e campanha.
 A sazonalidade usa um perfil mensal explícito no gerador. Campanhas são picos
-sintéticos em junho/novembro; não são dados de promoções importados. Não se criaram
-endpoints de calendário/promoções. ETS(A,A,N) continua sem componente sazonal.
+sintéticos em junho/novembro; não são dados de promoções importados. O gerador não cria os lotes opcionais de calendário e promoções. ETS(A,A,N) continua sem componente sazonal.
 
 Procura intermitente contém zeros explícitos. O realizado de DEMO005 em outubro
 está ausente; o stock de fecho de DEMO006 nesse mês também. Estas faltas são diferentes

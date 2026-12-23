@@ -71,6 +71,16 @@ public class ForecastService {
         return config;
     }
 
+    private void checkContext(Long id, String type, Instant cutoff) {
+        if (id == null) return;
+        var lot = lots.get(id);
+        if (!type.equals(lot.tipo()) || !"VALIDADO".equals(lot.estado()) || lot.validadoEm() == null
+                || lot.disponivelEm().isAfter(cutoff) || lot.validadoEm().isAfter(cutoff)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Confirma o tipo do lote #" + id + " e se já estava validado na data de corte.");
+        }
+    }
+
     @Transactional
     public ExecucaoDto create(CreateExecucao request, String email) {
         var config = configuration(request);
@@ -90,6 +100,8 @@ public class ForecastService {
         if (lot.disponivelEm().isAfter(cutoff) || lot.validadoEm().isAfter(cutoff)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O lote ainda não estava disponível e validado no corte indicado.");
         }
+        checkContext(request.loteCalendarioId(),"CALENDARIO",cutoff);
+        checkContext(request.lotePromocoesId(),"PROMOCOES",cutoff);
         var productId = request.produtoId();
         if (productId != null) config.put("produtoId", productId.toString());
         var products = jdbc.query("""
@@ -112,13 +124,15 @@ public class ForecastService {
         jdbc.update(connection -> {
             var ps = connection.prepareStatement("""
                     INSERT INTO execucao_previsao(lote_historico_id,tipo_serie,corte_temporal,ultimo_periodo_treino,
-                      horizonte_meses,metodo_pedido,parametros,versao_software,versao_motor,estado,criado_por)
-                    VALUES (?,?,?,?,?,?,?,?,?,'EM_EXECUCAO',?)
+                      horizonte_meses,metodo_pedido,parametros,versao_software,versao_motor,estado,criado_por,lote_calendario_id,lote_promocoes_id)
+                    VALUES (?,?,?,?,?,?,?,?,?,'EM_EXECUCAO',?,?,?)
                     """, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, request.loteHistoricoId()); ps.setString(2, request.tipoSerie().name());
             ps.setObject(3, utc(cutoff)); ps.setObject(4, last.atDay(1)); ps.setInt(5, request.horizonteMeses());
             ps.setString(6, request.metodo()); ps.setString(7, json.writeValueAsString(config));
             ps.setString(8, softwareVersion); ps.setString(9, version); ps.setLong(10, author);
+            ps.setObject(11,request.loteCalendarioId());
+            ps.setObject(12,request.lotePromocoesId());
             return ps;
         }, key);
         long execution = Objects.requireNonNull(key.getKey()).longValue();

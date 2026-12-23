@@ -7,8 +7,7 @@ implantação real nem resultados organizacionais já obtidos.
 
 Começar com uma equipa e um conjunto limitado de produtos, usando dados autorizados
 e unidades verificadas. Definir periodicidade mensal, horizonte de planeamento e
-quem responde pelos históricos, decisões e resultados. Calendários, promoções e
-integrações automáticas não fazem parte das importações implementadas neste MVP.
+quem responde pelos históricos, decisões e resultados. Os calendários e as promoções podem ser importados por CSV. As integrações automáticas ficam fora do piloto.
 
 ## Responsabilidades
 

@@ -208,4 +208,20 @@ class ForecastTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM linha_previsao", Long.class)).isEqualTo(rows);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM execucao_produto", Long.class)).isEqualTo(products);
     }
+
+    @Test
+    void contextRequiresTheRightLotValidatedByTheCutoff() throws Exception {
+        var body = request();
+        body.put("loteCalendarioId",lot);
+        String path = "/api/v1/execucoes-previsao";
+        assertThat(admin.request("POST",path,body,true).statusCode()).isEqualTo(409);
+        jdbc.update("""
+                INSERT INTO lote(tipo,estado,origem,nome_ficheiro,localizacao_ficheiro,sha256,versao_esquema,
+                    importado_por,disponivel_em,validado_em)
+                VALUES ('CALENDARIO','VALIDADO','fixture','late-calendar.csv','fixture',REPEAT('b',64),'v1',?,
+                    '2025-04-01','2025-04-16')
+                """, Long.valueOf(adminId));
+        body.put("loteCalendarioId",jdbc.queryForObject("SELECT id FROM lote WHERE nome_ficheiro='late-calendar.csv'", Long.class));
+        assertThat(admin.request("POST",path,body,true).statusCode()).isEqualTo(409);
+    }
 }

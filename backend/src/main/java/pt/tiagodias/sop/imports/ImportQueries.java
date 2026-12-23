@@ -59,6 +59,29 @@ public class ImportQueries {
         var result=SearchPage.page(jdbc,"SELECT o.*,p.codigo,p.nome nome_produto,p.unidade FROM observacao o JOIN produto p ON p.id=o.produto_id WHERE o.lote_id=?","codigo,periodo,tipo",(rs,n)->new ObservacaoDto(rs.getString("id"),rs.getString("produto_id"),rs.getString("codigo"),rs.getDate("periodo").toLocalDate().toString().substring(0,7),rs.getString("tipo"),rs.getBigDecimal("quantidade").setScale(4).toPlainString(),rs.getString("unidade"),instant(rs,"disponivel_em")),page,size,"codigo,nome_produto,tipo","periodo",id);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
+    private void requireValidated(long id, String type) {
+        var lot = get(id);
+        if (!lot.tipo().equals(type) || !lot.estado().equals("VALIDADO"))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Seleciona um lote validado do tipo indicado.");
+    }
+
+    public Pagina<MesDto> calendar(long id, int page, int size) {
+        requireValidated(id,"CALENDARIO");
+        var result = SearchPage.page(jdbc,"SELECT * FROM calendario WHERE lote_id=?","periodo",
+                (rs,n)->new MesDto(YearMonth.from(rs.getDate("periodo").toLocalDate()).toString(),
+                    rs.getInt("dias_uteis"),rs.getInt("feriados"),rs.getString("periodo_especial")),
+                page,size,"periodo,periodo_especial","periodo",id);
+        return new Pagina<>(result.items(),page,size,result.total(),result.pages());
+    }
+
+    public Pagina<PromocaoDto> campaigns(long id, int page, int size) {
+        requireValidated(id,"PROMOCOES");
+        var result = SearchPage.page(jdbc,"SELECT m.*,p.codigo,p.nome FROM promocao m JOIN produto p ON m.produto_id=p.id WHERE m.lote_id=?",
+                "inicio,codigo,id",(rs,n)->new PromocaoDto(rs.getString("codigo"),rs.getDate("inicio").toLocalDate(),
+                    rs.getDate("fim").toLocalDate(),rs.getString("descricao")),page,size,"codigo,nome,descricao","inicio",id);
+        return new Pagina<>(result.items(),page,size,result.total(),result.pages());
+    }
+
     public Pagina<ResultadoDto> operational(long id,int page,int size) {
         var lot=get(id);
         if(!lot.estado().equals("VALIDADO") || !lot.tipo().equals("OPERACIONAL")) throw new ResponseStatusException(HttpStatus.CONFLICT,"Consulta resultados de um lote OPERACIONAL validado.");

@@ -161,6 +161,9 @@ dialog .info{font-size:13.5px}
 .invitation-content .form-actions{margin-top:16px}
 .form-grid>*,.history-results,.history-option,.csv-help-content{min-width:0}
 .csv-help-content{margin-top:12px}
+.csv-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.csv-help details{min-width:0}
+.csv-help details[open]{flex-basis:100%}
 .csv-snippet{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;font-size:12px;padding:10px;background:var(--paper);border-radius:4px;color:var(--text)}
 .csv-caption,.csv-note{margin-top:9px}
 .history-results{max-height:230px;overflow:auto;display:grid;gap:4px;margin-top:12px}

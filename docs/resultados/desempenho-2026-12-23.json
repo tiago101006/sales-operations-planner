@@ -1,0 +1,305 @@
+{
+  "revisionId": "1",
+  "products": 100,
+  "historyMonths": 24,
+  "historyRows": 2400,
+  "horizonMonths": 3,
+  "revisionCells": 300,
+  "method": "MEDIA_MOVEL",
+  "window": 3,
+  "warmups": 5,
+  "samples": [
+    {
+      "index": 1,
+      "warmup": true,
+      "durationMs": 184.39999999990687,
+      "quantity": "200.0001",
+      "version": 1
+    },
+    {
+      "index": 2,
+      "warmup": true,
+      "durationMs": 143.90000000002328,
+      "quantity": "200.0002",
+      "version": 2
+    },
+    {
+      "index": 3,
+      "warmup": true,
+      "durationMs": 138.30000000004657,
+      "quantity": "200.0003",
+      "version": 3
+    },
+    {
+      "index": 4,
+      "warmup": true,
+      "durationMs": 132.30000000004657,
+      "quantity": "200.0004",
+      "version": 4
+    },
+    {
+      "index": 5,
+      "warmup": true,
+      "durationMs": 135.90000000002328,
+      "quantity": "200.0005",
+      "version": 5
+    },
+    {
+      "index": 6,
+      "warmup": false,
+      "durationMs": 135.59999999997672,
+      "quantity": "200.0006",
+      "version": 6
+    },
+    {
+      "index": 7,
+      "warmup": false,
+      "durationMs": 158.5,
+      "quantity": "200.0007",
+      "version": 7
+    },
+    {
+      "index": 8,
+      "warmup": false,
+      "durationMs": 146.09999999997672,
+      "quantity": "200.0008",
+      "version": 8
+    },
+    {
+      "index": 9,
+      "warmup": false,
+      "durationMs": 143.70000000006985,
+      "quantity": "200.0009",
+      "version": 9
+    },
+    {
+      "index": 10,
+      "warmup": false,
+      "durationMs": 138.69999999995343,
+      "quantity": "200.0010",
+      "version": 10
+    },
+    {
+      "index": 11,
+      "warmup": false,
+      "durationMs": 128.89999999990687,
+      "quantity": "200.0011",
+      "version": 11
+    },
+    {
+      "index": 12,
+      "warmup": false,
+      "durationMs": 123.09999999997672,
+      "quantity": "200.0012",
+      "version": 12
+    },
+    {
+      "index": 13,
+      "warmup": false,
+      "durationMs": 123.09999999997672,
+      "quantity": "200.0013",
+      "version": 13
+    },
+    {
+      "index": 14,
+      "warmup": false,
+      "durationMs": 128.80000000004657,
+      "quantity": "200.0014",
+      "version": 14
+    },
+    {
+      "index": 15,
+      "warmup": false,
+      "durationMs": 130.79999999993015,
+      "quantity": "200.0015",
+      "version": 15
+    },
+    {
+      "index": 16,
+      "warmup": false,
+      "durationMs": 126.70000000006985,
+      "quantity": "200.0016",
+      "version": 16
+    },
+    {
+      "index": 17,
+      "warmup": false,
+      "durationMs": 126,
+      "quantity": "200.0017",
+      "version": 17
+    },
+    {
+      "index": 18,
+      "warmup": false,
+      "durationMs": 125,
+      "quantity": "200.0018",
+      "version": 18
+    },
+    {
+      "index": 19,
+      "warmup": false,
+      "durationMs": 125.80000000004657,
+      "quantity": "200.0019",
+      "version": 19
+    },
+    {
+      "index": 20,
+      "warmup": false,
+      "durationMs": 123.70000000006985,
+      "quantity": "200.0020",
+      "version": 20
+    },
+    {
+      "index": 21,
+      "warmup": false,
+      "durationMs": 127.40000000002328,
+      "quantity": "200.0021",
+      "version": 21
+    },
+    {
+      "index": 22,
+      "warmup": false,
+      "durationMs": 125,
+      "quantity": "200.0022",
+      "version": 22
+    },
+    {
+      "index": 23,
+      "warmup": false,
+      "durationMs": 123.30000000004657,
+      "quantity": "200.0023",
+      "version": 23
+    },
+    {
+      "index": 24,
+      "warmup": false,
+      "durationMs": 126.09999999997672,
+      "quantity": "200.0024",
+      "version": 24
+    },
+    {
+      "index": 25,
+      "warmup": false,
+      "durationMs": 122.90000000002328,
+      "quantity": "200.0025",
+      "version": 25
+    },
+    {
+      "index": 26,
+      "warmup": false,
+      "durationMs": 143.59999999997672,
+      "quantity": "200.0026",
+      "version": 26
+    },
+    {
+      "index": 27,
+      "warmup": false,
+      "durationMs": 122.10000000009313,
+      "quantity": "200.0027",
+      "version": 27
+    },
+    {
+      "index": 28,
+      "warmup": false,
+      "durationMs": 123.29999999993015,
+      "quantity": "200.0028",
+      "version": 28
+    },
+    {
+      "index": 29,
+      "warmup": false,
+      "durationMs": 123.79999999993015,
+      "quantity": "200.0029",
+      "version": 29
+    },
+    {
+      "index": 30,
+      "warmup": false,
+      "durationMs": 122.70000000006985,
+      "quantity": "200.0030",
+      "version": 30
+    },
+    {
+      "index": 31,
+      "warmup": false,
+      "durationMs": 125.20000000006985,
+      "quantity": "200.0031",
+      "version": 31
+    },
+    {
+      "index": 32,
+      "warmup": false,
+      "durationMs": 123.5,
+      "quantity": "200.0032",
+      "version": 32
+    },
+    {
+      "index": 33,
+      "warmup": false,
+      "durationMs": 122.90000000002328,
+      "quantity": "200.0033",
+      "version": 33
+    },
+    {
+      "index": 34,
+      "warmup": false,
+      "durationMs": 123.20000000006985,
+      "quantity": "200.0034",
+      "version": 34
+    },
+    {
+      "index": 35,
+      "warmup": false,
+      "durationMs": 123.90000000002328,
+      "quantity": "200.0035",
+      "version": 35
+    }
+  ],
+  "targetP95Ms": 2000,
+  "lastTrainingMonth": "2026-11",
+  "quantityPolicy": "35 substituições sequenciais da mesma célula, com valores distintos e justificação",
+  "isolated": true,
+  "environment": {
+    "os": "Linux-7.3.8-300.fc45.x86_64-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
+    "logicalCpus": 16,
+    "memoryTotalKiB": 15689860,
+    "loadAverageBeforeBrowser": [
+      5.2900390625,
+      3.98828125,
+      2.41064453125
+    ],
+    "java": "openjdk version \"17.0.11\" 2024-04-16",
+    "jvmMaxHeapMiB": 384,
+    "mysqlVersion": "8.4.13",
+    "mysqlBufferPoolBytes": 134217728,
+    "mysqlPerformanceSchema": 1,
+    "node": "v24.14.1",
+    "gitCommit": "d997676060d1c0741ffb563bbb6c0b40d3ada562",
+    "trackedChangesPresent": true,
+    "backendJarSha256": "b3a182c7dd9710a860db79df6691c9a78318dbb1b23fcb3ffba1f7277c58c9e8",
+    "frontendSha256": "21839b8889c1ae0952b961dd239c3863c8b16276a244db10b68bab7bc411d5cb"
+  },
+  "createdAt": "2026-12-23T15:15:15.763Z",
+  "browser": "159.0.8154.58",
+  "headless": true,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "concurrency": 1,
+  "measurement": "Clique em Guardar ajuste até revisão, tabela, gráfico e auditoria atualizados no DOM e dois requestAnimationFrame. Inclui CSRF, POST, releituras e renderização; exclui preencher o formulário.",
+  "displayedRowsPerPage": 10,
+  "errors": [],
+  "completed": true,
+  "summary": {
+    "count": 30,
+    "minMs": 122.10000000009313,
+    "medianMs": 125.10000000003492,
+    "meanMs": 128.78000000000853,
+    "p95Ms": 146.09999999997672,
+    "maxMs": 158.5,
+    "percentileMethod": "nearest-rank"
+  },
+  "passedTarget": true
+}

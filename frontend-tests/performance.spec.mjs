@@ -11,8 +11,8 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
   page.on('pageerror', error => errors.push(error.message));
   const report = { ...metadata, createdAt: new Date().toISOString(), browser: browser.version(), headless: true,
     viewport: { width: 1440, height: 1000 }, concurrency: 1,
-    measurement: 'Clique em Guardar ajuste até quantidade/versão atualizadas no DOM e dois requestAnimationFrame. Inclui CSRF, POST, releituras e renderização; exclui preencher o formulário.',
-    displayedRowsPerPage: 20, samples, errors, completed: false };
+    measurement: 'Clique em Guardar ajuste até revisão, tabela, gráfico e auditoria atualizados no DOM e dois requestAnimationFrame. Inclui CSRF, POST, releituras e renderização; exclui preencher o formulário.',
+    displayedRowsPerPage: null, samples, errors, completed: false };
   try {
     await page.goto(`/#/revisao/${revision}`);
     await page.getByLabel('Email', { exact: true }).fill('admin@ui.test');
@@ -21,6 +21,8 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
     await expect(page).toHaveURL(/#\/visao$/);
     await page.goto(`/#/revisao/${revision}`);
     await expect(page.getByRole('heading', { name: 'Quantidades por mês', exact: true })).toBeVisible();
+    report.displayedRowsPerPage = await page.locator('[data-action="adjust"]').count();
+    expect(report.displayedRowsPerPage).toBeGreaterThan(0);
     const before = await (await context.request.get(`/api/v1/revisoes/${revision}`)).json();
     expect(before.totalLinhas).toBe(300);expect(before.versao).toBe(0);
     const lines = await (await context.request.get(`/api/v1/revisoes/${revision}/linhas?size=200`)).json();
@@ -33,7 +35,7 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Nova quantidade final', { exact: true }).fill(value);
       await dialog.getByLabel('Justificação', { exact: true }).fill(`Ensaio de desempenho: substituição sequencial ${version}.`);
-      await page.evaluate(({ expected, version, revision }) => {
+      await page.evaluate(({ expected, version, revision, rows, months }) => {
         window.__sopPerfResult = null;
         let start = null, scheduled = false;
         const click = event => {
@@ -44,6 +46,15 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
           const quantity = button?.closest('tr')?.querySelectorAll('td')[3]?.textContent.trim();
           const revisionHeader = document.querySelector('.page-heading[data-revision-id]');
           if (start == null || scheduled || document.querySelector('#modal').open || quantity !== expected || revisionHeader?.dataset.revisionId !== revision || revisionHeader?.dataset.revisionVersion !== String(version)) return;
+          const chart = document.querySelector('[data-chart-view] [data-chart-model]');
+          const final = chart && JSON.parse(chart.dataset.chartModel).series.find(s => s.name === 'Final');
+          // A auditoria começa pelos ajustes mais antigos. O último pode estar noutra página.
+          const audit = document.querySelector('[data-search-key="audit"]')?.closest('.panel');
+          const count = Number.parseInt(audit?.querySelector('.pagination span')?.textContent, 10);
+          if (!chart?.querySelector('svg') || final?.values.length !== months ||
+              Number(final.values[0]) !== Number(expected.replace(',', '.')) ||
+              document.querySelectorAll('[data-action="adjust"]').length !== rows ||
+              count !== version) return;
           scheduled = true;
           requestAnimationFrame(() => requestAnimationFrame(() => {
             window.__sopPerfResult = { durationMs: performance.now() - start, version };
@@ -52,7 +63,7 @@ test('guardar e mostrar ajuste: revisão de 300 células, 30 medições sem conc
         });
         document.addEventListener('click', click, true);
         observer.observe(document.querySelector('#conteudo'), { childList: true, subtree: true, characterData: true });
-      }, { expected: value.replace('.', ','), version, revision });
+      }, { expected: value.replace('.', ','), version, revision, rows: report.displayedRowsPerPage, months: metadata.horizonMonths });
       await dialog.getByRole('button', { name: 'Guardar ajuste', exact: true }).click();
       await page.waitForFunction(() => window.__sopPerfResult !== null, null, { timeout: 15000 });
       const timing = await page.evaluate(() => window.__sopPerfResult);

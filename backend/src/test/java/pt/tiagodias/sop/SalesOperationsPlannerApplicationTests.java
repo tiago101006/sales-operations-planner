@@ -68,7 +68,7 @@ class SalesOperationsPlannerApplicationTests {
 				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='1' AND type='SQL' AND success=1",
 				Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject(
-				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='21' AND type='SQL' AND success=1",
+				"SELECT COUNT(*) FROM flyway_schema_history WHERE version='22' AND type='SQL' AND success=1",
 				Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM utilizador", Integer.class)).isZero();
 

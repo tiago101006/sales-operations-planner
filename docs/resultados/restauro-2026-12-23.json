@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-12-23T15:14:14.778153+00:00",
+  "schemaAndDataMatch": true,
+  "originalsMatch": true,
+  "backendHealthy": true,
+  "privateApiStatus": 401,
+  "rows": {
+    "plano_publicado": 5,
+    "linha_plano": 666,
+    "revisao_cenario": 13,
+    "evento_revisao": 111,
+    "ajuste": 84,
+    "lote": 15,
+    "calendario": 0,
+    "promocao": 0
+  },
+  "files": 15,
+  "retained": false,
+  "tablesVerified": 44,
+  "flywayVersion": 22,
+  "scope": "Extrato do ensaio com cópia temporária, leitura consistente verificada antes e depois, MySQL e volume de destino isolados. Contagens selecionadas."
+}

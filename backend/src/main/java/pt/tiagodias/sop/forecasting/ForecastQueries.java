@@ -32,7 +32,8 @@ public class ForecastQueries {
                 ImportQueries.instant(rs, "corte_temporal"), rs.getDate("ultimo_periodo_treino").toLocalDate().toString().substring(0, 7),
                 rs.getInt("horizonte_meses"), rs.getString("metodo_pedido"), json.readTree(rs.getString("parametros")),
                 rs.getString("versao_software"), rs.getString("versao_motor"), rs.getString("estado"), rs.getString("criado_por"),
-                ImportQueries.instant(rs, "criado_em"), ImportQueries.instant(rs, "concluido_em"), rs.getInt("previstos"), rs.getInt("insuficientes"), rs.getInt("total_linhas"), rs.getInt("recursos"), rs.getInt("erros"));
+                ImportQueries.instant(rs, "criado_em"), ImportQueries.instant(rs, "concluido_em"), rs.getInt("previstos"), rs.getInt("insuficientes"), rs.getInt("total_linhas"), rs.getInt("recursos"), rs.getInt("erros"),
+                rs.getString("lote_calendario_id"),rs.getString("lote_promocoes_id"));
     }
 
     public ExecucaoDto get(long id) {
@@ -43,6 +44,28 @@ public class ForecastQueries {
     public Pagina<ExecucaoDto> list(int page, int size) {
 
         var result=SearchPage.page(jdbc,HEADER,SearchPage.order("id DESC", "id", "metodo_pedido", "ultimo_periodo_treino", "horizonte_meses", "previstos", "estado"),this::map,page,size,"id,metodo_pedido,estado,tipo_serie,lote_historico_id","criado_em");
+        return new Pagina<>(result.items(),page,size,result.total(),result.pages());
+    }
+
+    // One calendar entry per month, one campaign per affected product/month.
+    public Pagina<ContextoDto> context(long id, int page, int size) {
+        var execution = get(id);
+        var result = SearchPage.page(jdbc, """
+                SELECT c.periodo,NULL codigo,c.dias_uteis,c.feriados,c.periodo_especial descricao,0 campanha
+                FROM calendario c WHERE c.lote_id=? AND c.periodo BETWEEN ? AND ?
+                UNION ALL
+                SELECT l.periodo,p.codigo,NULL,NULL,m.descricao,m.id
+                FROM linha_previsao l JOIN produto p ON p.id=l.produto_id
+                JOIN promocao m ON m.produto_id=l.produto_id AND m.lote_id=?
+                    AND m.inicio<=LAST_DAY(l.periodo) AND m.fim>=l.periodo
+                WHERE l.execucao_id=?
+                ""","periodo,codigo,campanha",(rs,n)->new ContextoDto(
+                    YearMonth.from(rs.getDate("periodo").toLocalDate()).toString(),rs.getString("codigo"),
+                    rs.getObject("dias_uteis",Integer.class),rs.getObject("feriados",Integer.class),rs.getString("descricao")),
+                page,size,"codigo,descricao","periodo",execution.loteCalendarioId(),
+                YearMonth.parse(execution.ultimoPeriodoTreino()).plusMonths(1).atDay(1),
+                YearMonth.parse(execution.ultimoPeriodoTreino()).plusMonths(execution.horizonteMeses()).atDay(1),
+                execution.lotePromocoesId(),id);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
 

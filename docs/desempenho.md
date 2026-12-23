@@ -1,6 +1,12 @@
 # NexoPlan • Medição de desempenho
 
-## Resultado observado
+## Verificação do RNF03 em 23 de dezembro de 2026
+
+Com 100 produtos, três meses, cinco ajustes de aquecimento e 30 medições, o p95 foi de **146,1 ms**, abaixo do limite de 2 000 ms. A mediana foi de 125,1 ms e o máximo de 158,5 ms. O [registo desta execução](resultados/desempenho-2026-12-23.json) identifica a versão local com alterações ainda por publicar.
+
+O teste passou a contar as linhas apresentadas (10 nesta execução). Além da quantidade, versão e fecho do formulário, confirma a atualização da tabela, os três meses da série final do gráfico, o valor do primeiro mês e o total da auditoria. Aguarda dois ciclos de desenho do navegador. A auditoria é paginada, pelo que o ajuste mais recente pode ficar noutra página. O teste final verifica 35 ajustes e a conservação da previsão base. O ensaio cobre uma sessão local e não mede a carga de vários utilizadores.
+
+## Resultado histórico de novembro
 
 Na execução de **10 de novembro de 2026, às 23:15 UTC**, a meta local de p95 ≤ 2 000 ms
 foi atingida para guardar e apresentar um ajuste numa revisão com 300 células.
@@ -25,7 +31,7 @@ O p95 usa *nearest rank*: ordenar as 30 durações e selecionar a posição
 15 e 16. Nenhuma amostra medida é removida, incluindo a mais lenta. Os testes do
 resumo estatístico verificam também a conservação de valores extremos.
 
-## O que foi medido
+## O que foi medido em novembro
 
 A contagem começa no evento de clique em **Guardar ajuste**, já com o formulário
 preenchido. Termina depois de a quantidade e a versão esperadas aparecerem no DOM,
@@ -38,7 +44,7 @@ dos dados e atualização da interface. Exclui o tempo humano para abrir/preench
 formulário, login, geração de previsões e arranque dos serviços.
 
 **Dimensão e paginação:** 100 produtos × 3 meses = 300 células na revisão. A página
-utilizada tem **20 linhas visíveis**; não se afirma que as 300 são renderizadas de
+utilizada foi descrita no registo de novembro com **20 linhas visíveis** (valor fixo no teste antigo); não se afirma que as 300 são renderizadas de
 uma vez. O ensaio usa um único utilizador e 35 substituições sequenciais da mesma
 célula (5 aquecimentos + 30 medições), com quantidades distintas e motivo obrigatório.
 Ao terminar, confirma versão 35, 35 ajustes auditados, 300 células e previsão base

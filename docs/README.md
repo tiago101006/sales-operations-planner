@@ -34,6 +34,8 @@ Os conjuntos são fictícios e têm finalidades diferentes. Antes de importar, c
 
 ## Testes e evidência
 
+- [Matriz de cumprimento dos 15 requisitos de Projeto I](matriz-requisitos.md)
+
 - [Validação funcional](validacao-piloto.md) e [revisão técnica de 18 de novembro de 2026](validacao-tecnica-2026-11-18.md)
 - [Validação numérica](validacao/README.md) e [notebook executável](validacao/validacao-nexoplan.ipynb)
 - [Ensaio de desempenho](desempenho.md) e [resultados de 10 de novembro de 2026](resultados/desempenho-2026-11-10.json)

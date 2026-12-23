@@ -83,7 +83,7 @@ produtos entretanto inativados, preservando a monitorização de planos antigos.
 
 Uma correção aponta para lote VALIDADO do mesmo tipo e cria um snapshot completo
 novo; não junta linhas nem altera lotes/avaliações anteriores. HISTORICO conserva
-o seu contrato e regras anteriores. CALENDARIO/PROMOCOES ainda não são suportados.
+o seu contrato e regras anteriores. Os [calendários e promoções](importacao-historicos.md) acompanham a previsão.
 
 Consultas por lote (os quatro perfis internos, sem CONSUMIDOR):
 

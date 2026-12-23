@@ -28,8 +28,8 @@ public class ImportService {
     }
 
     public LoteDto upload(MultipartFile file, String tipo, String origem, String versao, Long previous, String email) {
-        if (!java.util.Set.of("HISTORICO","REALIZADOS","OPERACIONAL").contains(tipo) || !versao.equals("v1")) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Tipos suportados: HISTORICO, REALIZADOS e OPERACIONAL; esquema v1.");
+        if (!java.util.Set.of("HISTORICO","REALIZADOS","OPERACIONAL","CALENDARIO","PROMOCOES").contains(tipo) || !versao.equals("v1")) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Tipos suportados: HISTORICO, CALENDARIO, PROMOCOES, REALIZADOS e OPERACIONAL; esquema v1.");
         }
         if (origem.isBlank() || origem.strip().length() > 160) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Indica uma origem entre 1 e 160 caracteres.");
@@ -53,6 +53,9 @@ public class ImportService {
             Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
             String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
             if(tipo.equals("HISTORICO")) { return writer.persist(parser.parse(bytes, now), origem.strip(), filename, stored, hash, previous, email, now); }
+            if (tipo.equals("CALENDARIO") || tipo.equals("PROMOCOES")) {
+                return outcomeWriter.persistPlanning(PlanningCsvParser.parse(bytes,tipo),tipo,origem.strip(),filename,stored,hash,previous,email,now);
+            }
             return outcomeWriter.persist(outcomes.parse(bytes,tipo,now),tipo,origem.strip(),filename,stored,hash,previous,email,now);
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException(exception);

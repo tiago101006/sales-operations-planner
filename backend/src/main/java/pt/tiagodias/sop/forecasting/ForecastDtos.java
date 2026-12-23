@@ -20,13 +20,15 @@ public final class ForecastDtos {
                                  @NotBlank @Pattern(regexp = "[1-9][0-9]{3}-(0[1-9]|1[0-2])") String ultimoPeriodoTreino,
                                  @NotNull @Min(1) @Max(12) Integer horizonteMeses,
                                  @NotBlank @Pattern(regexp = "MEDIA_MOVEL|ETS") String metodo,
-                                 @NotNull @Valid Parametros parametros, @Positive Long produtoId) {}
+                                 @NotNull @Valid Parametros parametros, @Positive Long produtoId,
+                                 @Positive Long loteCalendarioId, @Positive Long lotePromocoesId) {}
     public record ExecucaoDto(String id, String loteHistoricoId, String tipoSerie, Instant corteTemporal,
                               String ultimoPeriodoTreino, int horizonteMeses, String metodo,
                               JsonNode parametros, String versaoSoftware, String versaoMotor,
                               String estado, String criadoPor, Instant criadoEm, Instant concluidoEm,
                               int produtosPrevistos, int produtosInsuficientes, int totalLinhas,
-                              int produtosRecurso, int produtosErro) {}
+                              int produtosRecurso, int produtosErro, String loteCalendarioId, String lotePromocoesId) {}
+    public record ContextoDto(String periodo, String produto, Integer diasUteis, Integer feriados, String descricao) {}
     public record LinhaDto(String produtoId, String produto, String unidade, String periodo, int horizonte, String quantidadeBase) {}
     public record DiagnosticoDto(String produtoId, String produto, String estado, String metodoAplicado, String diagnostico,
                                  JsonNode parametrosAplicados) {}

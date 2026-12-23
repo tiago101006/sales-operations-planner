@@ -17,6 +17,8 @@ public final class ImportDtos {
                           Instant importadoEm, Instant disponivelEm, Instant validadoEm, int totalLinhas, int totalErros) {}
     public record ObservacaoDto(String id, String produtoId, String produto, String periodo, String tipo,
                                 String quantidade, String unidade, Instant disponivelEm) {}
+    public record MesDto(String periodo, int diasUteis, int feriados, String periodoEspecial) {}
+    public record PromocaoDto(String produto, LocalDate inicio, LocalDate fim, String descricao) {}
     public record ResultadoDto(String id,String produtoId,String produto,String periodo,String unidade,
                                 Instant disponivelEm,Map<String,String> valores) {}
 

@@ -22,7 +22,7 @@ public class ScenarioQueries {
     private final JsonMapper json=JsonMapper.builder().build();
     public ScenarioQueries(JdbcTemplate jdbc) { this.jdbc=jdbc;this.named=new NamedParameterJdbcTemplate(jdbc); }
     private static final String CENARIO="SELECT c.*,(SELECT COUNT(*) FROM revisao_cenario r WHERE r.cenario_id=c.id) revisoes,(SELECT r.id FROM revisao_cenario r WHERE r.cenario_id=c.id ORDER BY r.numero DESC LIMIT 1) ultima FROM cenario c ";
-    private static final String REVISAO="SELECT r.*,(SELECT COUNT(*) FROM linha_cenario l WHERE l.revisao_id=r.id) linhas,(SELECT COUNT(*) FROM ajuste a WHERE a.revisao_id=r.id) ajustes FROM revisao_cenario r ";
+    private static final String REVISAO="SELECT r.*,e.lote_calendario_id,e.lote_promocoes_id,(SELECT COUNT(*) FROM linha_cenario l WHERE l.revisao_id=r.id) linhas,(SELECT COUNT(*) FROM ajuste a WHERE a.revisao_id=r.id) ajustes FROM revisao_cenario r JOIN execucao_previsao e ON e.id=r.execucao_id ";
     private static final String LINHAS="SELECT l.*,p.codigo,p.nome nome_produto,p.unidade,b.quantidade_base FROM linha_cenario l JOIN produto p ON p.id=l.produto_id JOIN linha_previsao b ON b.execucao_id=l.execucao_id AND b.produto_id=l.produto_id AND b.periodo=l.periodo ";
     private static final String AJUSTES="SELECT a.*,e.autor_id,u.nome autor_nome,e.ocorrido_em FROM ajuste a JOIN evento_revisao e ON e.id=a.evento_id JOIN utilizador u ON u.id=e.autor_id ";
     private static final String CHAIN_TEMPLATE="""
@@ -54,7 +54,7 @@ public class ScenarioQueries {
     }
     private RevisaoDto mapRevisao(ResultSet rs,int n)throws SQLException {
         return new RevisaoDto(rs.getString("id"),rs.getString("cenario_id"),rs.getString("execucao_id"),rs.getInt("numero"),rs.getString("revisao_origem_id"),
-                rs.getBigDecimal("fator").setScale(6).toPlainString(),json.readTree(rs.getString("pressupostos")),rs.getString("estado"),rs.getString("criado_por"),ImportQueries.instant(rs,"criado_em"),ImportQueries.instant(rs,"submetido_em"),ImportQueries.instant(rs,"decidido_em"),rs.getLong("versao_lock"),rs.getInt("linhas"),rs.getInt("ajustes"));
+                rs.getBigDecimal("fator").setScale(6).toPlainString(),json.readTree(rs.getString("pressupostos")),rs.getString("estado"),rs.getString("criado_por"),ImportQueries.instant(rs,"criado_em"),ImportQueries.instant(rs,"submetido_em"),ImportQueries.instant(rs,"decidido_em"),rs.getLong("versao_lock"),rs.getInt("linhas"),rs.getInt("ajustes"),rs.getString("lote_calendario_id"),rs.getString("lote_promocoes_id"));
     }
     public CenarioDto cenario(long id) { return jdbc.query(CENARIO+"WHERE c.id=?",this::mapCenario,id).stream().findFirst().orElseThrow(()->missing("Cenário")); }
     public RevisaoDto revisao(long id) { return jdbc.query(REVISAO+"WHERE r.id=?",this::mapRevisao,id).stream().findFirst().orElseThrow(()->missing("Revisão")); }

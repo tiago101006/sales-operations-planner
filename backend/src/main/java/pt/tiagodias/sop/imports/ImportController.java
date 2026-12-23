@@ -41,6 +41,14 @@ public class ImportController {
     @GetMapping("/{id}/observacoes")
     public Pagina<ObservacaoDto> observations(@PathVariable long id, @RequestParam(defaultValue = "0") int page,
                                              @RequestParam(defaultValue = "50") int size) { return queries.observations(id, page, size); }
+    @GetMapping("/{id}/calendario")
+    public Pagina<MesDto> calendar(@PathVariable long id, @RequestParam(defaultValue="0") int page,
+                                   @RequestParam(defaultValue="50") int size) { return queries.calendar(id,page,size); }
+
+    @GetMapping("/{id}/promocoes")
+    public Pagina<PromocaoDto> campaigns(@PathVariable long id, @RequestParam(defaultValue="0") int page,
+                                         @RequestParam(defaultValue="50") int size) { return queries.campaigns(id,page,size); }
+
     @GetMapping("/{id}/operacionais")
     public Pagina<ResultadoDto> operational(@PathVariable long id,@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="50")int size) { return queries.operational(id,page,size); }
 }

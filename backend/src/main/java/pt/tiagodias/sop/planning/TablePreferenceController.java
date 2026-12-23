@@ -24,7 +24,7 @@ public class TablePreferenceController {
         this.json = json;
     }
 
-    private static final String TABLES = "products|lots|lotRows|lotRowsErrors|forecasts|forecastLines|diagnostics|backtests|backtestGroups|backtestCells|scenarios|comparison|revisions|revisionLines|audit|events|plans|planLines|assessments|assessmentCells|team|pendingRevisions|draftRevisions|returnedRevisions";
+    private static final String TABLES = "products|lots|lotRows|calendarRows|campaignRows|forecastContext|lotRowsErrors|forecasts|forecastLines|diagnostics|backtests|backtestGroups|backtestCells|scenarios|comparison|revisions|revisionLines|audit|events|plans|planLines|assessments|assessmentCells|team|pendingRevisions|draftRevisions|returnedRevisions";
     private static final String MONTH = "|[1-9][0-9]{3}-(0[1-9]|1[0-2])";
     private static final String SORT = "|-?[a-z_]{1,48}";
 

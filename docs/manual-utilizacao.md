@@ -198,8 +198,18 @@ Em **Importações → Importar CSV**:
 | Tipo | Utilização |
 |---|---|
 | Histórico de vendas / consumo | Treinar previsões e comparar modelos |
+| Calendário | Consultar dias úteis, feriados e períodos especiais por mês |
+| Promoções | Identificar campanhas por produto e intervalo de datas |
 | Procura realizada | Comparar o que aconteceu com o plano |
 | Resultados operacionais | Medir serviço, ruturas, stock e perdas |
+
+Ao escolher o tipo, usa **Descarregar exemplo CSV** e adapta o ficheiro.
+Para calendários e promoções, a disponibilidade é registada automaticamente.
+Abre **Gerar previsão** no lote validado para o deixar selecionado. Escolhe
+o histórico e, se necessário, o segundo lote em **Contexto da previsão**.
+Consulta **Calendário e promoções** na previsão e nas revisões do cenário.
+Se a campanha justificar um ajuste, regista a quantidade e o motivo no cenário.
+A previsão base mantém os valores do modelo.
 
 O CSV usa UTF-8, separador `;`, cabeçalho, meses `AAAA-MM` e ponto decimal.
 A data de disponibilidade indica quando o registo ficou conhecido, em UTC (`Z`).

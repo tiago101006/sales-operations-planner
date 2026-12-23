@@ -279,21 +279,31 @@ export function createViews(ctx) {
       writer() ? 'Começa pelo histórico de vendas ou consumo. Os códigos do ficheiro CSV devem coincidir com os do catálogo.' : 'Aqui podes consultar os ficheiros importados pela equipa e os resultados da validação.',
       newButton('Importar CSV','import'),'upload');
     return heading('', 'Importação de dados', '', '<a class="btn" href="#/qualidade">Qualidade dos dados</a>' + newButton('Importar CSV', 'import')) +
-      overviewHelp('Que dados posso importar?', 'Para fazer previsões, importa o histórico de vendas ou consumo.<br>Para avaliar planos, importa a procura real e os dados operacionais.') +
+      overviewHelp('Que dados posso importar?', 'Para fazer previsões, importa o histórico de vendas ou consumo. Podes associar um calendário e promoções para orientar os ajustes nos cenários.<br>Para avaliar planos, importa a procura real e os dados operacionais.') +
       panel('Lotes recebidos', 'O original e o histórico de cada importação são conservados.', table(['Ficheiro / origem', 'Tipo', 'Registos', 'Estado', 'Recebido', ''], data.items.map(l => [`<strong>${esc(l.nomeFicheiro)}</strong><small>#${esc(l.id)} · ${esc(l.origem)}</small>`, esc(label(l.tipo)), esc(l.totalLinhas), badge(l.estado), esc(date(l.importadoEm)), `<a class="btn small" href="#/lote/${esc(l.id)}">Detalhes</a>`])) + pager(data, 'lots'));
   }
   async function lot(id) {
     const lot = await api.get(`/lotes/${id}`);
     const rejected = lot.estado === 'REJEITADO';
-    const kind = rejected ? 'erros' : lot.tipo === 'OPERACIONAL' ? 'operacionais' : 'observacoes';
-    const data = await page(rejected ? 'lotRowsErrors' : 'lotRows', `/lotes/${id}/${kind}`);
+    const types = { CALENDARIO: ['calendario','calendarRows'], PROMOCOES: ['promocoes','campaignRows'], OPERACIONAL: ['operacionais','lotRows'] };
+    const [kind, key] = rejected ? ['erros','lotRowsErrors'] : types[lot.tipo] || ['observacoes','lotRows'];
+    const data = await page(key, `/lotes/${id}/${kind}`);
     let rows, headers;
     if (rejected) { headers = ['Registo CSV', 'Campo', 'Diagnóstico']; rows = data.items.map(e => [esc(e.numeroLinha), esc(e.campo), `<strong>${esc(e.codigo)}</strong><small>${esc(e.mensagem)}</small>`]); }
-    else if (kind === 'operacionais') {
+    else if (kind === 'calendario') {
+      headers = ['Mês', 'Dias úteis', 'Feriados', 'Período especial'];
+      rows = data.items.map(r => [esc(month(r.periodo)),esc(r.diasUteis),esc(r.feriados),esc(r.periodoEspecial || 'Sem indicação')]);
+    } else if (kind === 'promocoes') {
+      const day = value => esc(value.split('-').reverse().join('/'));
+      headers = ['Produto', 'Promoção', 'Início', 'Fim'];
+      rows = data.items.map(r => [esc(r.produto),esc(r.descricao),day(r.inicio),day(r.fim)]);
+    } else if (kind === 'operacionais') {
       headers = ['Produto', 'Mês', 'Solicitadas / satisfeitas', 'Dias observados / sem stock', 'Stock / limite', 'Perdas', 'Disponível'];
       rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), `${q(r.valores.unidades_solicitadas)} / ${q(r.valores.unidades_satisfeitas_no_prazo)}`, `${q(r.valores.dias_observados_com_procura)} / ${q(r.valores.dias_com_procura_sem_stock)}`, `${q(r.valores.stock_fecho)} / ${q(r.valores.limite_stock)}`, q(r.valores.unidades_perdidas), esc(date(r.disponivelEm))]);
     } else { headers = ['Produto', 'Mês', 'Tipo', 'Quantidade', 'Unidade', 'Disponível']; rows = data.items.map(r => [esc(r.produto), esc(month(r.periodo)), esc(r.tipo), `<span class="num">${q(r.quantidade)}</span>`, esc(r.unidade), esc(date(r.disponivelEm))]); }
-    const forecastAction = lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? `<a class="btn" href="#/qualidade/${esc(lot.id)}">Qualidade dos dados</a>` + newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
+    const forecastAction = ['calendario','promocoes'].includes(kind)
+      ? newButton('Gerar previsão', 'forecast', `data-context-lot="${esc(lot.id)}"`)
+      : lot.tipo === 'HISTORICO' && lot.estado === 'VALIDADO' ? `<a class="btn" href="#/qualidade/${esc(lot.id)}">Qualidade dos dados</a>` + newButton('Gerar previsão', 'forecast', `data-history="${esc(lot.id)}"`) : '';
     return back('importacoes', 'Importações') + heading('Lote #' + esc(id), esc(lot.nomeFicheiro), 'Origem: ' + esc(lot.origem), badge(lot.estado) + forecastAction) +
       panel('Proveniência', '', meta([['Tipo', esc(label(lot.tipo))], ['Recebido', esc(date(lot.importadoEm))], ['Registos', esc(lot.totalLinhas)], ['Erros', esc(lot.totalErros)], ['Corrige lote', esc(lot.substituiLoteId || 'Não se aplica')]]) + `<details class="lot-technical">
         <summary>Detalhes técnicos</summary>
@@ -304,7 +314,7 @@ export function createViews(ctx) {
         </div>
       </details>`) +
       (rejected ? info('Corrige os erros e volta a importar o ficheiro.', true) : '') +
-      panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', '', table(headers, rows) + pager(data, rejected ? 'lotRowsErrors' : 'lotRows'));
+      panel(rejected ? 'Diagnósticos da importação' : 'Registos validados', '', table(headers, rows) + pager(data,key));
   }
 
   async function forecasts() {
@@ -314,6 +324,22 @@ export function createViews(ctx) {
     return heading('', 'Previsões', '', newButton('Gerar previsão', 'forecast') + '<a class="btn" href="#/backtests">Comparar modelos</a>') +
       panel('Execuções de previsão', 'Abre uma previsão para consultar o histórico e os parâmetros usados.', table(['Execução', 'Método', 'Último mês de treino', 'Horizonte', 'Produtos previstos', 'Estado', ''], data.items.map(e => [`<strong>#${esc(e.id)}</strong><small>Lote #${esc(e.loteHistoricoId)} · ${esc(e.tipoSerie)}</small>`, esc(label(e.metodo)), esc(month(e.ultimoPeriodoTreino)), esc(e.horizonteMeses) + ' meses', esc(e.produtosPrevistos), badge(e.estado), `<a class="btn small" href="#/previsao/${esc(e.id)}">Consultar</a>`])) + pager(data, 'forecasts'));
   }
+  async function planningContext(execution, source) {
+    const { loteCalendarioId, lotePromocoesId } = source;
+    if (!loteCalendarioId && !lotePromocoesId) return '';
+    const data = await page('forecastContext', `/execucoes-previsao/${execution}/contexto`);
+    const link = (id,name) => id ? `<a class="btn small" href="#/lote/${esc(id)}">${name} #${esc(id)}</a>` : '';
+    const rows = data.items.map(row => [
+      esc(month(row.periodo)), esc(row.produto || 'Todos os produtos'),
+      row.produto ? 'Promoção' : esc(row.diasUteis) + ' dias úteis · ' + esc(row.feriados) + ' feriado' + (row.feriados === 1 ? '' : 's'),
+      esc(row.descricao || 'Sem indicação')
+    ]);
+    return panel('Calendário e promoções', 'Os lotes dão contexto aos ajustes. A previsão base mantém os valores do modelo.',
+      (rows.length ? table(['Mês','Produto','Contexto','Descrição'],rows) :
+        empty('Sem registos para estes produtos e meses')) + pager(data,'forecastContext'),
+      link(loteCalendarioId,'Calendário') + link(lotePromocoesId,'Promoções'));
+  }
+
   async function forecast(id, params) {
     const [e, lines, diagnostics, chartRows] = await Promise.all([api.get(`/execucoes-previsao/${id}`), detailLines('forecastLines', `/execucoes-previsao/${id}/linhas`, params), page('diagnostics', `/execucoes-previsao/${id}/diagnosticos`),
       api.all(`/execucoes-previsao/${id}/linhas`)]);
@@ -321,6 +347,7 @@ export function createViews(ctx) {
       panel('Configuração da execução', '', meta([['Histórico', 'Lote #' + esc(e.loteHistoricoId)], ...(e.parametros?.produtoId ? [['Produto', esc(chartRows[0]?.produto || diagnostics.items[0]?.produto || '#' + e.parametros.produtoId)]] : []), ['Série', esc(e.tipoSerie)], ['Dados conhecidos até', esc(date(e.corteTemporal))], ['Último mês de treino', esc(month(e.ultimoPeriodoTreino))], ['Gerada', esc(date(e.criadoEm))]])) +
       charts.render('forecast-' + id, chartRows, ({ first, points, control }) =>
         panel('Procura prevista' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Previsão base', values: points.map(p => p.quantidadeBase) }]) : empty('Sem previsões disponíveis')))) +
+      await planningContext(id,e) +
       selectionNotice(lines) + panel('Quantidades base', '', table(['Produto', 'Mês', 'Horizonte', 'Quantidade', 'Unidade'], lines.items.map(l => [esc(l.produto), `<time datetime="${esc(l.periodo)}">${esc(month(l.periodo))}</time>`, esc(l.horizonte), q(l.quantidadeBase), esc(l.unidade)])) + pager(lines, 'forecastLines')) +
       panel('Qualidade do cálculo', '', table(['Produto', 'Estado', 'Método aplicado', 'Diagnóstico'], diagnostics.items.map(d => [esc(d.produto), badge(d.estado), esc(d.metodoAplicado || 'Indisponível'), esc(d.diagnostico || 'Sem restrições assinaladas')])) + pager(diagnostics, 'diagnostics'));
   }
@@ -449,6 +476,7 @@ export function createViews(ctx) {
     }
     return { mount, context: { revision: r, adjustments, revisionCells: lines.items, currentScenario: c }, html: back(`cenarios?execucaoId=${r.execucaoId}`, 'Cenários da mesma previsão') + heading('Revisão #' + esc(r.id), esc(c.nome), `Cenário #${esc(c.id)} · ${r.numero}.ª versão deste cenário · ${esc(label(c.tipo))}`, actions, `data-revision-id="${esc(r.id)}" data-revision-version="${esc(r.versao)}"`) + note +
       panel('Pressupostos desta revisão', '', meta([['Estado', badge(r.estado)], [r.pressupostos.planoOrigemId ? 'Fator sobre o plano' : 'Fator', q(factorValue(r.fator))], ['Previsão', '#' + esc(r.execucaoId)], ['Origem', r.revisaoOrigemId ? `<a href="#/revisao/${esc(r.revisaoOrigemId)}">Revisão #${esc(r.revisaoOrigemId)}</a>` : r.pressupostos.planoOrigemId ? `<a href="#/plano/${esc(r.pressupostos.planoOrigemId)}">Plano #${esc(r.pressupostos.planoOrigemId)}</a>` : 'Previsão base'], ['Enviada para aprovação', esc(date(r.submetidoEm))]]) + `<p class="detail-description">${esc(r.pressupostos.descricao)}</p><div class="panel-body"><a class="btn small" href="#/cenario/${esc(c.id)}?revisaoId=${esc(r.id)}">Histórico de revisões deste cenário</a></div>`) +
+      await planningContext(r.execucaoId,r) +
       charts.render('revision-' + id, chartRows, ({ first, points, control }) =>
         panel('Evolução do cenário' + (first ? ' · ' + esc(first.produto) : ''), '', control + (first ? lineChart(points.map(p => p.periodo), [{ name: 'Base', values: points.map(p => p.quantidadeBase) }, { name: 'Calculada', values: points.map(p => p.quantidadeCalculada) }, { name: 'Final', values: points.map(p => p.quantidadeFinal) }]) : empty('Sem linhas')))) +
       panel('Quantidades por mês', '', toolbar + table(['Produto / mês', 'Base', 'Calculada', 'Final', 'Desvio', ''], lines.items.map((l, i) => [`${editable?pick(i,l.produto+' '+month(l.periodo)):''}<strong>${esc(l.produto)}</strong><small>${esc(month(l.periodo))} · ${esc(l.unidade)}</small>`, q(l.quantidadeBase), q(l.quantidadeCalculada), `<strong class="num">${q(l.quantidadeFinal)}</strong>`, percent(l.desvioPercentual), writer() && r.estado === 'RASCUNHO' ? b('Ajustar', 'adjust', `data-index="${i}"`, 'small') : '<span class="muted">Consulta</span>'])) + pager(lines, 'revisionLines')) +

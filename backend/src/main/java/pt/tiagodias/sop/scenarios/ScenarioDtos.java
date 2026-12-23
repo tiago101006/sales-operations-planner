@@ -29,7 +29,7 @@ public final class ScenarioDtos {
             int numeroRevisoes,String ultimaRevisaoId) {}
     public record RevisaoDto(String id,String cenarioId,String execucaoId,int numero,String revisaoOrigemId,
             String fator,JsonNode pressupostos,String estado,String criadoPor,Instant criadoEm,Instant submetidoEm,Instant decididoEm,long versao,
-            int totalLinhas,int totalAjustesLocais) {}
+            int totalLinhas,int totalAjustesLocais,String loteCalendarioId,String lotePromocoesId) {}
     public record ResumoRevisaoDto(RevisaoDto revisao,String cenarioNome,String autorNome) {}
     public record CenarioCriado(CenarioDto cenario,RevisaoDto revisao) {}
     public record LinhaDto(String produtoId,String produto,String unidade,String periodo,String quantidadeBase,

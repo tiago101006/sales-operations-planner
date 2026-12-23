@@ -68,12 +68,15 @@ class ImportTests {
         }
         void csrf() throws Exception { token = json.readTree(get("/api/v1/auth/csrf").body()).get("token").asText(); }
         HttpResponse<String> upload(byte[] bytes, boolean csrf, String previous, String filename) throws Exception {
+            return upload(bytes,csrf,previous,filename,"HISTORICO");
+        }
+        HttpResponse<String> upload(byte[] bytes, boolean csrf, String previous, String filename, String type) throws Exception {
             String boundary = "sop" + UUID.randomUUID();
             String meta = previous == null ? "" : "--" + boundary + "\r\nContent-Disposition: form-data; name=\"substituiLoteId\"\r\n\r\n" + previous + "\r\n";
             byte[] prefix = (meta + "--" + boundary + "\r\nContent-Disposition: form-data; name=\"ficheiro\"; filename=\"" + filename + "\"\r\nContent-Type: text/csv\r\n\r\n").getBytes(StandardCharsets.UTF_8);
             byte[] suffix = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
             var body = HttpRequest.BodyPublishers.concat(HttpRequest.BodyPublishers.ofByteArray(prefix), HttpRequest.BodyPublishers.ofByteArray(bytes), HttpRequest.BodyPublishers.ofByteArray(suffix));
-            var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/lotes"))
+            var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/lotes?tipo=" + type))
                     .header("Content-Type", "multipart/form-data; boundary=" + boundary).POST(body);
             if (csrf) { builder.header("X-CSRF-TOKEN", token); }
             return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
@@ -260,5 +263,44 @@ class ImportTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM lote", Long.class)).isEqualTo(lots);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM observacao", Long.class)).isEqualTo(observations);
         try (var paths = Files.list(STORAGE)) { assertThat(paths.count()).isEqualTo(files); }
+    }
+
+    @Test
+    void calendarAndPromotionsAreAtomicAndLinkedToForecast() throws Exception {
+        String calendar = "periodo;dias_uteis;feriados;periodo_especial\n2025-02;20;0;Inverno\n";
+        String campaigns = "produto;inicio;fim;descricao\nSKU-IMPORT;2025-02-28;2025-03-01;Campanha\n";
+        var cal = admin.upload(calendar.getBytes(StandardCharsets.UTF_8),true,null,"cal.csv","CALENDARIO");
+        var promo = admin.upload(campaigns.getBytes(StandardCharsets.UTF_8),true,null,"promo.csv","PROMOCOES");
+        assertThat(cal.statusCode()).isEqualTo(201);
+        assertThat(promo.statusCode()).isEqualTo(201);
+        assertThat(admin.get("/api/v1/lotes/"+lotId(cal)+"/calendario").body()).contains("Inverno");
+        assertThat(admin.get("/api/v1/lotes/"+lotId(promo)+"/promocoes").body()).contains("SKU-IMPORT","2025-03-01");
+        assertThat(admin.get("/api/v1/lotes/"+lotId(cal)+"/promocoes").statusCode()).isEqualTo(409);
+        assertThat(admin.upload(calendar.getBytes(),true,lotId(promo),"cal.csv","CALENDARIO").statusCode()).isEqualTo(409);
+        var bad = admin.upload((calendar+"2025-02;20;0;X\n2026-02;28;1;X\n").getBytes(),true,null,"cal.csv","CALENDARIO");
+        assertThat(bad.statusCode()).isEqualTo(422);
+        assertThat(admin.get("/api/v1/lotes/"+lotId(bad)+"/erros").body()).contains("CHAVE_DUPLICADA","VALOR_INVALIDO");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM calendario WHERE lote_id=?",Integer.class,lotId(bad))).isZero();
+        var invalid = admin.upload((campaigns+"SKU-IMPORT;2025-02-28;2025-03-01;campanha\n"+
+                "SKU-IMPORT;2025-02-29;2025-03-01;X\nSKU-IMPORT;2025-03-01;2025-02-28;X\n"+
+                "AUSENTE;2025-02-01;2025-02-02;X\nSKU-INATIVO;2025-02-01;2025-02-02;X\n").getBytes(),true,null,"p.csv","PROMOCOES");
+        assertThat(invalid.statusCode()).isEqualTo(422);
+        assertThat(admin.get("/api/v1/lotes/"+lotId(invalid)+"/erros").body())
+                .contains("CHAVE_DUPLICADA","DATA_INVALIDA","VALOR_INVALIDO","PRODUTO_DESCONHECIDO","PRODUTO_INATIVO");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM promocao WHERE lote_id=?",Integer.class,lotId(invalid))).isZero();
+
+        var history = admin.upload(valid().getBytes(),true,null,"dados.csv");
+        var body = new HashMap<String,Object>(Map.of("loteHistoricoId",lotId(history),"tipoSerie","VENDAS",
+                "ultimoPeriodoTreino","2025-01","horizonteMeses",2,"metodo","MEDIA_MOVEL","parametros",Map.of("janela",1),
+                "loteCalendarioId",lotId(cal),"lotePromocoesId",lotId(promo),"corteTemporal",java.time.Instant.now().toString()));
+        String path = "/api/v1/execucoes-previsao";
+        var forecast = admin.client.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+path))
+                .header("Content-Type","application/json").header("X-CSRF-TOKEN",admin.token)
+                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),HttpResponse.BodyHandlers.ofString());
+        assertThat(forecast.statusCode()).as(forecast.body()).isEqualTo(201);
+        var context = json.readTree(admin.get(path+"/"+lotId(forecast)+"/contexto").body());
+        assertThat(context.get("totalElements").asInt()).isEqualTo(3);
+        assertThat(context.get("items").get(0).get("diasUteis").asInt()).isEqualTo(20);
+        assertThat(context.get("items").get(2).get("periodo").asText()).isEqualTo("2025-03");
     }
 }

@@ -1980,3 +1980,51 @@ test('catálogo com 2 000 produtos carrega apenas a página visível', async ({p
   await expect(page.locator('.photo-cell')).toHaveCount(size);
   expect(pages).toEqual([0,1]);
 });
+
+test('calendário e promoções acompanham a previsão e os ajustes do cenário', async ({page}) => {
+  await page.goto('/');
+  await login(page,'admin@ui.test');
+  const dialog = modal(page);
+  const month = new Date().toISOString().slice(0,7);
+  async function upload(type,buffer) {
+    await openSection(page,'importacoes');
+    await page.getByRole('button',{name:'Importar CSV',exact:true}).click();
+    await dialog.locator('select[name=tipo]').selectOption(type);
+    await dialog.getByLabel('Origem',{exact:true}).fill('Contexto de ensaio');
+    if (type !== 'HISTORICO') {
+      const download = page.waitForEvent('download');
+      await dialog.getByText('Descarregar exemplo CSV').click();
+      const sample = await readFile(await (await download).path(),'utf8');
+      expect(sample.split('\r\n')[0]).toBe(buffer.toString().split('\n')[0]);
+    }
+    await dialog.locator('input[type=file]').setInputFiles({name:type+'.csv',mimeType:'text/csv',buffer});
+    const result = postResponse(page,'/lotes');
+    await dialog.getByRole('button',{name:'Importar e validar'}).click();
+    const response = await result;
+    expect(response.status()).toBe(201);
+    const {id} = await response.json();
+    await expect(page).toHaveURL(new RegExp('#/lote/'+id+'$'));
+    await expect(page.getByRole('heading',{name:'Registos validados'})).toBeVisible();
+    return id;
+  }
+  const history = await upload('HISTORICO',await readFile(process.env.SOP_UI_HISTORY));
+  const calendar = await upload('CALENDARIO',Buffer.from(`periodo;dias_uteis;feriados;periodo_especial\n${month};18;1;Época alta\n`));
+  await expect(page.locator('tbody')).toContainText('Época alta');
+  const campaign = await upload('PROMOCOES',Buffer.from(`produto;inicio;fim;descricao\nSKU_UI_ONE;${month}-01;${month}-15;Campanha <especial>\n`));
+  await page.getByRole('button',{name:'Gerar previsão',exact:true}).click();
+  await expect(dialog.locator('[name=lotePromocoesId]')).toHaveValue(campaign);
+  await dialog.locator('[name=loteCalendarioId]').selectOption(calendar);
+  const search = dialog.getByRole('combobox',{name:'Histórico validado'});
+  await search.fill('#'+history);
+  await search.press('Enter');
+  await dialog.getByRole('button',{name:'Gerar previsão',exact:true}).click();
+  const context = page.locator('section.panel').filter({hasText:'Calendário e promoções'});
+  await expect(context).toContainText('Época alta');
+  await expect(context).toContainText('Campanha <especial>');
+  await page.getByRole('link',{name:/Explorar cenários/}).click();
+  await page.locator('[data-kind=scenario]').first().click();
+  await dialog.getByLabel('Nome',{exact:true}).fill('Ajustes de campanha');
+  await dialog.getByLabel('Pressupostos',{exact:true}).fill('Época alta');
+  await dialog.getByRole('button',{name:'Criar cenário'}).click();
+  await expect(context).toContainText('Campanha <especial>');
+});
