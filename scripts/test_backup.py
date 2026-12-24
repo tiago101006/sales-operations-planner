@@ -11,6 +11,26 @@ import backup
 
 
 class BackupTests(unittest.TestCase):
+    def test_explicit_local_image_preserves_manifest_and_integrity_checks(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(backup, 'run') as run:
+            folder = Path(work)
+            original = 'sha256:' + 'a' * 64
+            replacement = 'sha256:' + 'b' * 64
+            mysql = 'sha256:' + 'c' * 64
+            manifest = {'format': 'nexoplan-backup-v1', 'database': 'test', 'backendImage': original,
+                        'mysqlImage': mysql, 'payloads': {'database.sql.gz': 'd' * 64}}
+            path = folder / 'manifest.json'
+            path.write_text(json.dumps(manifest))
+            (folder / 'database.sql.gz').write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                backup.validate_backup(folder, 'latest')
+            run.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'Integridade'):
+                backup.validate_backup(folder, replacement)
+            self.assertEqual([call.args[0][-1] for call in run.call_args_list], [replacement, mysql])
+            self.assertEqual(json.loads(path.read_text()), manifest)
+
+
     def test_inventories_original_bytes_and_rejects_traversal_links_and_duplicate_entries(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / 'imports.tar.gz'
@@ -62,7 +82,7 @@ class BackupTests(unittest.TestCase):
                 self.assertEqual(list(destination.iterdir()), [])
 
     def test_cleans_only_resources_created_by_failed_isolated_restore(self):
-        manifest = {'database': 'sop', 'mysqlImage': 'image'}
+        manifest = {'database': 'sop', 'mysqlImage': 'image', 'backendImage': 'backend'}
         with patch.object(backup, 'validate_backup', return_value=manifest), patch.object(backup, 'run', return_value=b''), \
              patch.object(backup, 'wait_database', side_effect=RuntimeError('simulação')), patch.object(backup.subprocess, 'run') as cleanup:
             with self.assertRaisesRegex(RuntimeError, 'simulação'):

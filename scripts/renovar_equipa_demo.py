@@ -74,12 +74,13 @@ def load_manifest(folder):
         path = (folder / filename).resolve()
         if not path.is_relative_to(folder) or not path.is_file() or path in pictures:
             raise ValueError("Retrato inválido, repetido ou fora da pasta do manifesto.")
-        image = path.read_bytes()
+        with path.open("rb") as source:
+            image = source.read(262144 + 1)
         digest = hashlib.sha256(image).hexdigest()
         if not 1 <= len(image) <= 262144 or digest != person.get("sha256"):
             raise ValueError("O tamanho ou SHA-256 de um retrato difere do manifesto.")
         try:
-            with Image.open(io.BytesIO(image)) as photo:
+            with Image.open(io.BytesIO(image), formats=["JPEG"]) as photo:
                 if photo.format != "JPEG" or photo.size != (256, 256):
                     raise ValueError("Os retratos finais devem ser JPEG de 256 × 256 píxeis.")
                 photo.verify()

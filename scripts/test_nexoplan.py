@@ -27,6 +27,19 @@ class LocalAiSetupTests(unittest.TestCase):
         root_patch.start()
         self.addCleanup(root_patch.stop)
 
+    def test_private_files_preserve_contents_and_reject_links(self):
+        self.env.chmod(0o644)
+        launcher.protect_local_files()
+        self.assertEqual(self.env.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.env.read_text(), self.original)
+        other = self.root / 'other'
+        other.write_text('test')
+        other.chmod(0o644)
+        (self.root / 'acessosNexoPlan.md').symlink_to(other)
+        with self.assertRaises(OSError):
+            launcher.protect_local_files()
+        self.assertEqual(other.stat().st_mode & 0o777, 0o644)
+
     @patch.object(launcher, 'start')
     @patch.object(launcher, 'ai_configuration', return_value=(False, 'qwen3.5:4b-q4_K_M'))
     @patch.object(launcher, 'compose')

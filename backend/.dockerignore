@@ -1,4 +1,9 @@
-target
-.git
-.env
-.env.*
+*
+!pom.xml
+!src/
+!src/**
+**/.env
+**/.env.*
+**/*.key
+**/*.p12
+**/*.pem

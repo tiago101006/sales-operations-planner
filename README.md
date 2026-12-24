@@ -12,6 +12,7 @@ Requer Docker com Docker Compose, Python 3 e Bash. Executa os comandos na raiz d
 
    ```bash
    cp -n .env.example .env
+   chmod 600 .env
    ```
 
 2. Define `MYSQL_PASSWORD` e `MYSQL_ROOT_PASSWORD` no `.env`. Inicia a aplicação e aguarda a confirmação de que o serviço está pronto.

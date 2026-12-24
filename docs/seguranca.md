@@ -1,5 +1,9 @@
 # Segurança do NexoPlan
 
+A [revisão de 23 de dezembro de 2026](security/revisao-2026-12-23.md) atualiza os resultados, as medidas aplicadas e os pontos por validar.
+
+## Revisão de novembro
+
 Revisão técnica realizada em 12 de novembro de 2026 sobre o backend, interface,
 configuração Docker e dependências do projeto. A revisão inclui alterações e
 testes de regressão. A avaliação de uma futura instalação pública depende também

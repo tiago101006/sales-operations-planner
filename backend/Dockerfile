@@ -12,5 +12,7 @@ WORKDIR /app
 RUN mkdir -p /app/imports && chown 10001:10001 /app/imports
 COPY --from=build --chown=10001:10001 /build/target/sales-operations-planner-0.0.1-SNAPSHOT.jar app.jar
 USER 10001:10001
+# O Compose publica a porta apenas no endereço local do anfitrião.
+ENV SERVER_ADDRESS=0.0.0.0
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

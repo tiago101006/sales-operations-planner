@@ -62,11 +62,10 @@ jobs:
         working-directory: frontend-tests
         run: npm test
 
-      - name: Verificar salvaguardas de backup e restauro
-        run: python3 -m unittest discover -s scripts -p test_backup.py
-
-      - name: Verificar configuração segura da IA local
-        run: python3 -m unittest discover -s scripts -p test_nexoplan.py
+      - name: Verificar cópias de segurança, configuração local e contas de demonstração
+        run: |
+          python3 -m pip install --only-binary=:all: -r scripts/requirements.txt
+          python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Validar dados sintéticos e previsões na API isolada
         run: python3 scripts/testar_dados_sinteticos.py

@@ -38,6 +38,11 @@ Os ficheiros são privados (pasta 0700, ficheiros 0600) e ficam fora do Git.
 O `.env` e as passwords do MySQL não são incluídos. Esta cópia contém dados de
 autenticação da aplicação e deve ser guardada como informação privada.
 
+O manifesto guarda os identificadores das imagens Docker. As imagens em si
+têm de ser conservadas em separado. Antes de substituir uma versão, preserva
+as imagens da aplicação e do MySQL num registo privado ou com `docker image save`.
+Uma etiqueta local não protege contra a perda do disco.
+
 ## Verificar um restauro real
 
 ```bash
@@ -51,12 +56,29 @@ A verificação confere os hashes dos arquivos, rejeita caminhos de extração
 inválidos, links e entradas duplicadas e cria **outra base, outro volume e outra
 rede**. Nunca importa SQL nem extrai originais sobre os volumes do projeto.
 
-Depois de restaurar, compara:
+Por omissão, o teste requer as imagens exatas do manifesto. Se a imagem do
+backend tiver sido substituída, podes ensaiar o restauro com outra imagem
+local de confiança. Usa apenas uma versão compatível com o esquema da cópia.
+Para testar a última compilação local do projeto nexoplan, executa
+
+```bash
+imagem=$(docker image inspect nexoplan-backend:latest --format '{{.Id}}')
+python3 scripts/backup.py verificar --ultimo --imagem-backend "$imagem"
+```
+
+O relatório identifica a imagem original e a testada. O manifesto mantém-se
+intacto. A imagem MySQL e as verificações de integridade continuam obrigatórias.
+Um resultado positivo comprova a compatibilidade com a imagem testada.
+
+Se o arranque aplicar uma migração, a comparação dos dados falha. Repete o
+ensaio com uma imagem correspondente à versão do esquema guardado.
+
+A verificação do restauro abrange os seguintes pontos.
 
 1. Definição de todas as tabelas, incluindo FKs, índices e contadores.
 2. Número de registos de cada tabela e SHA-256 do dump de todos os dados ordenados.
 3. Conteúdo e tamanho de todos os originais, incluindo a ligação SHA-256 aos lotes.
-4. Arranque do backend com a imagem registada, validação Flyway/JPA e saúde `UP`.
+4. Arranque do backend com a imagem selecionada, validação Flyway/JPA e saúde `UP`.
 5. API de planos sem sessão com HTTP 401 e dados intactos após o arranque.
 
 O backend restaurado usa uma porta nova ligada apenas a `127.0.0.1`. O MySQL

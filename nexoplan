@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import urllib.error
@@ -68,6 +69,23 @@ def prepare_ai():
         env_path.write_text(content, encoding='utf-8')
     print('Modelo preparado. A iniciar a aplicação com a Análise Inteligente.', flush=True)
     start(False)
+
+
+def protect_local_files():
+    for name in ('.env', '.nexoplan-local.json', 'compose.override.yaml', 'acessosNexoPlan.md'):
+        path = ROOT / name
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            continue
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise RuntimeError(f'Usa um ficheiro local privado para {name}.')
+            if info.st_mode & 0o077:
+                os.fchmod(fd, stat.S_IMODE(info.st_mode) & 0o600)
+        finally:
+            os.close(fd)
 
 
 def validate_local_setup():
@@ -186,6 +204,8 @@ def main():
         install_shortcut()
         return
     require_docker()
+    if args.comando in ('iniciar', 'abrir', 'preparar-ia'):
+        protect_local_files()
     validate_local_setup()
     if args.comando in ('iniciar', 'abrir'):
         start(not args.sem_navegador)

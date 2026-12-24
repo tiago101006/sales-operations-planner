@@ -108,6 +108,8 @@ class AuthenticationTests {
         assertThat(browser.sessionId()).isNotEqualTo(oldSession);
         var me = browser.request("GET", "/api/v1/auth/me", null, false);
         assertThat(me.statusCode()).isEqualTo(200);
+        assertThat(me.headers().firstValue("Cache-Control").orElse("")).contains("no-store");
+        assertThat(me.headers().firstValue("Cross-Origin-Resource-Policy")).contains("same-origin");
         assertThat(me.body()).contains("admin@example.test").doesNotContain("APROVADOR");
         var oldRequest = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/me"))
                 .header("Cookie", "JSESSIONID=" + oldSession).GET().build();
@@ -450,7 +452,10 @@ class AuthenticationTests {
     void protectsResponseHeadersAndDeniesUnconfiguredAndPrivatePaths() throws Exception {
         var browser = new Browser();
         var response = browser.request("GET", "/", null, false);
-        assertThat(response.headers().firstValue("Content-Security-Policy").orElse("")).contains("frame-ancestors 'none'", "object-src 'none'");
+        assertThat(response.headers().firstValue("Content-Security-Policy").orElse("")).contains("frame-ancestors 'none'", "object-src 'none'", "frame-src 'none'", "worker-src 'none'");
+        assertThat(response.headers().firstValue("Cross-Origin-Opener-Policy")).contains("same-origin");
+        assertThat(response.headers().firstValue("Cross-Origin-Resource-Policy")).contains("same-origin");
+        assertThat(response.headers().firstValue("X-Permitted-Cross-Domain-Policies")).contains("none");
         assertThat(response.headers().firstValue("X-Frame-Options").orElse("")).isEqualTo("DENY");
         assertThat(response.headers().firstValue("X-Content-Type-Options").orElse("")).isEqualTo("nosniff");
         assertThat(response.headers().firstValue("Referrer-Policy").orElse("")).isEqualTo("no-referrer");

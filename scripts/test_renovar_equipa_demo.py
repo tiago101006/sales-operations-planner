@@ -42,6 +42,21 @@ def original():
 
 
 class TeamRenewalTests(unittest.TestCase):
+    def test_rejects_non_jpeg_and_oversized_photos_even_with_matching_digest(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            data = fixture(folder)
+            person = data['pessoas'][0]
+            photo = folder / person['foto']
+            Image.new('RGB', (256, 256)).save(photo, 'PNG')
+            for raw in (photo.read_bytes(), bytes(262145)):
+                photo.write_bytes(raw)
+                person['sha256'] = hashlib.sha256(raw).hexdigest()
+                (folder / 'manifesto.json').write_text(json.dumps(data))
+                with self.assertRaises(ValueError):
+                    demo.load_manifest(folder)
+
+
     def test_accepts_only_exact_original_identities_and_catches_extra_users(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work);fixture(folder)

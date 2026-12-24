@@ -181,7 +181,7 @@ def create_backup(destination):
         return final
 
 
-def validate_backup(folder):
+def validate_backup(folder, backend_image=None):
     manifest = json.loads((folder / 'manifest.json').read_text())
     if manifest.get('format') != 'nexoplan-backup-v1':
         raise ValueError('Formato de backup desconhecido.')
@@ -189,7 +189,10 @@ def validate_backup(folder):
     for key in ['backendImage', 'mysqlImage']:
         if not re.fullmatch(r'sha256:[0-9a-f]{64}', manifest[key]):
             raise ValueError('A imagem do backup não é um identificador Docker válido.')
-        run(['docker', 'image', 'inspect', '--format', '{{.Id}}', manifest[key]])
+        image = backend_image if key == 'backendImage' and backend_image is not None else manifest[key]
+        if not re.fullmatch(r'sha256:[0-9a-f]{64}', image):
+            raise ValueError('Indica o identificador SHA-256 completo da imagem local.')
+        run(['docker', 'image', 'inspect', '--format', '{{.Id}}', image])
     for name in ['database.sql.gz', 'imports.tar.gz']:
         if digest(folder / name) != manifest['payloads'][name]:
             raise ValueError(f'Integridade inválida: {name}.')
@@ -208,8 +211,9 @@ def wait_database(container):
     raise RuntimeError('O MySQL isolado não ficou pronto.')
 
 
-def verify_backup(folder, keep=False):
-    manifest = validate_backup(folder)
+def verify_backup(folder, keep=False, backend_image=None):
+    manifest = validate_backup(folder, backend_image)
+    tested_image = backend_image if backend_image is not None else manifest['backendImage']
     tag = 'nexoplan-restore-' + uuid.uuid4().hex[:12]
     network, volume, database, backend = tag + '-net', tag + '-csv', tag + '-db', tag + '-web'
     created, retain = [], False
@@ -228,22 +232,26 @@ def verify_backup(folder, keep=False):
         with gzip.open(folder / 'database.sql.gz', 'rb') as source, tempfile.TemporaryFile() as errors:
             with subprocess.Popen(['docker', 'exec', '-i', database, 'sh', '-c', MYSQL], cwd=ROOT,
                                   stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors) as process:
-                shutil.copyfileobj(source, process.stdin);process.stdin.close()
+                try:
+                    shutil.copyfileobj(source, process.stdin)
+                    process.stdin.close()
+                except BrokenPipeError:
+                    raise RuntimeError('O MySQL isolado interrompeu a leitura da cópia SQL.') from None
                 if process.wait():
                     raise RuntimeError('O restauro SQL falhou no ambiente isolado.')
-        with gzip.open(folder / 'imports.tar.gz', 'rb') as source, tempfile.TemporaryFile() as errors:
-            with subprocess.Popen(['docker', 'run', '--rm', '-i', '--network', 'none', '--read-only', '--user', '0:0',
-                                   '--mount', f'type=volume,src={volume},dst=/imports', '--entrypoint', 'tar',
-                                   manifest['backendImage'], '-C', '/imports', '-xpf', '-'], cwd=ROOT,
-                                  stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors) as process:
-                shutil.copyfileobj(source, process.stdin);process.stdin.close()
-                if process.wait():
-                    raise RuntimeError('Falhou o restauro dos originais no volume novo.')
+        # O tar pode fechar a entrada antes de ler o enchimento final do arquivo.
+        with (folder / 'imports.tar.gz').open('rb') as source, tempfile.TemporaryFile() as errors:
+            result = subprocess.run(['docker', 'run', '--rm', '-i', '--network', 'none', '--read-only', '--user', '0:0',
+                                     '--mount', f'type=volume,src={volume},dst=/imports', '--entrypoint', 'tar',
+                                     tested_image, '-C', '/imports', '-xzpf', '-'], cwd=ROOT,
+                                    stdin=source, stdout=subprocess.DEVNULL, stderr=errors)
+            if result.returncode:
+                raise RuntimeError('Falhou o restauro dos originais no volume novo.')
         if database_inventory(database) != manifest['inventory']:
             raise ValueError('Esquema, contagens ou dados SQL restaurados diferem do backup.')
         with tempfile.TemporaryDirectory(prefix='nexoplan-restore-check-') as work:
             archive = Path(work) / 'originals.tar.gz'
-            volume_tar(manifest['backendImage'], volume, archive)
+            volume_tar(tested_image, volume, archive)
             if archive_inventory(archive) != manifest['files']:
                 raise ValueError('Os CSV restaurados diferem do backup.')
         validate_references(database, manifest['files'])
@@ -251,7 +259,7 @@ def verify_backup(folder, keep=False):
              '-p', '127.0.0.1::8080', '--mount', f'type=volume,src={volume},dst=/app/imports',
              '-e', 'MYSQL_DATABASE', '-e', 'MYSQL_USER', '-e', 'MYSQL_PASSWORD', '-e', 'MYSQL_HOST=db',
              '-e', 'MYSQL_PORT=3306', '-e', 'SPRING_CONFIG_IMPORT=', '-e', 'IMPORT_STORAGE_PATH=/app/imports',
-             '-e', 'SESSION_COOKIE_SECURE=false', '-e', 'JAVA_TOOL_OPTIONS=-Xmx384m', manifest['backendImage']], env=environment)
+             '-e', 'SESSION_COOKIE_SECURE=false', '-e', 'JAVA_TOOL_OPTIONS=-Xmx384m', tested_image], env=environment)
         created.append(('container', backend))
         port = run(['docker', 'port', backend, '8080/tcp']).decode().strip().rsplit(':', 1)[1]
         url = 'http://127.0.0.1:' + port
@@ -278,6 +286,7 @@ def verify_backup(folder, keep=False):
         reports.mkdir(parents=True, exist_ok=True, mode=0o700)
         report = reports / (tag + '.json')
         report.write_text(json.dumps({'backup': str(folder), 'verifiedAt': dt.datetime.now(dt.timezone.utc).isoformat(),
+                          'originalBackendImage': manifest['backendImage'], 'testedBackendImage': tested_image,
                           'schemaAndDataMatch': True, 'originalsMatch': True, 'backendHealthy': True,
                           'privateApiStatus': 401, 'rows': manifest['inventory']['rows'], 'files': len(manifest['files']),
                           'retained': keep, 'url': url if keep else None, 'resources': created if keep else []}, indent=2) + '\n')
@@ -304,6 +313,7 @@ def main():
     verify = commands.add_parser('verificar', help='Restaurar e comparar num ambiente Docker novo')
     verify.add_argument('backup', type=Path, nargs='?')
     verify.add_argument('--ultimo', action='store_true', help='Usar o backup mais recente em tmp/backups')
+    verify.add_argument('--imagem-backend', help='Identificador SHA-256 de uma imagem local de confiança para testar a compatibilidade')
     verify.add_argument('--manter', action='store_true', help='Manter a cópia restaurada numa porta nova após verificar')
     args = parser.parse_args()
     try:
@@ -319,7 +329,7 @@ def main():
                 args.backup = max(candidates, key=lambda p: p.name)
             if not args.backup:
                 parser.error('Indica a pasta do backup ou --ultimo.')
-            verify_backup(args.backup.expanduser().resolve(), args.manter)
+            verify_backup(args.backup.expanduser().resolve(), args.manter, args.imagem_backend)
     except (RuntimeError, ValueError, OSError, KeyError, json.JSONDecodeError, tarfile.TarError) as error:
         raise SystemExit(str(error)) from None
 
