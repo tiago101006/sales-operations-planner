@@ -62,6 +62,11 @@ Em **Monitorização → Analisar → Análise Inteligente**, a aplicação apre
 
 O Spring Boot serve a interface e a API. O MySQL guarda os dados e o Flyway aplica as [migrações SQL](backend/src/main/resources/db/migration/). Para alterar o esquema, acrescenta uma migração numerada. A [adoção de bases anteriores ao Flyway](docs/flyway.md) tem um procedimento próprio.
 
+## Ensaios de usabilidade
+
+O [guia das sessões de usabilidade](docs/usabilidade/ambiente.md) explica como
+preparar o piloto e as cinco cópias independentes para os participantes.
+
 ## Desenvolvimento e testes
 
 Os testes do servidor requerem Java 17 e Docker. Para os testes da interface, usa Node.js 20 ou superior. A validação dos scripts usa Python 3.11 ou superior com Pillow e bcrypt num ambiente virtual local.

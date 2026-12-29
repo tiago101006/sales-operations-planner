@@ -1,49 +1,31 @@
-# NexoPlan • Cartões de tarefa
+# NexoPlan • Ensaio de planeamento
 
-Usa a conta e a cópia de ensaio fornecidas. Estamos a avaliar a aplicação.
-Podes fazer perguntas, pedir uma pausa ou parar a qualquer momento.
+Sessão {{codigo}} • {{url}}
 
-## Dados fornecidos antes da sessão
+Imagina que trabalhas na Orla Norte, uma distribuidora alimentar fictícia. A equipa está a preparar as encomendas de arroz agulha de 1 kg, com o código SKU001.
 
-- Código de participante: POR_PREENCHER.
-- URL da cópia de ensaio: POR_PREENCHER.
-- Ficheiro recebido: POR_PREENCHER (histórico de SKU001).
-- Execução para as alternativas: POR_PREENCHER.
-- Cenários: UT-Otimista e UT-Conservador.
-- Se O01 for atribuída, revisão a analisar: POR_PREENCHER.
-- Se O02 for atribuída, plano e avaliação a consultar: POR_PREENCHER.
+Estamos a avaliar a aplicação. Podes pedir uma pausa ou terminar quando quiseres. Usa a conta que recebeste e avisa quando terminares cada tarefa ou se não conseguires avançar.
 
-## U01 • Disponibilizar um histórico
+## U01 • Vendas dos últimos dois anos
 
-Recebeste um ficheiro com o histórico de vendas de SKU001. Disponibiliza estes
-dados para o planeamento, usando a origem `Ensaio UT`, e confirma se foram aceites.
-Mostra onde verificarias essa informação.
+Recebeste o ficheiro {{ficheiro}} com as vendas mensais do produto SKU001. A equipa precisa desses dados para preparar as próximas encomendas.
 
-## U02 • Escolher entre alternativas
+Importa o ficheiro para a NexoPlan. Indica "Ensaio UT" como origem dos dados.
 
-Na execução indicada, a equipa preparou UT-Otimista e UT-Conservador. Compara as
-quantidades destas duas alternativas com a previsão base para SKU001. Indica qual
-prevê maior e menor procura no primeiro mês e explica a diferença entre a previsão
-base, um cenário e um plano publicado.
+Mostra como sabes se a aplicação aceitou o ficheiro que acabaste de enviar. Quantos registos foram aceites?
 
-## U03 • Justificar uma alteração
+## U02 • Encomendas de novembro
 
-Foi decidida uma quantidade final de **30,0000 unidades** para SKU001, no primeiro
-mês apresentado do cenário UT-Otimista. Regista a alteração com o motivo
-`Campanha de ensaio confirmada`.
+A equipa já preparou duas alternativas para novembro de 2026 com a previsão {{execucao}}. Podes usar essa previsão mesmo que não tenhas conseguido importar o ficheiro anterior.
 
-Mostra onde um colega conseguiria consultar o valor anterior, o novo valor, o
-motivo e o autor da alteração. Confirma se a previsão base e UT-Conservador
-mantiveram as quantidades anteriores.
+Compara a previsão base, o UT-Otimista e o UT-Conservador para o produto SKU001. Que quantidade indica cada um? Qual prevê a maior procura e qual prevê a menor?
 
-## O01 • Analisar uma decisão (complementar, conta APROVADOR)
+Mostra onde encontraste os valores no gráfico e na tabela. O que dirias a um colega que te perguntasse qual é a diferença entre uma previsão base, um cenário e um plano publicado?
 
-A equipa submeteu a revisão indicada pelo moderador. Encontra-a, consulta os
-pressupostos e a justificação dos ajustes e devolve-a com o motivo
-`Confirmar pressupostos da campanha de ensaio`.
+## U03 • Campanha confirmada
 
-## O02 • Consultar o resultado publicado (complementar, conta CONSUMIDOR)
+A equipa confirmou uma campanha de arroz e decidiu passar a encomenda de novembro de 2026 para 30 unidades de SKU001.
 
-Encontra o plano publicado indicado pelo moderador e obtém o seu CSV. Na avaliação
-associada, identifica uma métrica e explica se os dados disponíveis permitem
-interpretá-la ou se existe informação em falta.
+Altera apenas o cenário UT-Otimista associado à previsão {{execucao}}. Guarda a nova quantidade com a justificação "Campanha de ensaio confirmada".
+
+Mostra onde um colega pode confirmar quem fez a alteração, porquê e quais eram as quantidades antes e depois. O que aconteceu à previsão base e ao UT-Conservador nesse mês?

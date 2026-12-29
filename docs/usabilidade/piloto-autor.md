@@ -4,7 +4,26 @@ Este roteiro serve para ensaiar o percurso e encontrar dificuldades antes das
 sessões com colegas. É uma revisão guiada do autor, separada da avaliação com
 participantes. Registar apenas o que for realmente executado e observado.
 
-## Preparar a cópia
+## Piloto das tarefas U01 a U03
+
+Para o ensaio atual, usa [a cópia PILOTO](ambiente.md) e os cartões gerados em
+`tmp/usabilidade/sessoes/PILOTO/`, pela ordem U01, U02 e U03. A conta, os produtos, a previsão e
+os cenários já estão preparados. Antes de começar, verifica se o UT-Otimista
+ainda está em rascunho e sem ajustes. O [piloto técnico de 29 de dezembro](piloto-tecnico-2026-12-29.md)
+terminou com um ajuste de 30 unidades. Para repetir o ensaio nessa cópia,
+guarda primeiro as evidências e segue as [instruções de reposição](ambiente.md#repor-ou-eliminar)
+apenas para PILOTO. A reposição elimina os dados da cópia e muda a palavra-passe.
+
+Usa uma ficha nova com a data no nome, por exemplo `tmp/usabilidade/PILOTO-AAAA-MM-DD.md`.
+Mantém a ficha do ensaio de novembro separada. Regista as pausas, as dúvidas sobre
+as instruções e o tempo de cada tarefa. No fim, experimenta o questionário e
+confirma se a duração prevista é viável. O autor conhece a aplicação, pelo que
+este ensaio não mede a autonomia de um novo utilizador.
+
+O percurso manual abaixo destina-se apenas a quem pretenda testar também
+a configuração de uma instalação anterior.
+
+## Percurso manual alternativo
 
 Na raiz do projeto, uma cópia do último backup pode ser aberta com:
 

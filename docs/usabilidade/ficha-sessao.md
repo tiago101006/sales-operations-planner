@@ -1,7 +1,8 @@
 # NexoPlan • Ficha individual de observação
 
-**MODELO VAZIO.** Copiar para `tmp/usabilidade/P01.md` e preencher com observações reais.
-Não escrever nomes, contactos, passwords ou tokens.
+**Modelo para o moderador.** Guardar uma cópia por sessão em `tmp/usabilidade/`
+com o código correspondente, por exemplo `P01.md`. Os ensaios piloto ficam à parte.
+Não escrever nomes, contactos, palavras-passe ou códigos de acesso.
 
 ## Contexto
 
@@ -13,15 +14,18 @@ Não escrever nomes, contactos, passwords ou tokens.
 - Experiência em planeamento/gestão (descrição breve): POR_PREENCHER
 - Já conhecia a aplicação ou participou no desenvolvimento: POR_PREENCHER
 - Versão da aplicação / commit e alterações locais: POR_PREENCHER
-- Backup de referência e URL da cópia isolada: POR_PREENCHER
+- Referência da cópia (imagem e dados) e URL do ensaio: POR_PREENCHER
 - Navegador / versão / sistema: POR_PREENCHER
 - Resolução / zoom / condições de iluminação: POR_PREENCHER
 - Duração prevista / familiarização realizada: POR_PREENCHER
-- ID da execução / revisões UT / valores iniciais do primeiro mês: POR_PREENCHER
+- Versão do guião e utilização do guia de boas-vindas: POR_PREENCHER
+- ID da previsão e revisões dos dois cenários: POR_PREENCHER
 
 ## Registo por tarefa
 
 Estados: AUTONOMA / COM_AJUDA / NAO_CONCLUIDA / NAO_EXECUTADA.
+Tempo de atividade = tempo total menos pausas. Registar o motivo de uma tarefa
+não executada e deixar o tempo por preencher. Limite de dez minutos de atividade por tarefa.
 Registar tempo em segundos e separar pausas/interrupções. O registo principal não
 é apagado depois de uma tentativa assistida ou de uma correção.
 
@@ -33,9 +37,26 @@ Registar tempo em segundos e separar pausas/interrupções. O registo principal 
 | O01, se atribuída | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER |
 | O02, se atribuída | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER |
 
-- U01: encontrou a confirmação de validação? POR_PREENCHER
+- U01 • Número do novo lote, origem, estado e total de registos observados: POR_PREENCHER
+
+### U02 e U03 • SKU001 em novembro de 2026
+
+Transcreve apenas os valores observados. Assinala o que não foi possível verificar.
+
+- Página da tabela e mês selecionado no gráfico: POR_PREENCHER
+- Comparação numérica conseguida sem ajuda (sim / não / por observar): POR_PREENCHER
+
+| Série | Gráfico em U02 | Tabela em U02 | Gráfico após U03 | Tabela após U03 | Diferença ou arredondamento |
+|---|---|---|---|---|---|
+| Previsão base | | | | | |
+| UT-Otimista | | | | | |
+| UT-Conservador | | | | | |
+
+- U02 • Qual foi a maior e a menor procura, segundo a pessoa? POR_PREENCHER
 - U02: interpretação da base/cenário/plano (correta/parcial/incorreta e motivo): POR_PREENCHER
-- U03: justificação, autor e valores consultados; base/conservador preservados? POR_PREENCHER
+- U03 • Histórico consultado, valor anterior, novo valor, motivo e código do autor: POR_PREENCHER
+- U03 • Que código e mês identificou na auditoria? Coincidem com os da revisão? POR_PREENCHER
+- U03 • A base e o outro cenário mantiveram os valores? POR_PREENCHER
 - Realizou as tarefas U01 a U03 sem ajuda? POR_PREENCHER
 - Ajuda dada (tarefa, instante e conteúdo exato): POR_PREENCHER
 - Interrupção externa, desistência ou dados em falta: POR_PREENCHER
@@ -56,7 +77,9 @@ POR_PREENCHER
 
 ## Perguntas finais • questionário próprio do projeto
 
-Não calcular uma pontuação SUS nem uma classificação padronizada a partir destas respostas.
+Se a pessoa não guardou o ajuste, marcar a quarta pergunta como NÃO_RECOLHIDA.
+Anotar as razões das respostas em falta. Não calcular uma pontuação SUS nem
+uma classificação padronizada a partir destas respostas.
 
 | Pergunta | Escala | Resposta 1 a 5 ou NÃO_RECOLHIDA |
 |---|---|---|

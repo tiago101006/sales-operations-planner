@@ -24,7 +24,11 @@ public class ScenarioQueries {
     private static final String CENARIO="SELECT c.*,(SELECT COUNT(*) FROM revisao_cenario r WHERE r.cenario_id=c.id) revisoes,(SELECT r.id FROM revisao_cenario r WHERE r.cenario_id=c.id ORDER BY r.numero DESC LIMIT 1) ultima FROM cenario c ";
     private static final String REVISAO="SELECT r.*,e.lote_calendario_id,e.lote_promocoes_id,(SELECT COUNT(*) FROM linha_cenario l WHERE l.revisao_id=r.id) linhas,(SELECT COUNT(*) FROM ajuste a WHERE a.revisao_id=r.id) ajustes FROM revisao_cenario r JOIN execucao_previsao e ON e.id=r.execucao_id ";
     private static final String LINHAS="SELECT l.*,p.codigo,p.nome nome_produto,p.unidade,b.quantidade_base FROM linha_cenario l JOIN produto p ON p.id=l.produto_id JOIN linha_previsao b ON b.execucao_id=l.execucao_id AND b.produto_id=l.produto_id AND b.periodo=l.periodo ";
-    private static final String AJUSTES="SELECT a.*,e.autor_id,u.nome autor_nome,e.ocorrido_em FROM ajuste a JOIN evento_revisao e ON e.id=a.evento_id JOIN utilizador u ON u.id=e.autor_id ";
+    private static final String AJUSTES="""
+            a.*,p.codigo,e.autor_id,u.nome autor_nome,e.ocorrido_em
+            FROM ajuste a JOIN produto p ON p.id=a.produto_id
+            JOIN evento_revisao e ON e.id=a.evento_id JOIN utilizador u ON u.id=e.autor_id
+            """;
     private static final String CHAIN_TEMPLATE="""
             WITH RECURSIVE cadeia AS (
               SELECT r.id raiz,r.id,r.revisao_origem_id,r.pressupostos,0 nivel,CAST(9223372036854775807 AS SIGNED) limite
@@ -84,13 +88,14 @@ public class ScenarioQueries {
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     private AjusteDto ajuste(ResultSet rs,long context)throws SQLException {
-        return new AjusteDto(rs.getString("id"),rs.getString("evento_id"),rs.getString("revisao_id"),rs.getString("produto_id"),month(rs,"periodo"),rs.getInt("sequencia"),
+        return new AjusteDto(rs.getString("id"),rs.getString("evento_id"),rs.getString("revisao_id"),rs.getString("produto_id"),rs.getString("codigo"),month(rs,"periodo"),rs.getInt("sequencia"),
                 decimal(rs.getBigDecimal("valor_anterior")),decimal(rs.getBigDecimal("valor_novo")),rs.getString("justificacao"),rs.getString("autor_id"),rs.getString("autor_nome"),ImportQueries.instant(rs,"ocorrido_em"),rs.getLong("revisao_id")!=context);
     }
-    public AjusteDto ajuste(long id,long context) { return jdbc.query(AJUSTES+"WHERE a.id=?",(rs,n)->ajuste(rs,context),id).stream().findFirst().orElseThrow(()->missing("Ajuste")); }
+    public AjusteDto ajuste(long id,long context) { return jdbc.query("SELECT "+AJUSTES+"WHERE a.id=?",(rs,n)->ajuste(rs,context),id).stream().findFirst().orElseThrow(()->missing("Ajuste")); }
     public Pagina<AjusteDto> ajustes(long revision,boolean inherited,int page,int size) {
         revisao(revision);
-        var result=SearchPage.page(jdbc,CHAIN+AJUSTES.replace("SELECT a.*","SELECT c.nivel nivel,p.codigo,p.nome nome_produto,a.*")+"JOIN cadeia c ON c.id=a.revisao_id JOIN produto p ON p.id=a.produto_id WHERE a.id<=c.limite","nivel DESC,id",(rs,n)->ajuste(rs,revision),page,size,"codigo,nome_produto,autor_nome,justificacao","periodo",revision,inherited);
+        String sql=CHAIN+"SELECT c.nivel,p.nome nome_produto,"+AJUSTES+"JOIN cadeia c ON c.id=a.revisao_id WHERE a.id<=c.limite";
+        var result=SearchPage.page(jdbc,sql,"nivel DESC,id",(rs,n)->ajuste(rs,revision),page,size,"codigo,nome_produto,autor_nome,justificacao","periodo",revision,inherited);
         return new Pagina<>(result.items(),page,size,result.total(),result.pages());
     }
     public Pagina<EventoDto> eventos(long revision,int page,int size) {

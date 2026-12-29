@@ -40,6 +40,6 @@ Os conjuntos são fictícios e têm finalidades diferentes. Antes de importar, c
 - [Validação numérica](validacao/README.md) e [notebook executável](validacao/validacao-nexoplan.ipynb)
 - [Ensaio de desempenho](desempenho.md) e [resultados de 10 de novembro de 2026](resultados/desempenho-2026-11-10.json)
 - [Protocolo de usabilidade](usabilidade.md), [guião do participante](usabilidade/guiao-participante.md) e [ficha de sessão](usabilidade/ficha-sessao.md)
-- [Ensaio do autor](usabilidade/piloto-autor.md) e [síntese de resultados](usabilidade/sintese-resultados.md)
+- [Ensaio do autor](usabilidade/piloto-autor.md), [piloto técnico de 29 de dezembro](usabilidade/piloto-tecnico-2026-12-29.md) e [síntese de resultados](usabilidade/sintese-resultados.md)
 
 Os registos datados descrevem as versões ensaiadas. Para verificar a versão atual, segue os [comandos de teste](../README.md#desenvolvimento-e-testes).

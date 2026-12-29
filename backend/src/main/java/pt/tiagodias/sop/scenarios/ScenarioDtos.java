@@ -34,7 +34,7 @@ public final class ScenarioDtos {
     public record CenarioCriado(CenarioDto cenario,RevisaoDto revisao) {}
     public record LinhaDto(String produtoId,String produto,String unidade,String periodo,String quantidadeBase,
             String quantidadeCalculada,String quantidadeFinal,String desvioAbsoluto,String desvioPercentual) {}
-    public record AjusteDto(String id,String eventoId,String revisaoId,String produtoId,String periodo,int sequencia,
+    public record AjusteDto(String id,String eventoId,String revisaoId,String produtoId,String produto,String periodo,int sequencia,
             String valorAnterior,String valorNovo,String justificacao,String autorId,String autorNome,Instant ocorridoEm,boolean herdado) {}
     public record AjusteCriado(AjusteDto ajuste,long versaoAtual) {}
     public record EventoDto(String id,String revisaoId,String tipo,String autorId,String autorNome,Instant ocorridoEm,String motivo) {}

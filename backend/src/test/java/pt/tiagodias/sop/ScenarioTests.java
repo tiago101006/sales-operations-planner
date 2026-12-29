@@ -128,6 +128,8 @@ class ScenarioTests {
         var first=adjust(admin,revision,"120",0);assertThat(first.get("versaoAtual").asInt()).isEqualTo(1);
         assertThat(first.get("ajuste").get("valorAnterior").asText()).isEqualTo("110.0000");
         assertThat(first.get("ajuste").get("autorId").asText()).isEqualTo(adminId);
+        assertThat(first.get("ajuste").get("produtoId").asText()).isEqualTo(Long.toString(product));
+        assertThat(first.get("ajuste").get("produto").asText()).isEqualTo("SCENARIO");
         assertThat(first.get("ajuste").get("justificacao").asText()).isEqualTo("Campanha confirmada");
         assertThat(line(revision,"SCENARIO").get("quantidadeFinal").asText()).isEqualTo("120.0000");
         assertThat(line(revision(conservative),"SCENARIO").get("quantidadeFinal").asText()).isEqualTo("90.0000");
@@ -157,6 +159,7 @@ class ScenarioTests {
         var inherited=admin.get("/api/v1/revisoes/"+childId+"/ajustes?incluirHerdados=true");
         assertThat(inherited.get("totalElements").asInt()).isEqualTo(1);
         assertThat(inherited.get("items").get(0).get("herdado").asBoolean()).isTrue();
+        assertThat(inherited.get("items").get(0).get("produto").asText()).isEqualTo("SCENARIO");
         assertThat(inherited.get("items").get(0).get("autorId").asText()).isEqualTo(adminId);
         assertThat(inherited.get("items").get(0).get("valorNovo").asText()).isEqualTo("120.0000");
         adjust(planner,childId,"130",0);

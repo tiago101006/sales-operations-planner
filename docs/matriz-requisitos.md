@@ -1,6 +1,6 @@
 # NexoPlan • Matriz de cumprimento dos requisitos
 
-**Projeto II · 23 de dezembro de 2026 · Versão local com a migração V22**
+**Projeto II · 29 de dezembro de 2026 · Versão local com a migração V22**
 
 A referência é o relatório de Projeto I de Tiago Dias, tabelas 3 e 4 (pp. 6 e 7), tabela 12 (p. 26) e anexo B. A coluna «Projeto I» preserva a classificação do relatório entregue. A coluna «Atual» reflete o que foi possível demonstrar nesta revisão. A prioridade 1 ou 2 é a original. Cada requisito conta uma vez.
 
@@ -24,7 +24,7 @@ A referência é o relatório de Projeto I de Tiago Dias, tabelas 3 e 4 (pp. 6 e
 
 | Código | Prioridade | Critério de aceitação | Projeto I | Atual | Evidência verificada |
 | --- | --- | --- | --- | --- | --- |
-| RNF01 | 1 | Pelo menos quatro em cinco planeadores importam dados, comparam cenários e justificam um ajuste sem ajuda. Os valores dos gráficos também constam de tabelas. | Parcial | Parcial | Existe um piloto guiado do autor e há verificações automáticas da interface. Faltam as cinco sessões independentes e o registo da correspondência entre gráficos e tabelas nas tarefas. [Protocolo][U] · [Piloto][A] |
+| RNF01 | 1 | Pelo menos quatro em cinco planeadores importam dados, comparam cenários e justificam um ajuste sem ajuda. Os valores dos gráficos também constam de tabelas. | Parcial | Parcial | O [ensaio técnico][T] confirmou a correspondência entre o gráfico e a tabela para SKU001 em novembro de 2026, antes e depois do ajuste. Faltam as cinco sessões independentes. [Protocolo][U] · [Ensaio do autor][A] |
 | RNF02 | 1 | Gravar ajuste e evento em conjunto. Impedir a edição e a eliminação do histórico pela API. | Realizado | Realizado | Uma falha simulada anula a alteração da célula, da versão e do registo de auditoria. Os pedidos de alteração do histórico são recusados. [Auditoria][S] |
 | RNF03 | 1 | Em 30 medições após aquecimento, obter p95 até 2 000 ms entre guardar o ajuste e ver o cenário recalculado, com 100 produtos e três meses. | Parcial | Realizado | O p95 foi de 146,1 ms e a mediana de 125,1 ms. O navegador confirmou a versão, a tabela paginada, o gráfico e a contagem de ajustes após a gravação. [Ensaio][D] |
 | RNF04 | 1 | Recusar pedidos sem sessão ou sem autorização, incluindo o acesso direto a identificadores no endereço. | Realizado | Realizado | Os testes enviam pedidos diretamente à API. Um consumidor pode ler o plano publicado e não pode consultar a revisão interna. Também se verificam pedidos anónimos e ações reservadas a outros perfis. [Perfis][P] · [Sessões][I] |
@@ -55,7 +55,7 @@ O anexo B de Projeto I organiza os ensaios de V01 a V07. Esta matriz mantém as 
 1. Recrutar cinco planeadores distintos e registar a sua experiência. Se a amostra for composta por colegas sem esse perfil, apresentar o exercício como exploratório e explicitar a limitação.
 2. Usar o mesmo [guião](usabilidade/guiao-participante.md) e dados equivalentes em cada sessão. Observar a importação (U01), a comparação (U02) e a justificação de um ajuste (U03). Assinalar a ajuda prestada na [ficha de sessão](usabilidade/ficha-sessao.md).
 3. Conferir, por produto e mês, se os valores dos gráficos têm correspondência nas tabelas. Registar a página, a série e qualquer diferença de arredondamento.
-4. Contar uma única vez cada participante que conclua as três tarefas sem ajuda na primeira sessão medida. Registar os resultados na [síntese](usabilidade/sintese-resultados.md). O limiar é de quatro pessoas em cinco. O inquérito inicial e o piloto guiado ficam fora da contagem.
+4. Contar uma única vez cada participante que conclua as três tarefas sem ajuda na primeira sessão medida. Registar os resultados na [síntese](usabilidade/sintese-resultados.md). O limiar é de quatro pessoas em cinco. O inquérito inicial, o piloto guiado e o ensaio técnico ficam fora da contagem.
 
 ### Funcionalidades adicionais
 
@@ -70,6 +70,7 @@ A comparação automática de modelos (EX01) e a análise inteligente (EX02) per
 [W]: ../frontend-tests/workflow.spec.mjs
 [U]: usabilidade.md
 [A]: usabilidade/piloto-autor.md
+[T]: usabilidade/piloto-tecnico-2026-12-29.md
 [D]: ../frontend-tests/performance.spec.mjs
 [B]: ../scripts/backup.py
 [V]: resultados/restauro-2026-12-23.json

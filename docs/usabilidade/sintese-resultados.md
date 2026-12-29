@@ -5,7 +5,7 @@ Só preencher com sessões reais; este modelo não é evidência de testes reali
 
 ## Amostra e método
 
-- Versão / datas de recolha: POR_PREENCHER
+- Versão da aplicação, versão do guião e datas de recolha: POR_PREENCHER
 - Recrutamento e relação dos participantes com o projeto: POR_PREENCHER
 - Participantes distintos / sessões de piloto excluídas: POR_PREENCHER
 - Experiência em planeamento/gestão: POR_PREENCHER
@@ -22,6 +22,8 @@ Só preencher com sessões reais; este modelo não é evidência de testes reali
 | P04 | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER |
 | P05 | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER | POR_PREENCHER |
 
+- Correspondência entre gráfico e tabela em U02 por participante e por série, incluindo arredondamentos e casos por verificar: POR_PREENCHER
+- Preservação da base e do cenário conservador em U03: POR_PREENCHER
 - U01 autónomas / atribuídas: POR_PREENCHER
 - U02 autónomas / atribuídas: POR_PREENCHER
 - U03 autónomas / atribuídas: POR_PREENCHER

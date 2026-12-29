@@ -547,13 +547,16 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     const adjustment = await (await response).json();expect(adjustment.ajuste.valorNovo).toBe('120.5000');
     await expect(page.getByRole('dialog')).not.toBeVisible();
     await expect(page.getByText('Ensaio: campanha confirmada pela equipa.', { exact: true })).toHaveCount(2);
+    const auditRow = page.getByRole('row').filter({ hasText: 'Ensaio: campanha confirmada pela equipa.' });
+    await expect(auditRow.getByText('SKU_UI_ONE', { exact: true })).toBeVisible();
     const previousRevisionId = revisionId;
     await page.getByRole('button', { name: 'Criar nova revisão', exact: true }).click();
     response = postResponse(page, `/cenarios/${scenarioId}/revisoes`);
     await modal(page).getByRole('button', { name: 'Criar revisão', exact: true }).click();
     revisionId = (await (await response).json()).id;
     await expect(page).toHaveURL(new RegExp('#/revisao/' + revisionId + '$'));
-    await expect(page.getByRole('link', { name: /Herdado/ })).toBeVisible();
+    await expect(auditRow.getByRole('link', { name: /Herdado/ })).toBeVisible();
+    await expect(auditRow.getByText('SKU_UI_ONE', { exact: true })).toBeVisible();
     await expect(page.locator('.page-heading .heading-reference')).toHaveText('Revisão #' + revisionId);
     await expect(page.locator('.page-heading .heading-context')).toContainText('2.ª versão deste cenário');
     await page.getByRole('link', { name: 'Histórico de revisões deste cenário', exact: true }).click();

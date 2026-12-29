@@ -65,6 +65,10 @@ os valores nem a auditoria herdada da cópia. Essa regra mantém-se em cópias d
 Mudar o fator interrompe a herança: os ajustes antigos continuam consultáveis na
 origem, mas não explicam as novas quantidades recalculadas.
 
+A auditoria apresenta o mesmo código de produto e o mesmo mês que a tabela de
+quantidades. A API devolve o código do catálogo em `produto` e mantém
+`produtoId` como identificador interno, tanto nos ajustes locais como nos herdados.
+
 `totalAjustesLocais` conta apenas alterações feitas diretamente nessa revisão.
 `GET .../ajustes?incluirHerdados=true` acrescenta as alterações das origens relevantes,
 com `herdado=true` e o `revisaoId` original. Não cria ajustes fictícios em nome de quem
@@ -162,7 +166,7 @@ Resposta ilustrativa `201`:
 ```json
 {
   "ajuste": {
-    "id": "1", "eventoId": "2", "revisaoId": "1", "produtoId": "1",
+    "id": "1", "eventoId": "2", "revisaoId": "1", "produtoId": "1", "produto": "SKU001",
     "periodo": "2026-11", "sequencia": 1,
     "valorAnterior": "110.0000", "valorNovo": "120.0000",
     "justificacao": "Campanha confirmada pelo departamento comercial.",
