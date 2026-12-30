@@ -1839,7 +1839,26 @@ test('ciclo mensal liga o planeamento à visão geral', async ({page})=>{
   await page.setViewportSize({width:360,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.goto('/#/visao');
-  await expect(page.locator('.cycle-strip')).toContainText('0 de 7 etapas');
+  const card=page.locator('.cycle-card');
+  await expect(card).toContainText('0 de 7 etapas');
+  await expect(card.getByRole('progressbar')).toHaveAttribute('value','0');
+  await expect(card.locator('li a').first()).toHaveAttribute('href','#/importacoes');
+  await expect(page.locator('.strategy-main .dashboard-chart')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.setViewportSize({width:1440,height:950});
+  const metrics=page.locator('.strategy-main .executive');
+  await expect(metrics).toBeVisible();
+  expect((await card.boundingBox()).x).toBeLessThan((await metrics.boundingBox()).x);
+  await page.locator('.layout-trigger').click();
+  const choice=page.locator('.layout-dialog [data-choice=cycle]');
+  await choice.click();
+  await expect(card).toBeHidden();
+  await expect(page.locator('.overview-columns .dashboard-chart')).toBeVisible();
+  await choice.click();
+  await expect(metrics).toBeVisible();
+  await page.locator('.layout-dialog').getByRole('button',{name:'Concluir'}).click();
+  await card.getByRole('link',{name:'Abrir ciclo de S&OP'}).click();
+  await expect(page.locator('.cycle-row')).toHaveCount(7);
 });
 
 test('matriz ABC/XYZ filtra produtos e abre o stock da referência escolhida',async({page})=>{

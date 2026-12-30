@@ -41,6 +41,11 @@ function dashboard(root,routes) {
     if(key) nodes.set(key,node);
   }
   const metrics=[...root.querySelectorAll('[data-indicator]')];
+  const strategy=document.createElement('div');
+  strategy.className='strategy';
+  const main=document.createElement('div');
+  main.className='strategy-main';
+  const cycle=nodes.get('cycle'), executive=nodes.get('executive'), chart=nodes.get('chart');
   const order=prefs=>unique([...prefs.ordem,...nodes.keys()],[...nodes.keys()]);
   const visible=(prefs,key)=>!prefs.ocultos.includes(key) && (key!=='links'||prefs.atalhos.length);
   function paint(prefs) {
@@ -70,11 +75,19 @@ function dashboard(root,routes) {
     // Keep two neighbouring panels side by side. Independent panels take the full width.
     const shown=sequence.filter(key=>visible(prefs,key)).map(key=>nodes.get(key));
     let after=heading;
+    strategy.remove();
     columns.remove();
+    for(const node of pair) node.classList.remove('overview-wide');
     for(const node of nodes.values()) if(node.hidden)root.append(node);
     for(let i=0;i<shown.length;i++){
       let row=shown[i];
-      if(pair.includes(row) && pair.includes(shown[i+1])){
+      // Only group adjacent blocks. A saved order or a hidden block takes precedence.
+      if(row===cycle && chart && shown[i+1]===executive && shown[i+2]===chart){
+        main.replaceChildren(executive,chart);
+        strategy.replaceChildren(cycle,main);
+        row=strategy;
+        i+=2;
+      } else if(pair.includes(row) && pair.includes(shown[i+1])){
         columns.replaceChildren(row,shown[++i]);
         columns.classList.toggle('overview-reversed',row===pair[1]);
         row=columns;
@@ -84,7 +97,6 @@ function dashboard(root,routes) {
       after.after(row);
       after=row;
     }
-    for(const node of pair) if(node.parentElement===columns) node.classList.remove('overview-wide');
   }
   return {heading,order,metrics,visible,paint};
 }

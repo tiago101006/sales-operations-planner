@@ -974,3 +974,42 @@ test('uma pesquisa sem resultados mantém os filtros e dispensa a paginação',a
   assert.doesNotMatch(html,/Falta o histórico|class="pagination"/);
   assert.equal(calls.length,1);
 });
+
+test('o cartão estratégico separa os prazos do ciclo da seleção dos indicadores',async()=>{
+  const {cycleSummary}=await import('../backend/src/main/resources/static/assets/cycles.mjs');
+  const board={hoje:'2026-12-30',ciclo:{id:7,mes:'2026-12',planoId:12},etapas:[
+    {ordem:4,titulo:'Stocks',prazo:'2026-12-17',feita:true},
+    {ordem:3,titulo:'Capacidade',prazo:'2026-12-13',feita:false},
+    {ordem:6,titulo:'Reunião',prazo:'2026-12-31',feita:false}
+  ]};
+  const html=cycleSummary(board,true);
+  assert.match(html,/1 etapa <em>em atraso/);
+  assert.match(html,/href="#\/capacidade\/12"/);
+  assert.doesNotMatch(html,/Stocks|Reunião/);
+  assert.match(html,/href="#\/ciclos\/7"/);
+  board.etapas[1].feita=true;
+  assert.match(cycleSummary(board,true),/Reunião .*31\/12\/2026/);
+  board.etapas[2].feita=true;
+  assert.match(cycleSummary(board,true),/Pronto a <em>encerrar/);
+  board.ciclo.encerradoEm=board.hoje;
+  assert.match(cycleSummary(board,true),/Ciclo <em>encerrado/);
+  assert.equal(cycleSummary({},true),'');
+});
+
+test('a visão estratégica mantém o período da avaliação, o alerta e a projeção do plano',async()=>{
+  const {executivePanel}=await import('../backend/src/main/resources/static/assets/executive.mjs');
+  const plan={id:3,periodoInicio:'2025-01',periodoFim:'2025-12'};
+  const api={
+    get:async path=>path.startsWith('/avaliacoes')?{items:[{id:7,loteOperacionalId:8,periodoInicio:'2025-01',periodoFim:'2025-06'}]}:path.startsWith('/stocks')?[]:{},
+    all:async path=>path.endsWith('/precisao')?[{produtoId:8,produto:'NX<1'}]:[{produtoId:8,paresRutura:2,ruturaPercentagem:14}]
+  };
+  const rows=[{produtoId:8,periodo:'2025-01',quantidade:5,quantidadeBase:3}];
+  const html=await executivePanel(api,[plan],plan,true,rows,3,{strategic:true});
+  assert.match(html,/assessment-period">Última avaliação #7/);
+  assert.match(html,/href="#\/alertas\/7\?nivel=0"/);
+  assert.match(html,/1 alerta crítico/);
+  assert.match(html,/Rutura de stock · NX&lt;1/);
+  assert.match(html,/Mais indicadores[^]*Acima da base[^]*financeiro\/3/);
+  assert.match(html,/Sem pares comparáveis/);
+  assert.match(html,/Sem dados de serviço/);
+});

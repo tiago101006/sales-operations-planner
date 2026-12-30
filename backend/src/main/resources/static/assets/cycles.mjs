@@ -24,10 +24,11 @@ export function progress({etapas,hoje}) {
 }
 const bar=p=>`<progress aria-label="Progresso do ciclo" max="${p.total}" value="${p.done}">${p.percent}%</progress>`;
 
-export function cycleSummary(board) {
+export function cycleSummary(board, strategic=false) {
   const c=board.ciclo;
   if (!c) return '';
   const p=progress(board);
+  if (strategic) return cycleCard(board,p);
   return `<a class="cycle-strip" href="#/ciclos/${c.id}">
     <strong>${icon('calendar',17)} Ciclo S&amp;OP · ${monthName(c.mes)}</strong>
     ${bar(p)}<b>${p.done} de ${p.total} etapas</b>
@@ -35,7 +36,26 @@ export function cycleSummary(board) {
       p.next?esc(p.next.titulo)+' · '+day(p.next.prazo):'Pronto a encerrar'}</span>${icon('arrow',16)}</a>`;
 }
 
-function stage(s,c,today,editable) {
+function cycleCard({ciclo:c,etapas,hoje},p) {
+  const heading=c.encerradoEm?'Ciclo <em>encerrado</em>':p.overdue
+    ? (p.overdue===1?'1 etapa':p.overdue+' etapas')+' <em>em atraso</em>'
+    : p.next?'Ciclo <em>em curso</em>':'Pronto a <em>encerrar</em>';
+  const pending=etapas.filter(s=>!s.feita && (!p.overdue || late(s,hoje))).sort((a,b)=>a.prazo.localeCompare(b.prazo));
+  const symbols=['upload','trend','factory','box','chart','people','check'];
+  const tasks=pending.slice(0,4).map(s=>{
+    const {path}=stageTarget(s,c);
+    return `<li><a href="#/${esc(path)}">${icon(symbols[s.ordem-1],18)}
+      <span>${esc(s.titulo)}${p.overdue?'':' <small>'+day(s.prazo)+'</small>'}</span>${icon('chevron',16)}</a></li>`;
+  }).join('');
+  return `<section class="cycle-strip cycle-card" aria-label="Ciclo mensal de S&amp;OP">
+    <div><p>${icon('calendar',19)} ${monthName(c.mes)}</p>
+      <h2>${heading}</h2>
+      <div class="cycle-completion">${p.done} de ${p.total} etapas concluídas <b>${p.percent}%</b></div>${bar(p)}</div>
+    ${tasks?`<ul aria-label="${p.overdue?'Etapas em atraso':'Próximas etapas'}">${tasks}</ul>`:''}
+    <a class="btn" href="#/ciclos/${esc(c.id)}">Abrir ciclo de S&amp;OP ${icon('arrow',18)}</a></section>`;
+}
+
+function stageTarget(s,c) {
   const plan=c.planoId;
   const [route,label,reason]=[
     [c.loteId?'lote/'+c.loteId:'importacoes','Dados','Associa um histórico validado.'],
@@ -48,16 +68,21 @@ function stage(s,c,today,editable) {
   ][s.ordem-1];
   const operation=s.ordem>=3 && s.ordem<=5;
   const path=operation?(plan?route+'/'+plan:'planos'):route;
+  return {path,label:operation&&!plan?'Planos':label,reason:operation&&!plan?'Associa um plano publicado.':reason};
+}
+
+function stage(s,c,today,editable) {
+  const {path,label,reason}=stageTarget(s,c);
   const delayed=late(s,today);
   return `<li class="cycle-row ${s.feita?'is-done':''}">
     <span class="cycle-number">${s.feita?icon('check',17):'0'+s.ordem}</span>
     <div><h3>${esc(s.titulo)}</h3>
-      ${!s.feita?`<small>${operation && !plan?'Associa um plano publicado.':reason}</small>`:''}
-      ${s.ordem===7 && s.feita && plan && !c.encerradoEm?'<small>Plano associado já aprovado. O ciclo continua aberto.</small>':''}
+      ${!s.feita?`<small>${reason}</small>`:''}
+      ${s.ordem===7 && s.feita && c.planoId && !c.encerradoEm?'<small>Plano associado já aprovado. O ciclo continua aberto.</small>':''}
       ${s.nota?`<p>${esc(s.nota)}</p>`:''}</div>
     <span>${esc(s.responsavel)}<small class="${delayed?'cycle-late':''}">${day(s.prazo)}${delayed?' · Em atraso':''}</small></span>
     <span class="cycle-state ${s.iniciada && !s.feita?'started':''}">${s.feita?'Concluída':s.iniciada?'Em curso':'Pendente'}</span>
-    <div class="actions"><a class="btn link small" href="#/${path}">${operation&&!plan?'Planos':label} ${icon('arrow',14)}</a>
+    <div class="actions"><a class="btn link small" href="#/${path}">${label} ${icon('arrow',14)}</a>
     ${editable?button(s.ordem,'Editar<span class="cycle-sr"> '+esc(s.titulo)+'</span>','small'):''}</div></li>`;
 }
 

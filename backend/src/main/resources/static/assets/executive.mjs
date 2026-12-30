@@ -14,7 +14,7 @@ const metric = (key, path, title, value, note, warning = false) =>
     <small>${esc(note)}</small></a>`;
 
 // Keep the plan and the last assessment separate: their time windows may differ.
-export function observedMetrics(assessment, precision, operations) {
+export function observedMetrics(assessment, precision, operations, alerts = buildAlerts(assessment, precision, operations)) {
   let pairs = 0, base = 0, approved = 0;
   for (const {metricas: m} of precision) {
     if (!m?.paresMape || m.mapeBase == null || m.mapeAprovado == null) continue;
@@ -25,20 +25,45 @@ export function observedMetrics(assessment, precision, operations) {
   // Average service rates per product so litres and units are never added together.
   const rates = operations.filter(o => o.paresServico && o.nivelServicoPercentagem != null);
   const service = rates.reduce((sum,o) => sum + Number(o.nivelServicoPercentagem), 0);
-  const alerts = buildAlerts(assessment, precision, operations);
   return { pairs, base: pairs ? base/pairs : null, approved: pairs ? approved/pairs : null,
     service: rates.length ? service/rates.length : null, products: rates.length,
     critical: alerts.filter(a => a.level === 0).length, warnings: alerts.filter(a => a.level === 1).length };
 }
 
-async function observed(api, id) {
+function alertStrip(path, metrics, first, available) {
+  const {critical,warnings}=metrics;
+  const title=!available?'Sem produtos avaliados':critical?count(critical,'alerta crítico','alertas críticos'):'Sem alertas críticos';
+  const detail=critical && first?.produto ? 'Rutura de stock · '+first.produto : warnings?count(warnings,'aviso','avisos'):'';
+  return `<a class="exec-metric alert-strip${critical?' urgent':''}" data-indicator="critical" href="#/${esc(path)}${critical?'?nivel=0':''}">
+    <span class="visually-hidden">Alertas críticos</span>${icon(critical?'warning':'info',19)}
+    <b>${title}</b>${detail?`<span>${esc(detail)}</span>`:''}
+    <b>${critical===1?'Ver alerta':'Ver alertas'} ${icon('arrow',17)}</b></a>`;
+}
+
+async function observed(api, plan, strategic) {
+  const id=plan.id;
   const {items:[a]} = await api.get('/avaliacoes?planoId=' + id + '&size=1');
   if (!a) return {html: notice('Ainda não há uma avaliação deste plano.', 'monitorizacao', 'Abrir monitorização')};
   const source = '/avaliacoes/' + a.id;
   const [precision, operations] = await Promise.all([api.all(source + '/precisao'),
     a.loteOperacionalId ? api.all(source + '/operacao') : []]);
-  const m = observedMetrics(a, precision, operations);
+  const items = buildAlerts(a,precision,operations);
+  const m = observedMetrics(a, precision, operations,items);
   const detail = 'avaliacao/' + a.id, alerts = 'alertas/' + a.id;
+  if (strategic) {
+    const samePeriod=a.periodoInicio===plan.periodoInicio && a.periodoFim===plan.periodoFim;
+    const caption=`Última avaliação #${esc(a.id)} · ${esc(monthRange(a.periodoInicio,a.periodoFim))}`;
+    const first=items.find(item=>item.level===0);
+    return {
+      html:`<div><h3 class="${samePeriod?'visually-hidden':'assessment-period'}">${caption}</h3><div class="exec-grid">`+
+        metric('error',detail,'Erro do plano (MAPE)',m.pairs?pct(m.approved):null,
+          m.pairs?'Base de '+pct(m.base)+'\n'+count(m.pairs,'par válido','pares válidos'):'Sem pares comparáveis',m.approved>m.base)+
+        metric('service',detail,'Serviço médio',m.products?pct(m.service):null,
+          m.products?count(m.products,'produto\navaliado','produtos\navaliados'):'Sem dados de serviço')+
+        '</div></div>'+alertStrip(alerts,m,first,precision.length),
+      context:`<footer>${link(detail,'Última avaliação #'+a.id)} ${link(alerts,'Todos os alertas · '+count(m.warnings,'aviso','avisos'))}</footer>`
+    };
+  }
   return { critical: m.critical, alerts, html:
     `<h3>Última avaliação #${esc(a.id)} <span>${esc(monthRange(a.periodoInicio,a.periodoFim))}</span></h3>
     <div class="exec-grid">` +
@@ -146,10 +171,10 @@ function planPicker(plans, plan, favorite) {
   </div>`;
 }
 
-export async function executivePanel(api, plans, plan, internal, lines, favorite) {
+export async function executivePanel(api, plans, plan, internal, lines, favorite, {strategic=false}={}) {
   if (!plan) return '';
   const id = plan.id;
-  const measured = observed(api,id).catch(() => ({html:notice('Não foi possível consultar a avaliação.', 'monitorizacao','Abrir monitorização')}));
+  const measured = observed(api,plan,strategic).catch(() => ({html:notice('Não foi possível consultar a avaliação.', 'monitorizacao','Abrir monitorização')}));
   const projection = internal ? Promise.all([
     lines ?? api.all('/planos/'+id+'/linhas'),
     Promise.allSettled(['financeiro','capacidade','stocks'].map(key => api.get('/'+key+'/'+id)))
@@ -158,10 +183,20 @@ export async function executivePanel(api, plans, plan, internal, lines, favorite
   const [actual, future] = await Promise.all([measured,projection]);
   const picker = planPicker(plans,plan,favorite);
   const priority = future?.priority ?? (actual.critical ? ['Há alertas críticos na última avaliação.',actual.alerts,'Consultar alertas'] : null);
+  const totals=future?.totals ? `<span>Vendas previstas <b>${money(future.totals.sales)}</b> · Custos <b>${money(future.totals.cost)}</b></span>` : future?.setupLinks ? '<span>Por configurar · ' + future.setupLinks + '</span>' : esc(future?.scope ?? '');
+  if (strategic && future) {
+    const more=`<div>${future.html}</div>${totals?'<footer>'+totals+'</footer>':''}${actual.context || ''}`;
+    return `<section class="executive strategic-metrics" aria-label="Indicadores executivos">
+      <header><h2 class="visually-hidden">Indicadores executivos</h2>${picker}${link('plano/'+id,'Ver plano')}</header>
+      ${actual.html}
+      ${priority?`<p class="plan-risk">${esc(priority[0])} ${link(priority[1],priority[2])}</p>`:''}
+      ${actual.context?`<details class="plan-breakdown"><summary>Mais indicadores</summary>${more}</details>`:more}
+    </section>`;
+  }
   return `<section class="executive" aria-label="Indicadores executivos">
     <header><h2>Indicadores executivos</h2>${picker}${link('plano/'+id,'Ver plano')}</header>
     <div class="exec-body">${future ? '<div>'+future.html+'</div>' : ''}<div>${actual.html}</div></div>
     ${priority || future?.scope || future?.setupLinks ? `<footer>${priority ? `<span>${esc(priority[0])} ${link(priority[1],priority[2])}</span>` : ''}
-      ${future?.totals ? `<span>Vendas previstas <b>${money(future.totals.sales)}</b> · Custos <b>${money(future.totals.cost)}</b></span>` : future?.setupLinks ? '<span>Por configurar · ' + future.setupLinks + '</span>' : esc(future?.scope)}</footer>` : ''}
+      ${totals}</footer>` : ''}
   </section>`;
 }

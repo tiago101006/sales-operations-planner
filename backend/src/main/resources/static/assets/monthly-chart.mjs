@@ -112,13 +112,14 @@ export function monthChart(points, unit) {
 }
 
 export function lineChart(periods, series, description = 'Quantidades por mês', {
-  linked = false, unit, percentage = false, axis, primary = series.length - 1,
+  linked = false, unit, percentage = false, axis, primary = series.length - 1, overview,
 } = {}) {
   const heading = linked
     ? `<h2>${esc(description)}${unit ? ` <small>em ${unit === 'un' ? 'unidades' : esc(unit)}</small>` : ''}</h2>`
     : '<span class="chart-scale-note">Escala vertical ajustada aos valores</span>';
   const values = series.flatMap(s => s.values).filter(hasValue).map(Number);
-  if (!values.length) return heading + empty('Sem valores para representar', 'Consulta a cobertura e os motivos de exclusão.');
+  if (!values.length) return heading + empty('Sem valores para representar', 'Consulta a cobertura e os motivos de exclusão.') +
+    (overview ? overview.tools + overview.context + overview.action : '');
   const id = ++plotId;
   const keys = series.map((s, i) => {
     const available = s.values.some(hasValue);
@@ -130,13 +131,13 @@ export function lineChart(periods, series, description = 'Quantidades por mês',
   }).join('');
   const step = (direction, label) => periods.length > 1
     ? `<button type="button" data-step="${direction}" aria-label="${label}">${icon('chevron', 17)}</button>` : '';
+  const cursor = `<div class="month-cursor">${step(-1, 'Mês anterior')}<strong aria-live="polite" aria-atomic="true">${dateLabel(periods[0])}</strong>${step(1, 'Mês seguinte')}</div>`;
+  const expand = linked ? `<button type="button" class="plot-size" title="Ampliar gráfico" aria-label="Ampliar gráfico">${icon('expand', 18)}</button>` : '';
   return `<div class="chart month-chart${linked ? '' : ' standalone-chart'}" role="group" aria-label="${esc(description)}" data-chart-model="${esc(JSON.stringify({ periods, series }))}">
-    <div class="plot-title">${heading}
-      <div class="month-cursor">${step(-1, 'Mês anterior')}<strong aria-live="polite" aria-atomic="true">${dateLabel(periods[0])}</strong>${step(1, 'Mês seguinte')}</div>
-      ${linked ? `<button type="button" class="plot-size" title="Ampliar gráfico" aria-label="Ampliar gráfico">${icon('expand', 18)}</button>` : ''}
-    </div>
-    <div class="legend month-keys" role="group" aria-label="Séries visíveis no gráfico">${keys}</div>
+    ${overview ? '' : `<div class="plot-title">${heading}${cursor}${expand}</div>`}
+    <div class="legend month-keys" role="group" aria-label="Séries visíveis no gráfico">${keys}</div>${overview?.tools ?? ''}
     ${plot(periods, series, values, primary, linked, id, percentage, axis)}
+    ${overview ? `<div class="chart-context">${overview.context}${cursor}${overview.action}</div>` : ''}
     ${linked ? '' : `<div class="chart-tooltip" id="chart-tooltip-${id}" role="tooltip" hidden>
       <span class="chart-tooltip-period"></span><div class="chart-tooltip-rows"></div>
     </div>`}

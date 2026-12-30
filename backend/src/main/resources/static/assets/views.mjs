@@ -74,7 +74,7 @@ export function createViews(ctx) {
   async function overview() {
     const view = role(state.user, 'ADMIN') ? adminOverview : ctx.approver() ? approvalOverview :
       writer() ? planningOverview : consultationOverview;
-    const cycle = ctx.internal() ? api.get('/ciclos').then(cycleSummary).catch(()=>'') : '';
+    const cycle = ctx.internal() ? api.get('/ciclos').then(board=>cycleSummary(board,view===adminOverview)).catch(()=>'') : '';
     return view(cycle);
   }
 
@@ -184,25 +184,36 @@ export function createViews(ctx) {
     if (latestPlan || execution) {
       const source = latestPlan ? `/planos/${latestPlan.id}` : `/execucoes-previsao/${execution.id}`;
       const lines = api.all(source + '/linhas');
-      const [rows, summary] = await Promise.all([lines, executivePanel(api, availablePlans, latestPlan, true, lines, favorite)]);
+      const [rows, summary] = await Promise.all([lines, executivePanel(api, availablePlans, latestPlan, true, lines, favorite, {strategic:true})]);
       indicators = summary;
       if (rows.length) {
         chartSubtitle = latestPlan ? 'Plano #' + esc(latestPlan.id) : 'Execução #' + esc(execution.id);
-        chart = charts.render('overview' + source, rows, ({ first, points, control }) => {
+        chartAction = `<a class="btn link small" data-chart-detail="${latestPlan ? 'planLines' : 'forecastLines'}" href="#/${latestPlan ? 'plano/' + esc(latestPlan.id) : 'previsao/' + esc(execution.id)}">Ver detalhe ${icon('arrow', 14)}</a>`;
+        chart = charts.render('overview' + source, rows, ({ first, points, product, dates, buttons }) => {
           const series = [{ name: 'Previsão base', values: points.map(l => l.quantidadeBase) }];
           if (latestPlan) series.push({ name: 'Plano aprovado', values: points.map(l => l.quantidade) });
-          return control + lineChart(points.map(l => l.periodo), series, `Previsão e planeamento de ${first.produto}, em ${first.unidade}`);
+          const overview = {
+            tools: `<div class="chart-options"><span title="Escala vertical ajustada aos valores">Quantidade (${esc(first.unidade)})</span>${buttons}</div>`,
+            context: `<span>${chartSubtitle}</span>${dates}`,
+            action: chartAction
+          };
+          return `<div class="chart-toolbar"><h2>Da previsão ao plano</h2><div class="chart-product">${icon('box',17)}${product}</div></div>` +
+            lineChart(points.map(l => l.periodo), series, `Previsão e planeamento de ${first.produto}, em ${first.unidade}`, {overview});
         });
-        chartAction = `<a class="btn small" data-chart-detail="${latestPlan ? 'planLines' : 'forecastLines'}" href="#/${latestPlan ? 'plano/' + esc(latestPlan.id) : 'previsao/' + esc(execution.id)}">Ver detalhe ${icon('arrow', 14)}</a>`;
       }
     }
     const catalogue = indicators ? `<a href="#/produtos">${esc(q(products.totalElements))} ${products.totalElements === 1 ? 'produto ativo' : 'produtos ativos'}</a>` : '';
-    const actions = (indicators ? '<a class="btn" href="#/cenarios">Explorar cenários</a>' : '') + newButton('Importar CSV', 'import');
-    return `<div class="workbench admin-dashboard">` + heading(catalogue, 'Visão geral', '', actions) + await cycle +
+    const cyclePanel = await cycle;
+    const route = planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', executions.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]);
+    const chartPanel = chartAction ? `<section class="panel">${chart}</section>` : panel('Da previsão ao plano', chartSubtitle, chart);
+    const strategic = cyclePanel && indicators;
+    return `<div class="workbench admin-dashboard">` + heading('', 'Visão geral', '', newButton('Importar CSV','import')) + cyclePanel +
       (indicators ? indicators
         : hero('Da procura <em>à decisão.</em>', 'Acompanha as previsões e os planos da tua equipa.', executions.totalElements ? nextLink('cenarios','Explorar cenários') : nextLink('produtos','Ver produtos'), products.totalElements, products.totalElements === 1 ? 'produto ativo no catálogo' : 'produtos ativos no catálogo')) +
-      planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', executions.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
-      `<div class="overview-columns"><div class="dashboard-chart" data-block="chart">${panel('Da previsão ao plano', chartSubtitle, chart, chartAction)}</div><aside data-block="plans">${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</aside></div>` +
+      (strategic ? '' : route) +
+      `<div class="overview-columns"><div class="dashboard-chart" data-block="chart">${chartPanel}</div><aside data-block="plans">${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</aside></div>` +
+      (strategic ? route : '') +
+      (indicators ? `<div class="overview-actions">${catalogue}<a href="#/cenarios">Explorar cenários ${icon('arrow',16)}</a></div>` : '') +
       `<details class="overview-disclosure overview-imports"><summary>Últimas importações <span>${esc(lots.totalElements)} ${lots.totalElements === 1 ? 'lote' : 'lotes'}</span></summary>${lots.items.length ? `<div class="work-list">${lots.items.map(l => `<a class="work-item" href="#/lote/${esc(l.id)}"><span class="work-symbol">${icon('upload', 20)}</span><span class="work-copy"><strong>${esc(l.nomeFicheiro)}</strong><small>${esc(label(l.tipo))} · ${esc(date(l.importadoEm))}</small></span><span class="work-meta">${badge(l.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há importações')}</details></div>`;
   }
 

@@ -13,7 +13,7 @@ export function chartWindow(rows, selection = {}) {
 
 function toolbar(view, products, key, reuseSelector) {
   const { points, sizes, size, start, count } = view;
-  if (!points.length) return '';
+  if (!points.length) return {control:''};
   const options = products.map(p => `<option value="${esc(p.produtoId)}"${p.produtoId === points[0].produtoId ? ' selected' : ''}>${esc(p.produto)} · ${esc(p.unidade)}</option>`).join('');
   const product = options || reuseSelector ? field('Produto no gráfico', `<select name="chartProduct" data-chart-selection="${esc(key)}">${options}</select>`) : '';
   const range = monthRange(points[0].periodo, points.at(-1).periodo);
@@ -22,7 +22,7 @@ function toolbar(view, products, key, reuseSelector) {
     <span aria-live="polite">${esc(range)}</span>${size < count ? step(1, 'Período seguinte', start + size >= count) : ''}</div>`;
   const buttons = sizes.length > 1 ? `<div class="chart-sizes" role="group" aria-label="Meses no gráfico">${sizes.map(n =>
     `<button type="button" data-months="${n}" aria-pressed="${n === size}">${n} meses</button>`).join('')}</div>` : '';
-  return `<div class="chart-toolbar">${product}${dates}${buttons}</div>`;
+  return {product,dates,buttons,control:`<div class="chart-toolbar">${product}${dates}${buttons}</div>`};
 }
 
 // Each rendered page owns its data. A change redraws just this chart and any linked rows.
@@ -51,7 +51,7 @@ export function createChartControls(state = {}, params = new URLSearchParams()) 
       chart.view = view;
       const invalid = linked && params.has('produto') && product && !groups.has(String(product));
       return (invalid ? '<p class="info warn">Este produto não está disponível. A mostrar o primeiro da lista.</p>' : '') +
-        draw({ ...view, first: series[0], control: toolbar(view, reuseSelector ? [] : products, key, reuseSelector) });
+        draw({ ...view, first: series[0], ...toolbar(view, reuseSelector ? [] : products, key, reuseSelector) });
     };
     chart.changeProduct = value => {
       product = value;
