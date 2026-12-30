@@ -102,3 +102,41 @@ Este primeiro notebook compara as referências ETS guardadas no repositório. O 
 Em 29 de dezembro de 2026, as dez células de código foram também executadas num núcleo Jupyter com `nbclient` e passaram as 276 verificações.
 
 O ensaio usa um único corte retrospetivo. Não certifica a qualidade preditiva em dados reais, nem verifica a base de dados em execução, as permissões REST, a publicação de planos, o desempenho ou a segurança. O MAE é apresentado por unidade, sem agregar `un`, `kg` e `L`.
+
+## Projeto II • 4.2 • Cálculos e indicadores de S&OP
+
+[Relatório](indicadores-sop.pdf) · [Caderno executado](indicadores-sop.ipynb) · [Verificação em Python](../../scripts/validar_indicadores.py) · [Adaptador da interface](../../scripts/indicadores.mjs)
+
+O ensaio de 30 de dezembro de 2026 usa os [dados fictícios da empresa](../../data/empresa) em quatro planos trimestrais sobrepostos de 24 produtos. A data de corte da monitorização é 5 de novembro de 2026. Não se devem somar os totais dos vários planos.
+
+| Área | Amostra | Regra verificada |
+| --- | ---: | --- |
+| Cenários e planos | 288 linhas aprovadas | Previsão × fator, ajustes e respetivo histórico, quantidades finais e publicação |
+| Exportação | 4 CSV e 12 PDF | Todas as 288 linhas CSV e 864 linhas das tabelas de detalhe dos PDF de revisão, plano e avaliação |
+| Capacidade | 24 combinações de centro e mês | Horas necessárias, saldo, utilização e défice por centro, incluindo capacidade nula |
+| Stocks | 288 projeções mensais | Reserva, ponto de encomenda, reposição, data limite, saldo com e sem reposição, excesso e falta |
+| Orçamento | 16 simulações, 48 meses de cálculo | Vendas, custos diretos, armazenagem, encomendas, horas extra, custos fixos, contribuição, resultado e margem |
+| ABC/XYZ | 192 classificações | Participação no valor total e coeficiente de variação populacional das vendas a seis e doze meses |
+| Monitorização | 4 avaliações, 96 grupos de produto por indicador | Cobertura, MAE, MAPE, ganho, serviço, rutura, excesso médio, perdas e alertas da visão geral |
+
+### Método e limites
+
+A aplicação cria os registos pela API. A preparação ajusta as datas da simulação no MySQL temporário. O [verificador da empresa](../../scripts/verificar_empresa.py) compara a base de dados, a API e os CSV. O Python lê as vendas de origem para o XYZ e usa aritmética decimal como referência para os módulos JavaScript executados em Node. A verificação dos PDF compara o texto das tabelas, sem avaliar o desenho dos gráficos.
+
+- Os centros A e B recebem produtos alternados, com tempos entre 1,25 e 4,25 minutos. Os défices somam-se sem os compensar com folgas noutros centros. O custo das horas extra é arredondado ao cêntimo depois de apurar o défice mensal. O teste de regressão cobre duas frações de 15 minutos a 2,01 €/h.
+- O stock inicial varia entre 0 e 2 000, com sete dias de reserva, 14 de prazo e dois meses de cobertura, limitados ao horizonte. A reserva e a procura no prazo são arredondadas por excesso, à unidade para «un» e a quatro casas nos restantes casos. A encomenda é sugerida quando o saldo após consumo fica abaixo da reserva.
+- Ao plano aprovado juntam-se a previsão base, uma variação de +13% no volume, -7% no preço e +5% no custo, e um cenário sem volume. Neste último, a margem é indeterminada. Os pressupostos financeiros do relatório são simulados.
+- Os montantes em cêntimos, as classes e as quantidades nos documentos têm de coincidir. Admite-se erro absoluto até 0,000001 na média e no coeficiente de variação do MySQL, 0,00005 pontos percentuais no MAPE ponderado a partir de grupos arredondados e, nos restantes cálculos numéricos aproximados, no máximo 0,00000001. A classificação ABC/XYZ é sempre comparada sem tolerância.
+- As 190 observações elegíveis para o MAE incluem 30 zeros excluídos do MAPE. Há 96 meses de produto por fechar e dois valores realizados em falta. A ausência de métricas no plano 4 resulta da data de corte.
+
+### Reprodução
+
+Requer Docker com MySQL 8.4, Java e Node nas versões do projeto, Python 3.12 ou posterior e `pdftotext` do Poppler. A partir da raiz, com o Docker em execução, usar os comandos seguintes. O ambiente temporário tem portas próprias e é removido no final.
+
+```bash
+(cd backend && ./mvnw package)
+(cd frontend-tests && npm ci && node --test unit.test.mjs)
+python3 scripts/validar_indicadores.py
+```
+
+Uma diferença interrompe o processo. Após uma execução bem-sucedida, consultar `tmp/indicadores-sop/resultados.json`. Os PDF e as respostas intermédias ficam na mesma pasta local, excluída do Git. O caderno pode ser executado com o ambiente Jupyter do ponto 4.1.

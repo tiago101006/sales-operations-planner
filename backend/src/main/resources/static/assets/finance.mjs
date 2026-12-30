@@ -3,7 +3,7 @@ import { workingPlan, planLabel } from './planning-context.mjs';
 import {bulkBar,bulkNumber,mountBulk,pick} from "./bulk.mjs";
 import {esc,empty,date,month,monthRange,summaryNumber, noPlan, noProducts, bindProductReset, nextLink } from './ui.mjs';
 import {lineChart,mountMonthChart} from './monthly-chart.mjs';
-import {workload} from './capacity.mjs';
+import {overtimeCosts} from './capacity.mjs';
 import {projectStock} from './stocks.mjs';
 
 const currency=new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
@@ -17,7 +17,7 @@ const scale=value=>BigInt(Math.round(Number(value)*10000));
 const percent=(value,change)=>(value*BigInt(100+change)+50n)/100n;
 // Round each product/month once to cents, including half-cent values.
 const amount=(qty,price)=>Number((qty*price+500000n)/1000000n);
-const margin=m=>m.sales?100*m.net/m.sales:null;
+export const margin=m=>m.sales?100*m.net/m.sales:null;
 const total=(list,key)=>list.reduce((sum,row)=>sum+row[key],0);
 
 export function forecastCosts(rows,budget,policies=new Map(),capacity=null,changes={}) {
@@ -50,8 +50,8 @@ export function forecastCosts(rows,budget,policies=new Map(),capacity=null,chang
     item.contribution=item.sales-item.direct-item.storage-item.orders;
     items.push(item);
   }
-  if(capacity) for(const entry of workload(adjusted,capacity)) {
-    monthly.get(entry.period).extra=cents(entry.shortage*budget.suplemento);
+  if(capacity) for(const entry of overtimeCosts(adjusted,capacity,cents(budget.suplemento))) {
+    monthly.get(entry.period).extra=entry.cents;
   }
   for(const m of months) {
     m.cost=m.fixed+m.direct+m.storage+m.orders+m.extra;

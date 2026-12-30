@@ -286,7 +286,7 @@ def verify_company(sql, base, accounts, report):
             JOIN linha_previsao b ON b.execucao_id=c.execucao_id AND b.produto_id=c.produto_id AND b.periodo=c.periodo
             JOIN produto pr ON pr.id=p.produto_id
             WHERE p.quantidade_aprovada<>c.quantidade_final OR p.quantidade_base<>b.quantidade_base
-            OR p.codigo_produto<>pr.codigo OR p.unidade<>pr.unidade""",
+            OR p.codigo_produto COLLATE utf8mb4_0900_as_cs<>pr.codigo OR p.unidade<>pr.unidade""",
         'Avaliações com proveniência conhecida no corte': """
             SELECT COUNT(*) FROM avaliacao a JOIN plano_publicado p ON p.id=a.plano_id
             JOIN lote l ON l.id=a.lote_realizados_id LEFT JOIN lote o ON o.id=a.lote_operacional_id

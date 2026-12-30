@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main(performance_seed=None, validation_seed=None):
+def main(performance_seed=None, validation_seed=None, *, company_seed=None):
     performance = performance_seed is not None
     for executable in ['java', 'docker', 'node', 'npm']:
         if shutil.which(executable) is None:
@@ -36,7 +36,7 @@ def main(performance_seed=None, validation_seed=None):
     database = None
     server = None
     work = tempfile.TemporaryDirectory(prefix='sop-interface-')
-    logs = ROOT / 'tmp' / ('performance-tests' if performance else 'dataset-tests' if validation_seed is not None else 'interface-tests')
+    logs = ROOT / 'tmp' / ('performance-tests' if performance else 'dataset-tests' if validation_seed is not None or company_seed is not None else 'interface-tests')
     if performance:
         logs = logs / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ-') + secrets.token_hex(3))
     logs.mkdir(parents=True, exist_ok=True)
@@ -63,12 +63,16 @@ def main(performance_seed=None, validation_seed=None):
             ui_port = sock.getsockname()[1]
         assert ui_port != 8080 and db_port != '3307'
         base = f'http://127.0.0.1:{ui_port}'
+        admin_email = 'admin@ui.test'
+        if company_seed is not None:
+            from povoar_empresa import ACCOUNTS
+            admin_email = ACCOUNTS[0]['email']
         environment.update(MYSQL_HOST='127.0.0.1', MYSQL_PORT=db_port,
             SPRING_CONFIG_IMPORT='', SPRING_DATASOURCE_URL=f'jdbc:mysql://127.0.0.1:{db_port}/{db_name}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=DISABLED',
             SPRING_DATASOURCE_USERNAME='sop_ui', SPRING_DATASOURCE_PASSWORD=password,
             IMPORT_STORAGE_PATH=str(Path(work.name) / 'imports'), SESSION_COOKIE_SECURE='false',
             SPRING_WEB_RESOURCES_STATIC_LOCATIONS=(ROOT / 'backend/src/main/resources/static').as_uri() + '/',
-            SOP_ADMIN_EMAIL='admin@ui.test', SOP_ADMIN_PASSWORD=password,
+            SOP_ADMIN_EMAIL=admin_email, SOP_ADMIN_PASSWORD=password,
             SPRING_PROFILES_ACTIVE='bootstrap-admin', SPRING_MAIN_WEB_APPLICATION_TYPE='none')
         with (logs / 'bootstrap.log').open('w') as log:
             subprocess.run(['java', '-Xmx384m', '-jar', str(jar)], env=environment, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=90)
@@ -88,6 +92,15 @@ def main(performance_seed=None, validation_seed=None):
             time.sleep(1)
         else:
             raise RuntimeError('O backend temporario nao ficou pronto.')
+
+        if company_seed is not None:
+            import backup
+            accounts = [dict(person, password=password if i == 0 else secrets.token_urlsafe(24))
+                        for i, person in enumerate(ACCOUNTS)]
+            def fixture_sql(query):
+                return subprocess.check_output(['docker', 'exec', '-i', database, 'sh', '-c', backup.MYSQL],
+                                               input=query, text=True)
+            return company_seed(base, accounts, fixture_sql)
 
         client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 

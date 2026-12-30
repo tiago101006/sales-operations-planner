@@ -15,7 +15,7 @@ const number = (label, value, attrs, min=0) =>
 // Convert the plan and the time standards to fixed-point quantities before comparing loads.
 const scaled = n => BigInt(Math.round(Number(n)*10000));
 const scale = 60n * 10000n * 10000n;
-export function capacity(rows, setup) {
+function loads(rows, setup) {
   const periods = periodsOf(rows);
   const centers = setup.centros.map(c => ({
     name:c.nome, months:new Map(periods.map(m=>[m,{period:m,available:c.horas[m],load:0n,products:[]}]))
@@ -28,10 +28,29 @@ export function capacity(rows, setup) {
     m.load+=load;
     m.products.push({...row,required:Number(load)/Number(scale)});
   }
-  return centers.map(c=>{
+  return centers;
+}
+
+const spare = (available,load) => scaled(available)*600000n-load;
+
+// Aggregate deficits before rounding the monthly supplement to cents.
+export function overtimeCosts(rows, setup, hourlyCents) {
+  const deficits = new Map();
+  for (const center of loads(rows,setup)) {
+    for (const {period,available,load} of center.months.values()) {
+      const balance = spare(available,load);
+      deficits.set(period,(deficits.get(period) ?? 0n) + (balance < 0n ? -balance : 0n));
+    }
+  }
+  return Array.from(deficits, ([period, deficit]) =>
+    ({period, cents:Number((deficit*BigInt(hourlyCents)+scale/2n)/scale)}));
+}
+
+export function capacity(rows, setup) {
+  return loads(rows,setup).map(c=>{
     const months=[...c.months.values()].map(({period,available,load,products})=>{
       const required=Number(load)/Number(scale);
-      const balance=Number(scaled(available)*600000n-load)/Number(scale);
+      const balance=Number(spare(available,load))/Number(scale);
       return {period,available,required,balance,usage:available ? 100*required/available : load ? null : 0,
         products:products.sort((a,b)=>b.required-a.required)};
     });

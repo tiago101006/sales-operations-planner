@@ -1013,3 +1013,13 @@ test('a visão estratégica mantém o período da avaliação, o alerta e a proj
   assert.match(html,/Sem pares comparáveis/);
   assert.match(html,/Sem dados de serviço/);
 });
+
+test('horas extra somam défices antes de arredondar meio cêntimo por mês',async()=>{
+  const {forecastCosts}=await import('../backend/src/main/resources/static/assets/finance.mjs');
+  const rows=[1,2].map(produtoId=>({produtoId,periodo:'2026-03',quantidade:'1.0000'}));
+  const setup={centros:rows.map(()=>({horas:{'2026-03':0}})),
+    produtos:{1:{centro:0,minutos:15},2:{centro:1,minutos:15}}};
+  const rate={preco:1,custo:1};
+  const budget={fixos:0,suplemento:2.01,produtos:{1:rate,2:rate}};
+  assert.equal(forecastCosts(rows,budget,new Map(),setup).totals.extra,101);
+});
