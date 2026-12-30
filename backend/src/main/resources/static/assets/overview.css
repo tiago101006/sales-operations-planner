@@ -76,7 +76,9 @@
 }
 .cycle-card p,.cycle-completion,.cycle-card li a{display:flex;align-items:center;gap:12px}
 .cycle-card p{color:var(--dim-band);font-weight:600;font-size:16px}
-.cycle-card h2{color:inherit;font-size:clamp(31px,3vw,54px);line-height:1.08;letter-spacing:-.04em;margin:28px 0;text-wrap:pretty}
+.cycle-card{container-type:inline-size}
+.cycle-card h2{color:inherit;font-size:clamp(24px,10.8cqi,48px);line-height:1.16;letter-spacing:-.04em;margin:28px 0;text-wrap:pretty}
+.cycle-card em{white-space:nowrap}
 .cycle-card em,.cycle-completion b{color:var(--leaf)}
 .cycle-completion{justify-content:space-between;font-size:15px}
 .cycle-card progress{width:100%;margin-top:12px;background:var(--band-line);color:var(--leaf)}

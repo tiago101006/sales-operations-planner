@@ -1,7 +1,7 @@
 .quality-controls,.quality-overview{display:grid;grid-template-columns:minmax(0,2fr) minmax(200px,1fr);gap:18px;margin-bottom:24px}
 .quality-controls label,.quality-overview section{min-width:0}
 .quality-overview{grid-template-columns:minmax(310px,2fr) minmax(0,3fr);gap:clamp(24px,4vw,70px);border-top:2px solid var(--ink);padding-top:22px;margin-bottom:0}
-.quality-summary>strong{display:block;color:var(--green);font:500 clamp(62px,6vw,102px)/1 var(--heading);letter-spacing:-.05em;margin:22px 0 0}
+.quality-summary>strong{display:block;color:var(--green);font:690 clamp(62px,6vw,102px)/1 var(--heading);letter-spacing:-.05em;margin:22px 0 0}
 .quality-summary p,.quality-help p,.quality-row p,.quality-row small,.quality-head,.quality-products .actions span{color:var(--muted)}
 .quality-summary p{margin:0}
 .quality-summary dl{margin:24px 0 16px}

@@ -36,7 +36,7 @@
 .insight-writing .insight-section:not(:has(> [data-insight-line]:not([hidden]))),
 .insight-writing [data-insight-line][hidden] { display: none; }
 .insight-section { margin-top: 36px; }
-.insight-section h3, .insight-evidence h3 { color: var(--ink); font: 500 26px var(--heading); line-height: 1.4; margin-bottom: 14px; scroll-margin-top: 24px; overflow-wrap: anywhere; }
+.insight-section h3, .insight-evidence h3 { color: var(--ink); font: 690 26px var(--heading); line-height: 1.4; margin-bottom: 14px; scroll-margin-top: 24px; overflow-wrap: anywhere; }
 .insight-section p, .insight-evidence > p { font-size: 16px; line-height: 1.75; max-width: 72ch; margin-bottom: 16px; overflow-wrap: anywhere; white-space: pre-line; }
 .insight-section p:last-child { margin-bottom: 0; }
 /* Keep the active line's full text available to screen readers while its visual copy grows. */

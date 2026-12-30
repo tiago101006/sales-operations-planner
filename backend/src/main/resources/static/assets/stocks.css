@@ -30,7 +30,7 @@
 .stock-options button:is(:hover,[aria-pressed=true]){border-color:var(--accent);background:var(--wash)}
 .stock-options button[aria-pressed=true]{box-shadow:inset 4px 0 var(--accent)}
 .stock-options b{color:var(--accent)}
-.stock-options strong{font:500 25px STIX,serif}
+.stock-options strong{font:690 25px var(--heading)}
 .stock-table{overflow:auto}
 .stock-table :is(td,th){text-align:right;font-variant-numeric:tabular-nums}
 .stock-table th:first-child{text-align:left}

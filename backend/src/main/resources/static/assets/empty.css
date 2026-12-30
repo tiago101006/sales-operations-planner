@@ -5,7 +5,7 @@
   text-wrap:pretty;overflow-wrap:anywhere
 }
 .empty .empty-art{width:84px;height:64px;color:var(--green)}
-.empty h3{margin:5px 0 0;font:500 clamp(22px,2vw,28px)/1.16 var(--heading);color:var(--ink);text-wrap:balance}
+.empty h3{margin:5px 0 0;font:690 clamp(22px,2vw,28px)/1.16 var(--heading);color:var(--ink);text-wrap:balance}
 .empty p{margin:0;max-width:48ch;color:var(--muted);font:400 15px/1.55 var(--sans)}
 .empty .btn{margin-top:10px;max-width:100%;white-space:normal}
 .overview-columns .empty,.empty:has([data-reset-products]){padding-block:26px}

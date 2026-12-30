@@ -58,24 +58,24 @@ colors:
   dark-on-summary: "#fff9ed"
 typography:
   display:
-    fontFamily: "STIX Two Text, Georgia, serif"
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
     fontSize: "55px"
-    fontWeight: 500
+    fontWeight: 690
     lineHeight: 1.055
     letterSpacing: "-0.036em"
   title:
-    fontFamily: "STIX Two Text, Georgia, serif"
+    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
     fontSize: "30px"
-    fontWeight: 500
+    fontWeight: 690
     lineHeight: 1.14
-    letterSpacing: "-0.029em"
+    letterSpacing: "-0.043em"
   body:
-    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.5
   action:
-    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.3
@@ -158,7 +158,7 @@ A hierarquia dos títulos e o alinhamento das colunas permitem passar de uma apr
 
 **Key Characteristics:**
 
-- Títulos em STIX Two Text, com o resultado em itálico.
+- Títulos em Bricolage Grotesque, com o resultado destacado a cor.
 - Números tabulares e unidades explícitas.
 - Margens comuns ao cabeçalho, aos gráficos e às tabelas.
 
@@ -184,11 +184,11 @@ No modo escuro, o fundo é carvão quente e o texto é marfim. As ações princi
 
 ## Typography
 
-Os tipos de letra são locais. A família STIX do CSS corresponde a STIX Two Text Medium, com itálico próprio. DM Sans identifica os comandos, as células, as legendas e os textos de apoio. Os tamanhos dos títulos ajustam-se ao ecrã. Os tamanhos de referência correspondem a um ecrã de 1440 px, arredondados ao píxel.
+Os tipos de letra são locais. Os títulos e os indicadores usam Bricolage Grotesque com peso 690. Public Sans identifica os comandos, as células, as legendas e os textos de apoio. Os tamanhos dos títulos ajustam-se ao ecrã. Os tamanhos de referência correspondem a um ecrã de 1440 px, arredondados ao píxel.
 
-- A conclusão usa STIX Two Text Medium entre 39 e 65 px. Até 800 px de largura, ajusta-se entre 32 e 43 px.
+- A conclusão usa Bricolage Grotesque entre 39 e 65 px. Até 800 px de largura, ajusta-se entre 32 e 43 px.
 - Os títulos de secção usam a mesma família entre 25 e 31 px. A legenda do gráfico pode reduzir o espaço disponível para o título.
-- O texto corrido usa DM Sans regular a 15 px. Os botões usam peso 600 a 14 px.
+- O texto corrido usa Public Sans regular a 15 px. Os botões usam peso 600 a 14 px.
 
 **Regra das colunas.** Alinhar os valores à direita com algarismos tabulares para facilitar a comparação entre linhas.
 

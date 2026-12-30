@@ -122,8 +122,8 @@ Até 800 px, **Abrir navegação** apresenta o menu por etapas e atualiza
 menu e devolve o foco ao botão. As tabelas largas permitem deslocação dentro
 da própria área.
 
-O [sistema visual Margem](../DESIGN.md) usa STIX Two Text nos títulos e
-DM Sans nos comandos, nos textos e nas tabelas. As duas famílias de tipos
+O [sistema visual Margem](../DESIGN.md) usa Bricolage Grotesque nos títulos e
+Public Sans nos comandos, nos textos e nas tabelas. As duas famílias de tipos
 de letra são servidas localmente com as respetivas licenças.
 
 O botão de tema, na entrada e no cabeçalho, alterna entre os modos claro
