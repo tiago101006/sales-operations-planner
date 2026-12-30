@@ -7,8 +7,8 @@ Este documento regista o primeiro bloco de previsão. Foi posteriormente acresce
 
 Execuções síncronas e reproduzíveis, a partir de um lote histórico validado, com
 seleção de VENDAS ou CONSUMO, corte temporal, janela e horizonte explícitos.
-Este bloco implementa apenas MEDIA_MOVEL; ETS e avaliação retrospetiva serão
-acrescentados nos blocos seguintes. Não foi necessária nova migração: as tabelas
+A [avaliação retrospetiva](backtesting.md) permite comparar este método com o ETS.
+Consulta a [validação dos dois modelos](validacao/README.md). Não foi necessária nova migração: as tabelas
 `execucao_previsao`, `execucao_produto` e `linha_previsao` já existem na V1.
 
 ADMIN e PLANEADOR podem criar execuções. ADMIN, PLANEADOR, COMERCIAL e APROVADOR
@@ -20,9 +20,8 @@ sessão e CSRF. Não existem PATCH/DELETE de execuções ou linhas.
 A execução recebe um lote explícito, sem combinar versões de históricos. O lote
 tem de ser HISTORICO/VALIDADO e já estar disponível e validado no corte. O corte
 não pode estar no futuro nem anteceder o último dia do mês de treino.
-O modo atual não permite retroceder o corte para uma data anterior à importação;
-ensaios históricos simulados precisarão de um contrato próprio, identificado como
-simulação. Não alterar os timestamps de um lote para contornar esta regra.
+Na previsão operacional, o corte não pode anteceder a importação. Para avaliar
+meses anteriores, usa a simulação retrospetiva, que preserva as datas do lote.
 
 A população inclui todos os produtos presentes no lote para o tipo de série
 selecionado, até 1000 produtos. Uma série inexistente ou população superior ao

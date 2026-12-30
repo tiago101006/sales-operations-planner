@@ -3,8 +3,9 @@
 ## Âmbito e algoritmo
 
 Esta implementação Java acrescenta ETS(A,A,N): erros aditivos, tendência aditiva,
-sem sazonalidade. Não é seleção automática de toda a família ETS. A sazonalidade,
-os intervalos e a avaliação por backtesting não estão implementados neste bloco.
+sem sazonalidade. Não é seleção automática de toda a família ETS. O modelo não inclui
+intervalos de previsão. A [avaliação retrospetiva](backtesting.md) compara os métodos
+em vários meses de treino.
 
 Equações da forma de inovações, para cada observação depois da primeira:
 
@@ -24,7 +25,7 @@ Inicialização: nível igual ao primeiro valor observado; tendência igual à d
 entre o segundo e o primeiro. O processamento começa na segunda observação. Não há
 otimização dos estados iniciais nem maximização contínua da verosimilhança. O SSE
 inclui os erros da segunda à última observação e não é uma medida fora da amostra.
-A avaliação dos métodos com períodos reservados será um bloco próprio.
+O [ensaio de validação](validacao/README.md) compara os dois métodos em meses reservados para avaliação.
 
 O cálculo estatístico usa double; apenas a saída é convertida para BigDecimal com
 quatro casas e HALF_UP. Estados internos não são arredondados a cada mês. Resultados

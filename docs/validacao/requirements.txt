@@ -1,0 +1,6 @@
+# Ambiente independente dos serviços da NexoPlan. Testado com Python 3.12.
+statsmodels==0.15.0
+matplotlib==3.11.2
+nbclient==0.11.0
+nbformat==5.11.1
+ipykernel==7.4.0
