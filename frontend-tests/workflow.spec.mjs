@@ -950,8 +950,9 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
     await logout(page);await login(page, 'planner@ui.test');
     await page.getByRole('link', { name: 'Visão geral', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Espaço de planeamento', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Revisões em preparação', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Revisões devolvidas', exact: true })).toBeVisible();
+    await expect(page.locator('[data-block=drafts]').getByRole('heading', { name: 'Revisões em preparação', exact: true })).toBeVisible();
+    await expect(page.locator('[data-block=returned]').getByRole('heading', { name: 'Revisões devolvidas', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Em foco' }).getByRole('heading', { name: 'Revisões devolvidas', exact: true })).toBeVisible();
     expect(await page.getByRole('link', { name: 'Equipa', exact: true }).count()).toBe(0);
     await page.screenshot({ path: '../tmp/ui-preview/planeador.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
