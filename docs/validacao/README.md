@@ -203,3 +203,32 @@ python3 scripts/validar_ciclo.py
 ```
 
 O ensaio cria uma instalação temporária e escreve `tmp/ciclo-sop.json` apenas se todas as verificações passarem. A matriz apresenta os grupos de controlos. A lista completa inclui cada leitura do progresso. Os cálculos usam os módulos da interface em Node.js e as referências independentes do ponto 4.2. A bateria separada de 19 testes no navegador pode ser repetida com `python3 scripts/testar_interface.py` após instalar o Chromium do Playwright.
+
+## Projeto II • 4.5 • Robustez e recuperação de falhas
+
+[Relatório técnico](recuperacao.pdf) · [Resultados da execução](../resultados/recuperacao-2026-12-31.json) · [Ensaio em Docker](../../scripts/validar_recuperacao.py) · [Ensaio em Chromium](../../frontend-tests/recuperacao.mjs)
+
+A execução de 31 de dezembro de 2026 usou o código da aplicação de `948c143` com os dados fictícios da empresa e os 29 controlos do ciclo do ponto 4.4. O ensaio criou um projeto Docker Compose próprio com portas locais dinâmicas, contas temporárias e volumes novos. O restauro decorreu numa segunda instalação. A referência funcional inclui os CSV dos quatro planos, a decisão e a tarefa da reunião e os eventos da revisão otimista.
+
+| Ensaio | Critério de aceitação | Verificação |
+| --- | --- | --- |
+| Escrita concorrente | Apenas uma alteração à mesma versão pode ser aceite | Dois planeadores fazem 50 leituras e tentam gravar. Uma edição é aceite, a outra devolve HTTP 409. São conferidos o valor, a versão e a contagem de ajustes. |
+| Interrupção do servidor | Preservar os dados já gravados | Paragem forçada do contentor, novo arranque, início de sessão e comparação com a referência. |
+| Indisponibilidade do MySQL | Reverter uma transação por confirmar e recuperar a ligação | Alteração direta de um produto numa transação aberta, confirmação de uma linha afetada e paragem forçada do MySQL. Após o arranque, o resumo do conteúdo SQL e a referência funcional coincidem. |
+| Falha do separador | Recuperar o texto depois da gravação automática | O Chromium termina o separador do editor. A recuperação está disponível apenas para a mesma conta e versão, no mesmo perfil do navegador. |
+| Integridade da cópia | Recusar alterações nos dois arquivos | O ensaio acrescenta bytes a cada arquivo em separado, confirma a rejeição e repõe o original antes de restaurar. |
+| Restauro | Repor a base de dados e todos os originais, arrancar a aplicação e consultar os registos | Conferência do esquema, contagens, conteúdo SQL, inventário dos CSV e referências de cada lote. Após o arranque, nova comparação SQL e consulta autenticada na instalação restaurada. |
+
+### Reprodução
+
+Requer Linux, Docker Compose, Python 3.11 ou superior, Node.js, npm, Chromium e `pdftotext`. Executar na raiz do repositório, sem outra execução dos pontos 4.4 ou 4.5 em simultâneo, pois partilham a saída temporária. O ensaio completo é local e independente da verificação habitual do GitHub.
+
+```sh
+(cd frontend-tests && npm ci && npx playwright install chromium)
+python3 -m unittest discover -s scripts -p 'test_backup.py'
+python3 scripts/validar_recuperacao.py
+```
+
+O resultado fica em `tmp/recuperacao.json`. O ensaio usa o procedimento de [cópia e restauro](../backup-restauro.md) e remove os recursos temporários quando termina. As medições de arranque começam no pedido de reinício e terminam quando a aplicação indica que está saudável. A medição do restauro inclui a validação, criação dos recursos, reposição, consultas e limpeza da segunda instalação.
+
+O ensaio cobre uma falha de cada serviço em separado e uma transação SQL controlada. Não mede a recuperação automática de um anfitrião perdido. O teste de rascunhos usa o módulo real num formulário de teste e espera pela gravação local. Alterações anteriores a essa gravação podem perder-se. O restauro recupera apenas o estado existente na altura da cópia.

@@ -1,0 +1,35 @@
+{
+  "Rascunho após falha do separador": "Recuperado apenas com utilizador e versão originais",
+  "Edições simultâneas": [
+    "accepted",
+    "conflict409"
+  ],
+  "Referência antes das falhas": {
+    "planos": 4,
+    "decisões": 1,
+    "tarefas": 1,
+    "eventos da revisão": 4
+  },
+  "Reinício do servidor (s)": 8.42,
+  "Ciclo de S&OP": 29,
+  "Reinício do MySQL (s)": 2.92,
+  "Transação sem confirmação": "Anulada, dados SQL idênticos",
+  "Alteração detetada em database.sql.gz": "Rejeitada",
+  "Alteração detetada em imports.tar.gz": "Rejeitada",
+  "Consulta na cópia restaurada": "Planos, decisão, tarefa e eventos coincidentes",
+  "Restauro integral (s)": 48.48,
+  "tabelas": 44,
+  "registos": {
+    "produto": 24,
+    "plano_publicado": 4,
+    "linha_plano": 288,
+    "revisao_cenario": 13,
+    "evento_revisao": 54,
+    "atividade": 96,
+    "decisao_reuniao": 1,
+    "tarefa_reuniao": 1,
+    "avaliacao": 4,
+    "lote": 10
+  },
+  "originais": 10
+}

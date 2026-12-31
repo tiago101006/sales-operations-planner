@@ -211,7 +211,7 @@ def wait_database(container):
     raise RuntimeError('O MySQL isolado não ficou pronto.')
 
 
-def verify_backup(folder, keep=False, backend_image=None):
+def verify_backup(folder, keep=False, backend_image=None, *, check_restored=None):
     manifest = validate_backup(folder, backend_image)
     tested_image = backend_image if backend_image is not None else manifest['backendImage']
     tag = 'nexoplan-restore-' + uuid.uuid4().hex[:12]
@@ -282,6 +282,8 @@ def verify_backup(folder, keep=False, backend_image=None):
             raise RuntimeError('A API restaurada não exige sessão.')
         if data_hash(database) != manifest['inventory']['dataSha256']:
             raise ValueError('Os dados mudaram durante o arranque do backend restaurado.')
+        if check_restored is not None:
+            check_restored(url)
         reports = ROOT / 'tmp/verificacoes-backup'
         reports.mkdir(parents=True, exist_ok=True, mode=0o700)
         report = reports / (tag + '.json')
