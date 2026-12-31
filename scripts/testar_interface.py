@@ -21,8 +21,8 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main(performance_seed=None, validation_seed=None, *, company_seed=None):
-    performance = performance_seed is not None
+def main(performance_seed=None, validation_seed=None, *, company_seed=None, load_test=None):
+    performance = performance_seed is not None or load_test is not None
     for executable in ['java', 'docker', 'node', 'npm']:
         if shutil.which(executable) is None:
             raise SystemExit(f'Falta {executable} no PATH.')
@@ -92,6 +92,9 @@ def main(performance_seed=None, validation_seed=None, *, company_seed=None):
             time.sleep(1)
         else:
             raise RuntimeError('O backend temporario nao ficou pronto.')
+
+        if load_test is not None:
+            return load_test(base, password, database, server.pid, logs)
 
         if company_seed is not None:
             import backup

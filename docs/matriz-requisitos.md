@@ -1,6 +1,6 @@
 # NexoPlan • Matriz de cumprimento dos requisitos
 
-**Projeto II · 29 de dezembro de 2026 · Versão local com a migração V22**
+**Projeto II · 31 de dezembro de 2026 · Versão local com a migração V22**
 
 A referência é o relatório de Projeto I de Tiago Dias, tabelas 3 e 4 (pp. 6 e 7), tabela 12 (p. 26) e anexo B. A coluna «Projeto I» preserva a classificação do relatório entregue. A coluna «Atual» reflete o que foi possível demonstrar nesta revisão. A prioridade 1 ou 2 é a original. Cada requisito conta uma vez.
 
@@ -26,7 +26,7 @@ A referência é o relatório de Projeto I de Tiago Dias, tabelas 3 e 4 (pp. 6 e
 | --- | --- | --- | --- | --- | --- |
 | RNF01 | 1 | Pelo menos quatro em cinco planeadores importam dados, comparam cenários e justificam um ajuste sem ajuda. Os valores dos gráficos também constam de tabelas. | Parcial | Parcial | O [ensaio técnico][T] confirmou a correspondência entre o gráfico e a tabela para SKU001 em novembro de 2026, antes e depois do ajuste. Faltam as cinco sessões independentes. [Protocolo][U] · [Ensaio do autor][A] |
 | RNF02 | 1 | Gravar ajuste e evento em conjunto. Impedir a edição e a eliminação do histórico pela API. | Realizado | Realizado | Uma falha simulada anula a alteração da célula, da versão e do registo de auditoria. Os pedidos de alteração do histórico são recusados. [Auditoria][S] |
-| RNF03 | 1 | Em 30 medições após aquecimento, obter p95 até 2 000 ms entre guardar o ajuste e ver o cenário recalculado, com 100 produtos e três meses. | Parcial | Realizado | O p95 foi de 146,1 ms e a mediana de 125,1 ms. O navegador confirmou a versão, a tabela paginada, o gráfico e a contagem de ajustes após a gravação. [Ensaio][D] |
+| RNF03 | 1 | Em 30 medições após aquecimento, obter p95 até 2 000 ms entre guardar o ajuste e ver o cenário recalculado, com 100 produtos e três meses. | Parcial | Realizado | O p95 foi de 94,90 ms e a mediana de 77,95 ms. O navegador confirmou a versão, a tabela paginada, o gráfico e a contagem de ajustes após a gravação. [Ensaio][D] |
 | RNF04 | 1 | Recusar pedidos sem sessão ou sem autorização, incluindo o acesso direto a identificadores no endereço. | Realizado | Realizado | Os testes enviam pedidos diretamente à API. Um consumidor pode ler o plano publicado e não pode consultar a revisão interna. Também se verificam pedidos anónimos e ações reservadas a outros perfis. [Perfis][P] · [Sessões][I] |
 | RNF05 | 1 | Duas aprovações simultâneas da mesma revisão só podem criar um plano e um evento de aprovação. | Realizado | Realizado | Duas aprovações concorrentes devolveram HTTP 201 e 409. A consulta à base confirmou um plano e um evento. O teste de falha confirma a reversão da operação. [Concorrência][P] |
 | RNF06 | 2 | Restaurar em ambiente isolado e preservar o plano, as linhas, as revisões, os eventos e os ficheiros importados. | Parcial | Realizado | O restauro conferiu 44 tabelas e 15 ficheiros. Preservou 5 planos, 666 linhas de plano, 13 revisões e 111 eventos. O servidor arrancou e recusou a consulta sem sessão. [Restauro][B] |
@@ -42,7 +42,7 @@ O anexo B de Projeto I organiza os ensaios de V01 a V07. Esta matriz mantém as 
 | V03 | RF07, RF09, RNF05 | [PlanWorkflowTests][P] · `submitsFreezesAndPublishesExactSnapshotOnce`, `returnsWithReasonAndCorrectsInANewRevision`, `concurrentApprovalsPublishExactlyOnePlan` e `monthlyCycleUsesLinkedEvidenceAndFreezesOnClosure`. |
 | V04 | RF06, RNF04 | [PlanWorkflowTests][P] · `csvMatchesEveryApiPageEscapesTextAndUsesImmutableSnapshot` e `consumerCanDownloadPublishedPlanButNotInternalRevision`. [ImportTests][I] · `enforcesRolesCsrfAndPagination`. |
 | V05 | RF05, RF08 | [MonitoringTests][M] · `calculatesAcceptanceCaseOnCommonPairsAndSeparatesHorizons`, `weightsOperationalRatiosAndKeepsMissingFieldsNullIndependentlyOfActuals` e `correctionsProduceSeparateEvaluationsAndPreservePreviousResults`. |
-| V06 | RNF01, RNF03 | [Sessões de usabilidade por realizar][U]. [Ensaio no navegador][D] e [medições de 23 de dezembro][R]. |
+| V06 | RNF01, RNF03 | [Sessões de usabilidade por realizar][U]. [Ensaio no navegador][D] e [medições de 31 de dezembro][R]. |
 | V07 | RNF06 | [Procedimento de restauro][B] e [resultado de 23 de dezembro][V]. |
 
 ### Alcance dos ensaios de 23 de dezembro
@@ -74,4 +74,4 @@ A comparação automática de modelos (EX01) e a análise inteligente (EX02) per
 [D]: ../frontend-tests/performance.spec.mjs
 [B]: ../scripts/backup.py
 [V]: resultados/restauro-2026-12-23.json
-[R]: resultados/desempenho-2026-12-23.json
+[R]: resultados/desempenho-2026-12-31.json

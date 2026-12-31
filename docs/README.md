@@ -38,7 +38,7 @@ Os conjuntos são fictícios e têm finalidades diferentes. Antes de importar, c
 
 - [Validação funcional](validacao-piloto.md) e [revisão técnica de 18 de novembro de 2026](validacao-tecnica-2026-11-18.md)
 - [Validação numérica](validacao/README.md), [relatório dos modelos de previsão](validacao/modelos-previsao.pdf) e [ensaio executável com 12 cortes](validacao/modelos-previsao.ipynb)
-- [Ensaio de desempenho](desempenho.md) e [resultados de 10 de novembro de 2026](resultados/desempenho-2026-11-10.json)
+- [Desempenho, carga e escalabilidade](desempenho.md) e [relatório de 31 de dezembro de 2026](validacao/desempenho.pdf)
 - [Protocolo de usabilidade](usabilidade.md), [guião do participante](usabilidade/guiao-participante.md) e [ficha de sessão](usabilidade/ficha-sessao.md)
 - [Ensaio do autor](usabilidade/piloto-autor.md), [piloto técnico de 29 de dezembro](usabilidade/piloto-tecnico-2026-12-29.md) e [síntese de resultados](usabilidade/sintese-resultados.md)
 

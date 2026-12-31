@@ -140,3 +140,31 @@ python3 scripts/validar_indicadores.py
 ```
 
 Uma diferença interrompe o processo. Após uma execução bem-sucedida, consultar `tmp/indicadores-sop/resultados.json`. Os PDF e as respostas intermédias ficam na mesma pasta local, excluída do Git. O caderno pode ser executado com o ambiente Jupyter do ponto 4.1.
+
+## Projeto II • 4.3 • Desempenho, carga e escalabilidade
+
+[Relatório de três páginas](desempenho.pdf) · [Caderno com gráficos](desempenho.ipynb) · [Protocolo e reprodução](../desempenho.md) · [Resultados de carga](../resultados/carga-2026-12-31.json) · [Ajustes no navegador](../resultados/desempenho-2026-12-31.json)
+
+Em 31 de dezembro de 2026, a versão `705d6e8` cumpriu o RNF03. O p95 de 30 ajustes após aquecimento foi de 94,90 ms, com um limite de 2 000 ms. O ensaio de escala adicional abrangeu três execuções independentes das nove combinações de catálogo e histórico. A tabela mostra medianas, com 36 meses de histórico.
+
+| Produtos | Importação CSV | Média móvel | ETS | Comparação | Criar cenário | PDF detalhado | Visão geral | Simulador |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 754,3 ms | 117,9 ms | 148,8 ms | 292,1 ms | 78,8 ms | 37,0 ms | 279,6 ms | 33,3 ms |
+| 500 | 3 064,1 ms | 458,0 ms | 577,8 ms | 1 191,9 ms | 284,4 ms | 113,1 ms | 330,2 ms | 40,5 ms |
+| 1 000 | 6 268,1 ms | 886,2 ms | 1 038,9 ms | 2 303,7 ms | 517,0 ms | 344,0 ms | 346,8 ms | 67,1 ms |
+
+Cada grupo de planeadores fez 25 leituras por conta em cada execução. O p95 agrega as três execuções. O débito é a mediana dos três valores observados.
+
+| Sessões | Leituras | Mediana | p95 | Máximo | Pedidos/s | Alterações aceites | Conflitos previstos |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 375 | 10,2 ms | 32,5 ms | 44,4 ms | 303,2 | 3 | 12 |
+| 10 | 750 | 16,2 ms | 52,8 ms | 61,0 ms | 393,0 | 3 | 27 |
+| 20 | 1 500 | 46,0 ms | 87,9 ms | 126,5 ms | 391,0 | 3 | 57 |
+
+Com 20 sessões, o p95 por lista foi de 63,4 ms (produtos), 63,5 ms (planos), 103,6 ms (previsões), 89,4 ms (linhas da revisão), 52,8 ms (cenários). As listas têm tamanhos de página diferentes. As nove rondas de edição simultânea confirmaram sempre uma única alteração, com valor final, versão e contagem da auditoria coerentes.
+
+Os picos observados de memória residente foram 657,9 MiB no processo Java e 564,9 MiB no MySQL. As médias máximas de CPU por bloco foram 427,0% e 715,1%, respetivamente, com 100% por processador lógico. O MySQL assinalou 0 instruções lentas com o limiar de 10 s.
+
+**Prioridades de investigação.** A importação dos 36 000 registos variou entre 6,01 e 6,40 s. Convém medir separadamente a leitura do CSV, a validação e a escrita dos lotes. Depois, analisar a comparação retrospetiva e a listagem de previsões sob carga. Os contadores por bloco não permitem atribuir a demora a uma consulta específica.
+
+Os testes medem uma instalação local com dados sintéticos e picos curtos de carga. Não demonstram a capacidade máxima em produção nem substituem a avaliação de usabilidade do RNF01.

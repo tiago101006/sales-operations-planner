@@ -1,5 +1,42 @@
 # NexoPlan • Medição de desempenho
 
+## Projeto II • 4.3 • Desempenho, carga e escalabilidade
+
+[Relatório em PDF](validacao/desempenho.pdf) · [Caderno de análise](validacao/desempenho.ipynb) · [Amostras do RNF03](resultados/desempenho-2026-12-31.json) · [Amostras das três execuções](resultados/carga-2026-12-31.json)
+
+Em 31 de dezembro de 2026, o ensaio do **RNF03** na versão `705d6e8` registou uma mediana de **77,95 ms**, p95 de **94,90 ms** e máximo de **95,20 ms**. O limite de 2 000 ms aplica-se à gravação e apresentação do ajuste em 300 células, com um utilizador. Os restantes ensaios são exploratórios.
+
+### Repetir o ensaio
+
+Em Linux com acesso ao Docker local, Java 17, Python 3.12 ou posterior, Node 24 e Chrome ou Chromium instalado, executar na raiz do repositório. O script lê os processos da aplicação e do MySQL em `/proc`, pelo que a medição de recursos requer que esses processos estejam visíveis no mesmo anfitrião. Instalar o Chromium com `npx playwright install chromium` em `frontend-tests` se não houver Chrome em `/usr/bin/google-chrome`.
+
+```bash
+(cd backend && ./mvnw -DskipTests package)
+(cd frontend-tests && npm ci)
+python3 scripts/medir_desempenho.py
+for repeticao in 1 2 3; do
+  python3 scripts/medir_carga.py || break
+done
+```
+
+O [ensaio de carga](../scripts/medir_carga.py) e o [percurso no navegador](../frontend-tests/medir-escala.mjs) usam a infraestrutura de testes locais. Cada execução cria um MySQL 8.4 e um servidor Spring Boot temporários em portas próprias, com contas fictícias e armazenamento separado. No fim, são removidos. Os registos locais ficam em `tmp/performance-tests/<execução>/`. Apenas os resultados numéricos e os metadados do ambiente são necessários para análise.
+
+O ficheiro `result.json` contém o ensaio individual. Cada `escala.json` contém uma execução de carga. Para obter a estrutura dos dados publicados, reunir os três objetos completos numa lista JSON pela ordem de execução. Só utilizar execuções com o campo `end`. O caderno lê os dois ficheiros de resultados publicados, verifica o identificador da versão e a soma de verificação do JAR e refaz os cálculos. Uma nova execução deve conservar os seus próprios ficheiros e data.
+
+### O que foi medido
+
+1. **Ajustes no navegador.** Cinco operações de aquecimento e 30 medições com os mesmos critérios do ensaio anterior. Os tempos incluem a gravação, a releitura, a atualização da tabela, do gráfico e da auditoria e dois ciclos de desenho. O valor de referência é a 29.ª amostra ordenada.
+2. **Escala na API.** Cada execução parte de uma base vazia. O catálogo cresce de 100 para 500 e 1 000 produtos. Em cada dimensão importam-se históricos de 12, 24 e 36 meses de vendas, terminados em novembro de 2026. A quantidade depende do produto e de uma sequência que se repete de sete em sete meses. A última importação tem 36 000 registos. Os tempos incluem a resposta HTTP e, nas operações de escrita, o pedido de token CSRF. A preparação do catálogo e do conteúdo CSV fica fora da medição.
+3. **Previsão e decisão.** A média móvel recursiva usa três meses. O ETS usa a janela disponível. Ambos preveem três meses. A comparação retrospetiva usa os dois cortes a quatro e três meses do fim do histórico, com janela ETS igual à duração do histórico menos quatro meses. Criam-se um cenário otimista com fator 1,10 sobre o ETS, um ajuste confirmado por releitura e um PDF detalhado da revisão. A verificação do PDF neste ensaio cobre o início e o fim do ficheiro. A validação numérica do conteúdo é tratada no [ponto 4.2](validacao/README.md).
+4. **Navegador.** Um segundo perfil aprova o cenário relativo aos 36 meses de cada dimensão. Após iniciar sessão, o Chrome recarrega a visão geral cinco vezes, até aparecer o gráfico com o plano correto, as fontes estarem carregadas e decorrerem dois ciclos de desenho. No simulador, após uma alteração de aquecimento, a procura sobe de 6% a 15%, com dez medições. Confirma-se a quantidade de produtos em risco. A medição começa ao atualizar o controlo e inclui o recálculo e dois ciclos de desenho.
+5. **Concorrência.** Grupos de 5, 10 e 20 contas distintas de planeador iniciam em simultâneo 25 pedidos por sessão, sem pausas. Cada sessão consulta cinco vezes os produtos, planos, previsões, linhas da revisão e cenários, com paginação. O débito conta apenas as leituras. O p95 usa a posição superior de 95% dos tempos ordenados das três execuções para essa carga. A mediana do débito é calculada a partir das três execuções separadas.
+6. **Conflitos.** Em cada grupo todos tentam alterar a mesma célula da revisão com 1 000 produtos e 24 meses de histórico. Os pedidos partem da mesma versão e propõem valores diferentes. O teste exige um único sucesso, resposta HTTP 409 nas restantes tentativas e confirmação da versão, quantidade final e contagem da auditoria. As tentativas de escrita ficam fora dos percentis de leitura.
+7. **Recursos.** Cada caso da API e cada ronda de concorrência, incluindo a verificação de conflitos, têm contadores próprios. O CPU médio é calculado a partir do tempo de processador de Java e MySQL, com 100% por processador lógico. A memória residente (RSS) é amostrada a cada 100 ms e no início e fim do bloco. Picos mais curtos podem escapar. As diferenças de contadores globais do MySQL incluem as verificações auxiliares. O limiar de consulta lenta é 10 s por instrução. Uma operação pode demorar vários segundos por acumular muitas instruções curtas.
+
+### Limites da interpretação
+
+A ordem é fixa e a aplicação aquece ao longo da execução. Um valor mais baixo com mais produtos pode refletir a cache ou a compilação da JVM. Três repetições por combinação permitem comparar medianas, mas não caracterizam a latência extrema das importações. A carga é local e breve. Medem-se sessões HTTP concorrentes e, em separado, uma janela de navegador. Estes testes não determinam a lotação máxima, a estabilidade ao longo de um dia ou a experiência de utilizadores reais.
+
 ## Verificação do RNF03 em 23 de dezembro de 2026
 
 Com 100 produtos, três meses, cinco ajustes de aquecimento e 30 medições, o p95 foi de **146,1 ms**, abaixo do limite de 2 000 ms. A mediana foi de 125,1 ms e o máximo de 158,5 ms. O [registo desta execução](resultados/desempenho-2026-12-23.json) identifica a versão local com alterações ainda por publicar.
