@@ -1,0 +1,233 @@
+{
+  "mes": "2026-06",
+  "dados": {
+    "historico_atual.csv": "ae441cfbd3f68f12cfe934bb167b0a33b8038a140e7b6dc348f5da3864daf32b",
+    "historico_treino.csv": "0f98bbe17b74f2efa64bb34a2b29a53a1507bd6e8f4f96e3986c81266ecf966e",
+    "invalidos/duplicados.csv": "4cd359b5ac59f0938a7a6c0d84102476d5c42df0dbb37a151d1c44815bb02355",
+    "invalidos/unidade_incompativel.csv": "1381a1c2dfa8b202a0605069c06782d3ff501dc7d0355e2a52764a1c1fa9052d",
+    "operacionais.csv": "af1d58f80e9067b89e0732e556382c3b0abc06f72b3e6f8aa1de463d41f6db6a",
+    "produtos.csv": "2fc1b543f71151c17f8963d2e1a41076e28c0cb85ff6429b9b67e560391f414a",
+    "produtos.json": "5d9c48a498150a32b9e50d85d6765fc611391f4dbb270b16eda14fc580c8f476",
+    "realizados.csv": "702cbbab77aa0d8dbbc70ebdf85dc082af1194c4e6faaee7ceebd3df712247eb"
+  },
+  "derivados": {
+    "historico_2026_07.csv": "89e0f331e8ea41d687f320935cc65bd6b1e3167010fb545c9b5925dda065d1b7",
+    "historico_2026_08.csv": "8164573451dbf6a507f93f62158e5b9b66fee1a0d3418e0d7c7af5d5d33b4d45",
+    "calendario.csv": "d2d9052d0322ad8f9767bd9d5eb5f798f226a81a095803f0545e56a37d91214e",
+    "promocoes.csv": "79df5bf352e3753e13bdcf2e5c46acf8b3346b91591e04708b1890f1970b8a52"
+  },
+  "controlos": [
+    {
+      "controlo": "Catálogo e histórico",
+      "observado": {
+        "periodo": "2026-06",
+        "indice": 99.96527777777777,
+        "cobertura": 100.0
+      }
+    },
+    {
+      "controlo": "Importações rejeitadas",
+      "observado": [
+        "invalidos/duplicados.csv",
+        "invalidos/unidade_incompativel.csv"
+      ]
+    },
+    {
+      "controlo": "Previsões",
+      "observado": {
+        "MEDIA_MOVEL": 72,
+        "ETS": 72
+      }
+    },
+    {
+      "controlo": "Comparação retrospetiva",
+      "observado": 72
+    },
+    {
+      "controlo": "Cenários",
+      "observado": {
+        "BASE": 1.0,
+        "OTIMISTA": 1.1,
+        "CONSERVADOR": 0.9
+      }
+    },
+    {
+      "controlo": "Devolução e correção",
+      "observado": [
+        "1",
+        "4"
+      ]
+    },
+    {
+      "controlo": "Aprovação independente",
+      "observado": "1"
+    },
+    {
+      "controlo": "Fecho prematuro",
+      "observado": 409
+    },
+    {
+      "controlo": "Etapas concluídas (3/7)",
+      "observado": [
+        1,
+        2,
+        7
+      ]
+    },
+    {
+      "controlo": "Origem do plano",
+      "observado": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "controlo": "Etapas concluídas (4/7)",
+      "observado": [
+        1,
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "controlo": "Etapas concluídas (4/7)",
+      "observado": [
+        1,
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "controlo": "Etapas concluídas (5/7)",
+      "observado": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "controlo": "Etapas concluídas (6/7)",
+      "observado": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "controlo": "ABC/XYZ em duas janelas",
+      "observado": {
+        "AY": 9,
+        "AX": 16,
+        "BY": 3,
+        "BZ": 5,
+        "BX": 2,
+        "CX": 2,
+        "CZ": 10,
+        "AZ": 1
+      }
+    },
+    {
+      "controlo": "Capacidade insuficiente",
+      "observado": [
+        254.756225,
+        160.70695208333333,
+        213.27284583333332
+      ]
+    },
+    {
+      "controlo": "Rutura e reposição",
+      "observado": 34
+    },
+    {
+      "controlo": "Custos em cêntimos",
+      "observado": [
+        7960446,
+        7927266,
+        8091794
+      ]
+    },
+    {
+      "controlo": "Procura adicional de 20%",
+      "observado": 559.4121
+    },
+    {
+      "controlo": "Entrega adiada um mês",
+      "observado": 966.9488
+    },
+    {
+      "controlo": "Choques simultâneos",
+      "observado": 1160.3386
+    },
+    {
+      "controlo": "Calendário e promoção",
+      "observado": [
+        {
+          "periodo": "2026-07",
+          "produto": null,
+          "diasUteis": 23,
+          "feriados": 0,
+          "descricao": "Campanha de verão"
+        },
+        {
+          "periodo": "2026-07",
+          "produto": "NX-001",
+          "diasUteis": null,
+          "feriados": null,
+          "descricao": "Campanha Norte"
+        }
+      ]
+    },
+    {
+      "controlo": "Revisão e plano",
+      "observado": 72
+    },
+    {
+      "controlo": "Tarefa comercial",
+      "observado": "Confirmar entrega com o fornecedor"
+    },
+    {
+      "controlo": "Ata em PDF",
+      "observado": "Antecipar a entrega de julho"
+    },
+    {
+      "controlo": "Etapas concluídas (7/7)",
+      "observado": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "controlo": "Ciclo encerrado",
+      "observado": 409
+    },
+    {
+      "controlo": "Exportação após o fecho",
+      "observado": 72
+    },
+    {
+      "controlo": "Monitorização",
+      "observado": {
+        "pairs": 61,
+        "base": 16.552480327868853,
+        "approved": 16.6315262295082,
+        "service": 91.67212173913043,
+        "products": 23,
+        "critical": 0,
+        "warnings": 30
+      }
+    }
+  ]
+}

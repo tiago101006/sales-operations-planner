@@ -224,7 +224,7 @@ def _validate_accounts(accounts):
     return indexed
 
 
-def populate_company(base, accounts, dataset, fixture_sql):
+def populate_company(base, accounts, dataset, fixture_sql, *, context=None):
     """Povoa BD isolada vazia com apenas o bootstrap de ACCOUNTS[0].
 
     ``accounts`` contém as passwords privadas; o relatório devolvido nunca as inclui.
@@ -298,6 +298,12 @@ def populate_company(base, accounts, dataset, fixture_sql):
                          ("2026-08", "historico_2026_08.csv"), ("2026-10", "historico_atual.csv")]
         for last, filename in cycle_sources:
             upload(filename, "HISTORICO", _last_day(last))
+        links = {}
+        if context:
+            for kind, field in [("CALENDARIO", "loteCalendarioId"), ("PROMOCOES", "lotePromocoesId")]:
+                name = kind.lower() + ".csv"
+                generated[name] = context[kind].encode()
+                links[field] = upload(name, kind, _last_day("2026-06", 17))["id"]
         outcome_date = datetime(2026, 11, 5, 9, tzinfo=timezone.utc)
         actual_lot = upload("realizados.csv", "REALIZADOS", outcome_date)
         op_lot = upload("operacionais.csv", "OPERACIONAL", outcome_date + timedelta(minutes=10), client=planner2)
@@ -310,6 +316,7 @@ def populate_company(base, accounts, dataset, fixture_sql):
             params = ({"janela": 3, "multiplosPassos": "RECURSIVO"} if method == "MEDIA_MOVEL"
                       else {"variante": "AAN", "historicoMeses": 24, "recurso": "SEM_RECURSO"})
             execution = planner.request("POST", "/api/v1/execucoes-previsao", {
+                **(links if last == "2026-06" else {}),
                 "loteHistoricoId": lots[filename]["id"], "tipoSerie": series, "corteTemporal": _instant(cutoff),
                 "ultimoPeriodoTreino": last, "horizonteMeses": 3, "metodo": method, "parametros": params})
             if execution["estado"] != "CONCLUIDA" or execution["totalLinhas"] != (72 if series == "VENDAS" else 24):

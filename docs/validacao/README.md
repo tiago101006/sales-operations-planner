@@ -168,3 +168,38 @@ Os picos observados de memória residente foram 657,9 MiB no processo Java e 564
 **Prioridades de investigação.** A importação dos 36 000 registos variou entre 6,01 e 6,40 s. Convém medir separadamente a leitura do CSV, a validação e a escrita dos lotes. Depois, analisar a comparação retrospetiva e a listagem de previsões sob carga. Os contadores por bloco não permitem atribuir a demora a uma consulta específica.
 
 Os testes medem uma instalação local com dados sintéticos e picos curtos de carga. Não demonstram a capacidade máxima em produção nem substituem a avaliação de usabilidade do RNF01.
+
+## Projeto II • 4.4 • Validação integral do ciclo de S&OP
+
+[Relatório técnico](ciclo-sop.pdf) · [Registo dos controlos](../resultados/ciclo-sop-2026-12-31.json) · [Ensaio reproduzível](../../scripts/validar_ciclo.py)
+
+Em 31 de dezembro de 2026, o ensaio sobre a aplicação `b1f0fd8` acompanhou o ciclo fictício de junho e o plano de julho a setembro. A preparação cria quatro planos para manter o contexto de empresa. Os controlos integrados incidem no primeiro. As datas históricas são simuladas na base temporária. Os registos de negócio são criados pela API.
+
+| Área | Critério de aceitação | Resultado observado |
+| --- | --- | --- |
+| Dados | Conciliar o catálogo com a qualidade das vendas e rejeitar ficheiros inválidos | 24 produtos, cobertura de 100% em junho. Duplicados e unidade incompatível rejeitados |
+| Previsão | Obter três meses por produto em cada modelo e conservar o contexto | 72 linhas por método, média móvel e ETS. Calendário de julho e promoção NX-001 ligados à revisão |
+| Comparação | Produzir 144 células e 72 comparações | Histórico até outubro para avaliação retrospetiva separada, sem intervir na escolha do modelo de junho |
+| Cenários | Confirmar fatores, devolução, relação entre revisões e aprovação independente | Base, +10% e −10%. Revisão 1 devolvida, revisão 4 aprovada por outra pessoa |
+| Segmentação | Recalcular ABC/XYZ com janelas de 6 e 12 meses | 48 classificações verificadas |
+| Operações | Recalcular a carga de dois centros e as propostas de reposição com os dados guardados | Défice de 254,76 h em julho. 34 propostas no trimestre. Com 23 regras de stock, a etapa continuou pendente |
+| Finanças | Comparar custos ao cêntimo com cálculo independente | Limite de 50 000 € excedido nos três meses. Verificados também o cenário de base, a variação de volume, preço e custo e o volume nulo |
+| Simulação | Verificar o impacto da procura e a transferência da entrega de julho para agosto | No NX-001, com saldo inicial zero, faltaram 559,41 unidades com procura adicional de 20%, 966,95 com atraso e 1 160,34 com ambos |
+| Reunião | Ligar uma tarefa à decisão, concluí-la com o perfil comercial e conferir o texto da ata em PDF | Decisão de antecipar a entrega de julho e tarefa de confirmação presentes |
+| Fecho | Impedir o fecho prematuro, permitir o fecho com 7 etapas e impedir a alteração posterior da origem | Ambas as recusas previstas devolveram HTTP 409 |
+| Publicação | Conciliar produto, mês, unidade, base e quantidade final entre revisão, plano e CSV do consumidor | 72 linhas coincidentes |
+| Monitorização | Recalcular os indicadores a partir das células e resultados por produto | 61 pares válidos para MAPE, serviço médio de 91,67% em 23 produtos, 30 avisos e zero alertas críticos |
+
+O MAPE aumentou de 16,55% para 16,63%. A aprovação não garante melhor precisão. Os imprevistos do simulador não alteram os realizados usados na avaliação. A aplicação requer um plano publicado para guardar capacidade, stocks e orçamento. A reunião deste ensaio é de acompanhamento após aprovação. O ensaio não mede a eficácia de uma reunião real nem substitui a avaliação com participantes.
+
+### Reprodução
+
+Com Docker, Java, Python 3, Node.js, npm e `pdftotext` disponíveis, executar na raiz do repositório, sem outros ensaios que usem a mesma pasta temporária.
+
+```sh
+(cd frontend-tests && npm ci)
+(cd backend && ./mvnw -q -DskipTests package)
+python3 scripts/validar_ciclo.py
+```
+
+O ensaio cria uma instalação temporária e escreve `tmp/ciclo-sop.json` apenas se todas as verificações passarem. A matriz apresenta os grupos de controlos. A lista completa inclui cada leitura do progresso. Os cálculos usam os módulos da interface em Node.js e as referências independentes do ponto 4.2. A bateria separada de 19 testes no navegador pode ser repetida com `python3 scripts/testar_interface.py` após instalar o Chromium do Playwright.
