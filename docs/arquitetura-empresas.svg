@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title description" xml:lang="pt-PT">
+  <title id="title">Atlas · Uma instalação por empresa</title>
+  <desc id="description">A mesma versão da Atlas é distribuída em dois projetos Docker Compose. O Norte e o Sul têm clientes, servidores, bases MySQL e originais próprios. O plano 1 do SKU001 tem 120 e 350 unidades por mês, respetivamente. Cada cópia é restaurada num destino separado.</desc>
+  <style>
+    text{font-family:"Public Sans","DejaVu Sans",sans-serif;fill:#173e39}
+    .tag{font-weight:bold;font-size:15px;letter-spacing:1.6px;fill:#116b61}
+    .head{font-size:41px;font-weight:bold;letter-spacing:-1.3px}
+    .company{font-size:25px;font-weight:bold;fill:white}
+    .value{font-size:22px;font-weight:bold;fill:#ffdaa0}
+    .node{font-size:19px;font-weight:bold;text-anchor:middle}
+    .note{font-size:16px;text-anchor:middle}
+    .wire{stroke:#437770;stroke-width:2;fill:none;marker-end:url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#437770"/></marker>
+    <g id="project">
+      <rect width="556" height="411" rx="14" fill="#fffefa" stroke="#bccbc4"/>
+      <path d="M0 14Q0 0 14 0H542Q556 0 556 14V68H0Z" fill="#153f3b"/>
+      <g fill="#e1efea">
+        <rect x="28" y="97" width="201" height="56" rx="8"/>
+        <rect x="285" y="97" width="243" height="56" rx="8"/>
+        <rect x="28" y="201" width="233" height="56" rx="8"/>
+        <rect x="295" y="201" width="233" height="56" rx="8"/>
+      </g>
+      <rect x="28" y="305" width="500" height="78" rx="8" fill="#fbefd9"/>
+      <path class="wire" d="M229 125H282"/>
+      <path class="wire" d="M406 153V176H144V198"/>
+      <path class="wire" d="M406 153V198"/>
+      <path class="wire" d="M144 257V302"/>
+      <path class="wire" d="M406 257V302"/>
+      <text class="node" x="128" y="132">Cliente</text>
+      <text class="node" x="406" y="132">Servidor Atlas</text>
+      <text class="node" x="144" y="236">Base MySQL</text>
+      <text class="node" x="411" y="236">Originais CSV</text>
+      <text class="node" x="278" y="336">Cópia e restauro independente</text>
+      <text class="note" x="278" y="361">Conferir dados, ficheiros e plano exportado</text>
+    </g>
+  </defs>
+  <rect width="1280" height="720" fill="#f7f6ef"/>
+  <text class="tag" x="64" y="57">ATLAS 1.0   /   PROJETO II                                     ARQUITETURA DE INSTALAÇÃO</text>
+  <text class="head" x="62" y="118">Uma instalação por empresa</text>
+  <text x="64" y="158" font-size="20">Mesma versão do software, com uma rede e dois volumes próprios por projeto Docker Compose.</text>
+  <g transform="translate(64 198)">
+    <use href="#project"/>
+    <text class="company" x="28" y="43">Norte</text>
+    <text class="value" text-anchor="end" x="528" y="42">120 un/mês</text>
+  </g>
+  <g transform="translate(660 198)">
+    <use href="#project"/>
+    <text class="company" x="28" y="43">Sul</text>
+    <text class="value" text-anchor="end" x="528" y="42">350 un/mês</text>
+  </g>
+  <text x="64" y="663" font-size="19" font-weight="bold">SKU001   ·   Plano n.º 1   ·   nov 2026 a jan 2027</text>
+  <text x="1216" y="663" text-anchor="end" font-size="17">Ensaio com dados fictícios no mesmo computador</text>
+</svg>

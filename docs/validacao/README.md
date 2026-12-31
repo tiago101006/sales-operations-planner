@@ -1,5 +1,7 @@
 # Validação numérica da Atlas
 
+Para verificar a separação de duas instalações, consultar o [ensaio Norte e Sul](../arquitetura-empresas.md).
+
 ## Projeto II • 4.1 • Validação dos modelos de previsão
 
 [Relatório de quatro páginas](modelos-previsao.pdf) · [Notebook com gráficos](modelos-previsao.ipynb) · [Verificações em Python](../../scripts/validar_modelos.py)

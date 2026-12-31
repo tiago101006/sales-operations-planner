@@ -6,6 +6,8 @@ A Atlas apoia o planeamento estratégico de vendas e operações (S&OP). Uma equ
 
 [Manual de utilização](docs/manual-utilizacao.md) · [Arquitetura](docs/arquitetura.md) · [Demonstração](docs/simulacao-empresa.md) · [Índice da documentação](docs/README.md)
 
+[Plano de trabalho de Projeto II e preparação da defesa](docs/plano-final.md) · [PDF](docs/plano-final.pdf)
+
 ## Primeira instalação
 
 Requer Docker com Docker Compose, Python 3 e Bash. Executa os comandos na raiz do projeto.

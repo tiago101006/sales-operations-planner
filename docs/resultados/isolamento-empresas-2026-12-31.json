@@ -1,0 +1,28 @@
+{
+  "dataUTC": "2026-12-31T23:25:43.162722+00:00",
+  "redesEVolumesDistintos": true,
+  "empresas": {
+    "norte": {
+      "produto": "Arroz Norte",
+      "codigo": "SKU001",
+      "plano": 1,
+      "unidadesPorMes": 120,
+      "linhasPorPlano": 3,
+      "originais": 1,
+      "apiECSV": true,
+      "restauroVerificado": true,
+      "exportacoesOriginaisInalteradas": true
+    },
+    "sul": {
+      "produto": "Arroz Sul",
+      "codigo": "SKU001",
+      "plano": 1,
+      "unidadesPorMes": 350,
+      "linhasPorPlano": 3,
+      "originais": 1,
+      "apiECSV": true,
+      "restauroVerificado": true,
+      "exportacoesOriginaisInalteradas": true
+    }
+  }
+}

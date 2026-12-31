@@ -1,6 +1,10 @@
 # Documentação da Atlas
 
+[Estado da Atlas e plano de trabalho até à defesa de Projeto II](plano-final.md) · [PDF](plano-final.pdf)
+
 Para instalar a aplicação, começa pelo [guia de arranque](../README.md). O [manual de utilização](manual-utilizacao.md) acompanha um plano desde a primeira importação até à avaliação.
+
+[Ponto 3 · Arquitetura para várias empresas e ensaio de isolamento](arquitetura-empresas.md)
 
 ## Trabalho da equipa
 
