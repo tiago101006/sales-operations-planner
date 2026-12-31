@@ -1,4 +1,4 @@
-"""Ambientes locais e independentes para as tarefas U01 a U03 da NexoPlan."""
+"""Ambientes locais e independentes para as tarefas U01 a U03 da Atlas."""
 import argparse
 import fcntl
 import hashlib

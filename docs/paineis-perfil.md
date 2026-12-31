@@ -1,4 +1,4 @@
-# NexoPlan • Painéis por perfil
+# Atlas • Painéis por perfil
 
 A rota `#/visao` adapta o conteúdo ao papel da conta. Mantém a navegação, cores e
 componentes comuns. Numa conta com vários papéis, a prioridade visual é ADMIN,

@@ -1,5 +1,5 @@
 ---
-name: NexoPlan · Margem
+name: Atlas · Margem
 description: Planeamento estratégico de vendas e operações
 colors:
   primary: "#136b62"
@@ -146,13 +146,15 @@ components:
     textColor: "{colors.link}"
 ---
 
-# NexoPlan · Margem
+# Atlas · Margem
+
+A assinatura Atlas usa o desenho vetorial F de `atlas.svg`, com o A inclinado em verde e laranja. Usa `brand.svg` como ícone e a assinatura completa no cabeçalho, na entrada e nos relatórios.
 
 ## Overview
 
 **Creative North Star: "Margem"**
 
-Na NexoPlan, a equipa começa pela conclusão e pode conferir os valores que a sustentam. A composição da Monitorização aproxima o gráfico e a tabela para permitir a leitura de um mês nas duas representações.
+Na Atlas, a equipa começa pela conclusão e pode conferir os valores que a sustentam. A composição da Monitorização aproxima o gráfico e a tabela para permitir a leitura de um mês nas duas representações.
 
 A hierarquia dos títulos e o alinhamento das colunas permitem passar de uma apresentação do plano para a consulta diária dos dados.
 

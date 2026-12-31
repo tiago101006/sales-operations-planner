@@ -58,7 +58,7 @@ def local_target(web, database):
     url = 'http://127.0.0.1:' + ports[0]['HostPort']
     with urllib.request.urlopen(url + '/assets/brand.svg', timeout=5) as response:
         if response.read() != (ROOT / 'backend/src/main/resources/static/assets/brand.svg').read_bytes():
-            raise ValueError('O backend indicado não corresponde a esta instalação NexoPlan.')
+            raise ValueError('O backend indicado não corresponde a esta instalação da Atlas.')
     return app, db, url, originals_volume(app)
 
 

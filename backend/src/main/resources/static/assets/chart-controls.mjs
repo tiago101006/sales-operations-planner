@@ -11,6 +11,21 @@ export function chartWindow(rows, selection = {}) {
   return { sizes, size, start, count, points: rows.slice(start, start + size) };
 }
 
+// Prefer a visible adjustment, without changing the order of the product selector.
+export function overviewProduct(rows) {
+  let adjusted, positive;
+  for (const row of rows) {
+    const base = Number(row.quantidadeBase);
+    const approved = Number(row.quantidade);
+    if (!(base > 0 || approved > 0)) continue;
+    positive ??= row.produtoId;
+    if (row.quantidadeBase == null || row.quantidade == null || base === approved) continue;
+    if (base > 0 && approved > 0) return row.produtoId;
+    adjusted ??= row.produtoId;
+  }
+  return adjusted ?? positive ?? rows[0]?.produtoId;
+}
+
 function toolbar(view, products, key, reuseSelector) {
   const { points, sizes, size, start, count } = view;
   if (!points.length) return {control:''};

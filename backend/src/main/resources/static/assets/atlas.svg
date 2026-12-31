@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="atlas" viewBox="0 -2 96 40">
+  <title>Atlas</title>
+  <g transform="skewX(-7)">
+    <g transform="translate(4 0)">
+      <path fill="var(--atlas-green, #116b61)" d="M0 29 10 3H17L17.617 4.604 14.089 11.306 13.5 9.5 10.987 17.2 4.777 29Z"/>
+      <path fill="var(--atlas-orange, #e17b4b)" d="M18.461 6.8 27 29H20L18.4 24H9.408L12.04 19H16.6L14.855 13.652Z"/>
+    </g>
+    <g fill="var(--atlas-ink, #203935)" fill-rule="evenodd">
+      <path transform="translate(32 0)" d="M0 9h3V4h6v5h4v5H9v8q0 3 4 2v5q-10 2-10-6v-9H0Z"/>
+      <path transform="translate(47 0)" d="M0 2h6v27H0Z"/>
+      <path transform="translate(55 0)" d="M20 9v20h-6v-2q-2 2.6-6 2.6c-11 0-11-21.2 0-21.2q4 0 6 2.6V9ZM14.1 19a4.2 5.1 0 1 0-8.4 0 4.2 5.1 0 1 0 8.4 0Z"/>
+      <path transform="translate(77 0)" d="M16.5 11 13 15c-3-2.6-7-2.3-7-.5 0 2.5 11 .8 11 8.5C17 30 6 32 0 27l3-4c3 2.4 8 2.6 8 .5 0-2.6-11-.7-11-8.4C0 8 10 6.5 16.5 11Z"/>
+    </g>
+  </g>
+</svg>

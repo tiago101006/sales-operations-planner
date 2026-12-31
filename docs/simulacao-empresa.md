@@ -1,4 +1,4 @@
-# NexoPlan • Simulação de uma empresa
+# Atlas • Simulação de uma empresa
 
 Este conjunto representa uma distribuidora fictícia de alimentação, bebidas e
 higiene. As pessoas, vendas e decisões são inventadas para explorar os fluxos da

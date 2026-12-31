@@ -1,5 +1,8 @@
-<svg id="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <path d="M6 32V8l28 24V8" fill="none" stroke="var(--green, #136b62)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="var(--green, #136b62)"><circle cx="6" cy="8" r="4.3"/><circle cx="34" cy="32" r="4.3"/></g>
-  <circle cx="34" cy="8" r="4.3" fill="var(--series1, #ae5434)"/>
+<svg xmlns="http://www.w3.org/2000/svg" id="mark" viewBox="0 0 32 32">
+  <title>Atlas</title>
+  <style>@media(prefers-color-scheme:dark){:root{--atlas-green:#84cebb;--atlas-orange:#ffa477}}</style>
+  <g transform="translate(6 0) skewX(-7)">
+    <path fill="var(--atlas-green, #116b61)" d="M0 29 10 3H17L17.617 4.604 14.089 11.306 13.5 9.5 10.987 17.2 4.777 29Z"/>
+    <path fill="var(--atlas-orange, #e17b4b)" d="M18.461 6.8 27 29H20L18.4 24H9.408L12.04 19H16.6L14.855 13.652Z"/>
+  </g>
 </svg>

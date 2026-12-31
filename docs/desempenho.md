@@ -1,4 +1,4 @@
-# NexoPlan • Medição de desempenho
+# Atlas • Medição de desempenho
 
 ## Projeto II • 4.3 • Desempenho, carga e escalabilidade
 

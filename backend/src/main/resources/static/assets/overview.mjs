@@ -46,7 +46,11 @@ function dashboard(root,routes) {
   const main=document.createElement('div');
   main.className='strategy-main';
   const cycle=nodes.get('cycle'), executive=nodes.get('executive'), chart=nodes.get('chart');
-  const order=prefs=>unique([...prefs.ordem,...nodes.keys()],[...nodes.keys()]);
+  const sequence=[...nodes.keys()];
+  if(cycle?.classList.contains('is-closed')) sequence.push(...sequence.splice(sequence.indexOf('cycle'),1));
+  const order=prefs=>unique([...prefs.ordem,...sequence],sequence);
+  const briefing=document.createElement('div');
+  briefing.className='role-briefing';
   const visible=(prefs,key)=>!prefs.ocultos.includes(key) && (key!=='links'||prefs.atalhos.length);
   function paint(prefs) {
     shortcuts.innerHTML=prefs.atalhos.map(key=>{
@@ -76,6 +80,7 @@ function dashboard(root,routes) {
     const shown=sequence.filter(key=>visible(prefs,key)).map(key=>nodes.get(key));
     let after=heading;
     strategy.remove();
+    briefing.remove();
     columns.remove();
     for(const node of pair) node.classList.remove('overview-wide');
     for(const node of nodes.values()) if(node.hidden)root.append(node);
@@ -87,6 +92,10 @@ function dashboard(root,routes) {
         strategy.replaceChildren(cycle,main);
         row=strategy;
         i+=2;
+      } else if(root.classList.contains('role-dashboard') && row===nodes.get('focus') &&
+                shown[i+1]?.matches('.work-summary,.planning-route')){
+        briefing.replaceChildren(row,shown[++i]);
+        row=briefing;
       } else if(pair.includes(row) && pair.includes(shown[i+1])){
         columns.replaceChildren(row,shown[++i]);
         columns.classList.toggle('overview-reversed',row===pair[1]);
@@ -103,6 +112,15 @@ function dashboard(root,routes) {
 
 export function mountOverview(root,raw,api,allowed) {
   const routes=new Map(allowed.map(route=>[route[0],route]));
+  for(const form of root.querySelectorAll('.role-dashboard .table-search')){
+    const filters=document.createElement('details');
+    filters.className='overview-filters';
+    filters.open=form.dataset.filtered==='true';
+    const summary=document.createElement('summary');
+    summary.innerHTML=icon('tune',16)+(filters.open?'Filtros ativos':'Pesquisar e filtrar');
+    form.before(filters);
+    filters.append(summary,form);
+  }
   const view=dashboard(root,routes);
   let prefs=normaliseLayout(raw,[...routes.keys()]);
   view.paint(prefs);

@@ -44,7 +44,7 @@ export function mountShortcuts({api,route,pages,prepare,go,notify,writer}){
     const returnTo=menu.contains(document.activeElement)?document.querySelector('.account-link'):document.activeElement;
     const add=create();
     prepare();
-    const actions=[keyRow('Pesquisar na NexoPlan',mod+' K'),keyRow('Focar a pesquisa da página','/')];
+    const actions=[keyRow('Pesquisar na Atlas',mod+' K'),keyRow('Focar a pesquisa da página','/')];
     if(writer)actions.push(keyRow(add?.textContent.trim()||'Novo registo, quando disponível','N'),
       keyRow('Guardar alterações',mod+' S'),keyRow('Confirmar um formulário compatível',mod+' Enter'));
     actions.push(keyRow('Fechar uma janela ou menu','Esc'),keyRow('Ver estes atalhos','?'));

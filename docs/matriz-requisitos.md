@@ -1,4 +1,4 @@
-# NexoPlan • Matriz de cumprimento dos requisitos
+# Atlas • Matriz de cumprimento dos requisitos
 
 **Projeto II · 31 de dezembro de 2026 · Versão local com a migração V22**
 

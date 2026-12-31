@@ -34,7 +34,7 @@ class SalesOperationsPlannerApplicationTests {
 	@Test
 	void servesInterfaceAndAssetsWithoutExposingProtectedApis() throws Exception {
 		var client=HttpClient.newHttpClient();
-		for(String path:java.util.List.of("/","/index.html","/assets/app.css","/assets/app.mjs","/assets/ui.mjs","/assets/api.mjs","/assets/views.mjs","/assets/brand.svg")) {
+		for(String path:java.util.List.of("/","/index.html","/assets/app.css","/assets/app.mjs","/assets/ui.mjs","/assets/api.mjs","/assets/views.mjs","/assets/brand.svg","/assets/atlas.svg")) {
 			var response=client.send(HttpRequest.newBuilder(URI.create("http://localhost:"+port+path)).GET().build(),HttpResponse.BodyHandlers.ofString());
 			assertThat(response.statusCode()).as(path).isEqualTo(200);
 			assertThat(response.headers().firstValue("Content-Security-Policy").orElse("")).contains("script-src 'self'","frame-ancestors 'none'");

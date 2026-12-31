@@ -1,4 +1,4 @@
-# Validação numérica da NexoPlan
+# Validação numérica da Atlas
 
 ## Projeto II • 4.1 • Validação dos modelos de previsão
 
@@ -232,3 +232,49 @@ python3 scripts/validar_recuperacao.py
 O resultado fica em `tmp/recuperacao.json`. O ensaio usa o procedimento de [cópia e restauro](../backup-restauro.md) e remove os recursos temporários quando termina. As medições de arranque começam no pedido de reinício e terminam quando a aplicação indica que está saudável. A medição do restauro inclui a validação, criação dos recursos, reposição, consultas e limpeza da segunda instalação.
 
 O ensaio cobre uma falha de cada serviço em separado e uma transação SQL controlada. Não mede a recuperação automática de um anfitrião perdido. O teste de rascunhos usa o módulo real num formulário de teste e espera pela gravação local. Alterações anteriores a essa gravação podem perder-se. O restauro recupera apenas o estado existente na altura da cópia.
+
+## Projeto II • 4.6 • Atlântico Distribuição
+
+[Gerador da empresa](../../scripts/empresa_grande.py) · [Resultados e tempos da API](../resultados/empresa-2026-12-31.json) · [Estudo inicial de identidade da NexoPlan](../identidade-nexoplan.html)
+
+A Atlântico Distribuição é uma empresa fictícia de distribuição alimentar e de produtos de higiene. As vendas, as pessoas, as aprovações e as decisões são simuladas. A instalação de demonstração usa uma base MySQL, volumes, contas e portas locais próprios. Não contém imagens de produtos.
+
+| Área | Dimensão verificada em 31 de dezembro de 2026 |
+| --- | --- |
+| Equipa | 2 administradores, 12 planeadores, 16 comerciais, 5 aprovadores e 15 consumidores |
+| Catálogo | 50 famílias, cinco marcas por família e quatro apresentações, num total de 1 000 referências |
+| Vendas | 60 000 observações mensais entre dezembro de 2021 e novembro de 2026 |
+| Contexto | 63 meses de calendário ilustrativo e 1 033 promoções. O calendário não desconta feriados nacionais. |
+| Planeamento | 36 previsões trimestrais, 108 cenários, 36 ajustes e 36 planos publicados |
+| Acompanhamento | 35 000 realizados, 35 000 observações operacionais e 35 avaliações, com 102 000 combinações de produto e mês |
+| Reuniões | 60 reuniões concluídas, 180 decisões e 180 tarefas associadas |
+| Operações | 2 ciclos encerrados com todas as etapas, 5 centros por plano, 2 000 políticas de stock e 2 orçamentos |
+
+### Como explorar
+
+- Na visão geral, escolher o plano 33 para analisar setembro a novembro de 2026 com quantidades observadas, capacidade, orçamento e stocks. Escolher AT-0002 para observar uma procura regular. A primeira referência, AT-0001, tem vendas intermitentes.
+- No plano 36, analisar dezembro de 2026 a fevereiro de 2027. Ainda não há observações para avaliar esse período. Os avisos de rutura representam risco sem reposição.
+- No calendário, abrir novembro de 2026 e consultar a reunião do dia 30. As primeiras 24 reuniões são anteriores ao primeiro plano. As restantes estão associadas aos 36 planos.
+- Para o trabalho posterior sobre as fotografias, consultar o mapa local `tmp/empresa46/catalogo.csv`. A chave entre instalações é o código AT-0001 a AT-1000. O identificador numérico é próprio de cada instalação.
+
+### Método e resultados
+
+A simulação usa uma semente fixa para a procura. Inclui variação aleatória, tendências, sazonalidade, promoções, períodos sem vendas, atrasos e ruturas. As contas têm palavras-passe geradas localmente. Os registos passam pela API e o gerador atribui datas fictícias no projeto isolado. O histórico é reconstruído a partir de um lote único. A previsão limita as observações pelo mês de treino e pela disponibilidade de cada linha. A alternância entre média móvel e ETS serve para demonstrar os dois métodos. As avaliações usam horizontes sobrepostos e o último mês observado como limite.
+
+As 108 000 linhas publicadas coincidiram com as revisões aprovadas. As 35 000 observações de procura realizada coincidiram com as vendas e as quantidades solicitadas. Os 2 000 saldos iniciais coincidiram com o stock de fecho anterior. As 180 tarefas estão associadas a decisões da mesma reunião.
+
+O ensaio local mediu dez pedidos sequenciais em cada uma de oito operações da API. As medianas variaram de 3,44 ms na consulta de cenários a 86,99 ms na segmentação ABC/XYZ. O máximo observado foi de 111,76 ms. Estes tempos incluem a leitura da resposta e excluem a apresentação no navegador. As 50 contas são perfis disponíveis, sem pressupor 50 sessões em simultâneo. A navegação foi verificada separadamente em Chromium.
+
+### Utilização local
+
+Na raiz do projeto, com Docker Compose, Python 3.11 ou superior e o serviço Docker disponível, usar `python3 scripts/empresa_grande.py` seguido da ação pretendida.
+
+| Ação | Efeito |
+| --- | --- |
+| `criar` | Criar uma instalação nova. Recusa a substituição da configuração local existente. |
+| `endereco` | Mostrar o endereço local da instalação em execução. |
+| `verificar` | Conferir as contagens e relações iniciais e consultar as medições guardadas durante a criação. As contagens podem mudar após a utilização. |
+| `parar` | Parar a instalação de demonstração, preservando os volumes. |
+| `iniciar` | Voltar a iniciar e mostrar a porta atribuída pelo Docker. |
+
+Conservar a pasta privada `tmp/empresa46`, incluindo `compose.env` e `contas.json`, fora do Git. Não partilhar os ficheiros com credenciais. Para usar a demonstração ao mesmo tempo que outra instalação no mesmo anfitrião, utilizar perfis diferentes do navegador ou uma janela privada. A substituição da instalação habitual exige uma decisão separada.

@@ -1,0 +1,79 @@
+{
+  "tabelas": {
+    "utilizador": 50,
+    "produto": 1000,
+    "observacao": 95000,
+    "resultado_operacional": 35000,
+    "calendario": 63,
+    "promocao": 1033,
+    "execucao_previsao": 36,
+    "linha_previsao": 108000,
+    "cenario": 108,
+    "revisao_cenario": 108,
+    "linha_cenario": 324000,
+    "ajuste": 36,
+    "plano_publicado": 36,
+    "linha_plano": 108000,
+    "avaliacao": 35,
+    "avaliacao_celula": 102000,
+    "compromisso": 60,
+    "decisao_reuniao": 180,
+    "tarefa_reuniao": 180,
+    "ciclo_mensal": 2,
+    "politica_stock": 2000,
+    "orcamento_plano": 2,
+    "capacidade_plano": 2
+  },
+  "verificacoes": {
+    "produto": 1000,
+    "vendas": 60000,
+    "realizados": 35000,
+    "planos": 108000,
+    "tarefas": 180,
+    "stocks": 2000,
+    "ciclos": 2,
+    "lotes": 5
+  },
+  "api": {
+    "produtos?size=20": {
+      "amostras": 10,
+      "mediana_ms": 5.58,
+      "maximo_ms": 7.21
+    },
+    "planos?size=10": {
+      "amostras": 10,
+      "mediana_ms": 76.57,
+      "maximo_ms": 83.52
+    },
+    "cenarios?size=20": {
+      "amostras": 10,
+      "mediana_ms": 3.44,
+      "maximo_ms": 6.88
+    },
+    "execucoes-previsao?size=20": {
+      "amostras": 10,
+      "mediana_ms": 76.83,
+      "maximo_ms": 106.71
+    },
+    "planos/36/linhas?size=200": {
+      "amostras": 10,
+      "mediana_ms": 9.46,
+      "maximo_ms": 12.22
+    },
+    "stocks/36": {
+      "amostras": 10,
+      "mediana_ms": 44.42,
+      "maximo_ms": 48.3
+    },
+    "financeiro/36": {
+      "amostras": 10,
+      "mediana_ms": 6.66,
+      "maximo_ms": 9.26
+    },
+    "abcxyz/36?meses=12": {
+      "amostras": 10,
+      "mediana_ms": 86.99,
+      "maximo_ms": 111.76
+    }
+  }
+}

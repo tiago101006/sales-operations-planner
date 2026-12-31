@@ -633,12 +633,12 @@ test('PDF export scopes monitoring to the selected months and uses the existing 
   const api = new Api(async path => {
     paths.push(path);
     return new Response('pdf', { headers: {
-      'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="NexoPlan-avaliacao-4.pdf"'
+      'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="Atlas-avaliacao-4.pdf"'
     } });
   });
   api.saveFile = (_, filename) => filename;
   const file = await api.downloadPdf('avaliacoes', 4, { detail: true, product: 104, start: '2025-01', end: '2025-03' });
-  assert.equal(file, 'NexoPlan-avaliacao-4.pdf');
+  assert.equal(file, 'Atlas-avaliacao-4.pdf');
   await api.downloadPdf('analise', 4, { detail: false });
   assert.deepEqual(paths, [
     '/api/v1/avaliacoes/4/relatorio.pdf?detalhe=true&analise=false&produtoId=104&inicio=2025-01&fim=2025-03',
@@ -1022,4 +1022,20 @@ test('horas extra somam défices antes de arredondar meio cêntimo por mês',asy
   const rate={preco:1,custo:1};
   const budget={fixos:0,suplemento:2.01,produtos:{1:rate,2:rate}};
   assert.equal(forecastCosts(rows,budget,new Map(),setup).totals.extra,101);
+});
+
+test('a visão geral prefere procura positiva com ajuste e respeita a escolha manual', async () => {
+  const { overviewProduct, createChartControls } = await import('../backend/src/main/resources/static/assets/chart-controls.mjs');
+  const line = (produtoId, quantidadeBase, quantidade) => ({ produtoId, quantidadeBase, quantidade, periodo:'2026-12' });
+  const rows = [line('1','0','0'), line('2','12.00','12'), line('3',0,8), line('4','9','11')];
+  assert.equal(overviewProduct([]), undefined);
+  assert.equal(overviewProduct(rows.slice(0,1)), '1');
+  assert.equal(overviewProduct(rows.slice(0,2)), '2');
+  assert.equal(overviewProduct(rows.slice(0,3)), '3');
+  assert.equal(overviewProduct(rows), '4');
+  assert.equal(overviewProduct([line('1',0),line('2',5)]), '2');
+  assert.equal(overviewProduct([line('1',5),line('2',6,6),line('2',6,7)]), '2');
+  const chart = createChartControls({}, new URLSearchParams('produto=1'));
+  const html = chart.render('overview/planos/36', rows, view=>view.product, { defaultProduct: overviewProduct(rows) });
+  assert.match(html, /value="1" selected/);
 });

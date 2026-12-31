@@ -1,4 +1,4 @@
-# NexoPlan • Ficha individual de observação
+# Atlas • Ficha individual de observação
 
 **Modelo para o moderador.** Guardar uma cópia por sessão em `tmp/usabilidade/`
 com o código correspondente, por exemplo `P01.md`. Os ensaios piloto ficam à parte.

@@ -1,4 +1,4 @@
-# NexoPlan • Tarefas complementares
+# Atlas • Tarefas complementares
 
 Reservadas a sessões separadas. O moderador entrega apenas a tarefa correspondente
 ao perfil atribuído, depois de indicar os números dos registos a consultar.

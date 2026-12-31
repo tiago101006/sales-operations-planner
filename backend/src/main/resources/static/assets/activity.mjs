@@ -103,7 +103,7 @@ export async function activityView(ctx,heading) {
       try {
         if (download) {
           const response=await api.request('/atividade/exportacao.csv?'+query);
-          await api.saveFile(response,'NexoPlan-atividade.csv');
+          await api.saveFile(response,'Atlas-atividade.csv');
         } else {
           const result=await api.get('/atividade?page='+destination+'&'+query);
           if (!root.isConnected) return;

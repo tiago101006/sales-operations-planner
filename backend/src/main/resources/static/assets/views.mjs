@@ -10,7 +10,7 @@ import { capacityView } from './capacity.mjs';
 import { alertCenter } from './alerts.mjs';
 import { modelPanel } from './model-comparison.mjs';
 import { lineChart } from './monthly-chart.mjs';
-import { createChartControls } from './chart-controls.mjs';
+import { createChartControls, overviewProduct } from './chart-controls.mjs';
 import { resultSummary } from './results.mjs';
 import { pdfButton, termHelp, summaryNumber, esc, quantity as q, factorValue, revisionCaption, percent, date, month, monthRange, label, badge, icon, button as b, field, select, input, table, panel, pager, empty, independent, role, memberAvatar, productThumbnail } from './ui.mjs';
 import { renderInsightContent } from './insight.mjs';
@@ -109,6 +109,12 @@ export function createViews(ctx) {
     return executivePanel(api, options, plan, ctx.internal(), undefined, favorite);
   }
 
+  const focusPanel = (symbol, caption, title, description, action) =>
+    `<section class="planning-hero" aria-label="Em foco">
+      <div class="hero-copy"><span>${icon(symbol,18)} ${esc(caption)}</span>
+        <h2>${esc(title)}</h2><p>${esc(description)}</p></div>
+      <div class="actions">${action}</div></section>`;
+
   async function approvalOverview(cycle) {
     const [pending, returned, approved, plans] = await Promise.all([
       page('pendingRevisions', '/revisoes?estado=EM_REVISAO'), api.get('/revisoes?estado=DEVOLVIDA&size=1'),
@@ -118,8 +124,9 @@ export function createViews(ctx) {
     const action = total
       ? b((total === 1 ? 'Ver 1 revisão pendente' : 'Ver ' + total + ' revisões pendentes') + icon('arrow',16), 'pending-queue')
       : '<a class="btn" href="#/planos">Consultar planos ' + icon('arrow',16) + '</a>';
-    return `<div class="workbench">` + heading('', 'Centro de aprovações', '', b(icon('refresh', 15) + 'Atualizar fila', 'refresh')) + await cycle +
-      hero(pending.totalElements ? 'Revisões<br>por decidir.' : 'A fila está em dia.', 'Analisa os pressupostos e os ajustes antes de publicar.', action, pending.totalElements, pending.totalElements === 1 ? 'revisão na fila' : 'revisões na fila') +
+    return `<div class="workbench role-dashboard">` + heading('', 'Centro de aprovações', '', b(icon('refresh', 15) + 'Atualizar fila', 'refresh')) + await cycle +
+      focusPanel('check','Fila de aprovação',total ? (total===1?'1 revisão por decidir':q(total)+' revisões por decidir') : 'Fila em dia',
+        total ? 'Começa pelas revisões mais antigas.' : 'Todas as revisões submetidas têm uma decisão.',action) +
       workSummary([['waiting','A aguardar aprovação', pending.totalElements], ['returned','Devolvidas', returned.totalElements, 'copper'], ['approved','Aprovadas', approved.totalElements], ['published','Planos publicados', plans.totalElements]]) +
       `<div class="overview-columns"><div data-block="pending" id="pending-queue" tabindex="-1">${panel('Revisões à espera de decisão', 'Mais antigas primeiro · toda a equipa', revisionRows(pending, true) + pager(pending, 'pendingRevisions'))}</div><aside data-block="plans">${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}${overviewHelp('O que posso aprovar?', 'Não podes decidir sobre revisões que criaste ou que incluam ajustes teus.')}</aside></div>` + await overviewIndicators(plans) + '</div>';
   }
@@ -132,19 +139,22 @@ export function createViews(ctx) {
     ]);
     const hasWork = drafts.totalElements || cases.totalElements;
     const ready = hasWork || forecasts.totalElements || (lots.totalElements && await hasLot('HISTORICO'));
-    const [title, description, path, label] = hasWork
-      ? ['O planeamento<br>continua aqui.', 'Retoma um cenário ou explora outra hipótese.', 'cenarios', 'Explorar cenários']
-      : forecasts.totalElements
-        ? ['Da previsão<br>ao cenário.', 'Consulta as previsões e escolhe uma para criar um cenário.', 'previsoes', 'Ver previsões']
-        : ready
-          ? ['Prepara<br>a primeira previsão.', 'Escolhe um histórico de vendas ou consumo.', 'previsoes', 'Gerar previsões']
-          : ['Começa pelo<br>histórico.', 'Importa as vendas ou o consumo por produto e por mês.', 'importacoes', 'Importar dados'];
+    const [title, description, path, label] = returned.totalElements
+      ? ['Revisões devolvidas', 'Consulta o motivo da devolução antes de corrigir os ajustes.', 'revisao/'+returned.items[0].revisao.id, 'Ver revisão']
+      : drafts.totalElements
+        ? ['Revisões em preparação', drafts.items[0].cenarioNome, 'revisao/'+drafts.items[0].revisao.id, 'Retomar revisão']
+        : hasWork
+          ? ['Cenários da equipa', 'Compara os ajustes antes de submeter uma revisão.', 'cenarios', 'Explorar cenários']
+          : forecasts.totalElements
+            ? ['Criar um cenário', 'Escolhe a previsão de origem.', 'previsoes', 'Ver previsões']
+            : ready
+              ? ['Primeira previsão', 'Escolhe um histórico de vendas ou consumo.', 'previsoes', 'Gerar previsões']
+              : ['Histórico de vendas', 'Importa as vendas ou o consumo por produto e por mês.', 'importacoes', 'Importar dados'];
     const actions = ready ? '<a class="btn" href="#/importacoes">Importar dados</a><a class="btn primary" href="#/previsoes">Gerar previsões</a>' : nextLink('produtos','Abrir catálogo');
-    return `<div class="workbench">` + heading('', 'Espaço de planeamento', '', actions) + await cycle +
-      hero(title, description, nextLink(path,label), drafts.totalElements, drafts.totalElements === 1 ? 'rascunho da equipa' : 'rascunhos da equipa') +
+    return `<div class="workbench role-dashboard">` + heading('', 'Espaço de planeamento', '', actions) + await cycle +
+      focusPanel('layers',q(drafts.totalElements)+(drafts.totalElements===1?' rascunho da equipa':' rascunhos da equipa'),title,description,nextLink(path,label)) +
       planningRoute([['importacoes', 'Dados', lots.totalElements, 'lotes'], ['previsoes', 'Previsão', forecasts.totalElements, 'execuções'], ['cenarios', 'Cenários', cases.totalElements, 'hipóteses'], ['planos', 'Plano', plans.totalElements, 'publicados']]) +
-      await overviewIndicators(plans) +
-      `<div class="overview-columns"><div data-block="drafts">${panel('Revisões em preparação', 'Mais recentes primeiro · toda a equipa', revisionRows(drafts) + pager(drafts, 'draftRevisions'))}</div><aside data-block="returned">${panel('Revisões devolvidas', returned.totalElements ? 'A corrigir numa nova revisão' : '', revisionRows(returned) + pager(returned, 'returnedRevisions'))}${workSummary([['waiting','A aguardar aprovação', pending.totalElements], ['published','Planos publicados', plans.totalElements]])}${overviewHelp('Como continuo uma revisão devolvida?', 'Consulta o motivo da devolução e cria uma nova revisão com as correções.')}</aside></div></div>`;
+      `<div class="overview-columns"><div data-block="drafts">${panel('Revisões em preparação', 'Mais recentes primeiro · toda a equipa', revisionRows(drafts) + pager(drafts, 'draftRevisions'))}</div><aside data-block="returned">${panel('Revisões devolvidas', returned.totalElements ? 'A corrigir numa nova revisão' : '', revisionRows(returned) + pager(returned, 'returnedRevisions'))}${workSummary([['waiting','A aguardar aprovação', pending.totalElements], ['published','Planos publicados', plans.totalElements]])}${overviewHelp('Como continuo uma revisão devolvida?', 'Consulta o motivo da devolução e cria uma nova revisão com as correções.')}</aside></div>` + await overviewIndicators(plans) + '</div>';
   }
 
   async function consultationOverview(cycle) {
@@ -154,14 +164,18 @@ export function createViews(ctx) {
       commercial ? api.get('/execucoes-previsao?size=5') : null,
       commercial ? api.get('/cenarios?size=1') : null, commercial ? null : api.get('/produtos?size=1&ativo=true'),
     ]);
-    const latestPlan = plans.items[0];
+    const latestPlan = plans.items[0], lastResult=assessments.items[0];
+    const highlight = !commercial && lastResult
+      ? focusPanel('chart','Última avaliação','Plano #'+lastResult.planoId,monthRange(lastResult.periodoInicio,lastResult.periodoFim),nextLink('avaliacao/'+lastResult.id,'Consultar avaliação'))
+      : focusPanel('trend','Último plano publicado',latestPlan?'Plano #'+latestPlan.id:'Sem plano publicado',
+          latestPlan?monthRange(latestPlan.periodoInicio,latestPlan.periodoFim):'Os planos ficam disponíveis após a aprovação.',
+          nextLink('monitorizacao','Acompanhar resultados'));
     const focus = commercial ? panel('Previsões recentes', '', forecasts.items.length ? `<div class="work-list">${forecasts.items.map(e => `<a class="work-item" href="#/previsao/${esc(e.id)}"><span class="work-symbol">${icon('trend', 21)}</span><span class="work-copy"><strong>${esc(label(e.metodo))} · #${esc(e.id)}</strong><small>${esc(e.horizonteMeses)} ${e.horizonteMeses === 1 ? 'mês' : 'meses'} · ${esc(month(e.ultimoPeriodoTreino))}</small></span><span class="work-meta">${badge(e.estado)}</span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há previsões'), '<a class="btn link" href="#/backtests">Comparar modelos →</a>')
       : panel('Avaliações recentes', '', assessments.items.length ? `<div class="work-list">${assessments.items.map(a => `<a class="work-item" href="#/avaliacao/${esc(a.id)}"><span class="work-symbol">${icon('chart', 21)}</span><span class="work-copy"><strong>Avaliação #${esc(a.id)} · Plano #${esc(a.planoId)}</strong><small>${esc(monthRange(a.periodoInicio, a.periodoFim))}</small></span><span class="work-open">${icon('arrow', 18)}</span></a>`).join('')}</div>` : empty('Ainda não há avaliações'), '<a class="btn link" href="#/monitorizacao">Monitorização →</a>');
-    return `<div class="workbench">` + heading('', commercial ? 'Acompanhamento comercial' : 'Planos e resultados', '', commercial ? '<a class="btn primary" href="#/cenarios">Comparar cenários</a>' : '<a class="btn primary" href="#/planos">Consultar planos</a>') + await cycle +
-      hero(latestPlan ? 'Plano publicado.<br>Resultados a acompanhar.' : 'À espera<br>do primeiro plano.', latestPlan ? 'Compara o plano aprovado com a procura real.' : 'Os planos ficam disponíveis após a aprovação.', '<a class="btn" href="#/monitorizacao">Acompanhar resultados ' + icon('arrow', 16) + '</a>', latestPlan ? '#' + latestPlan.id : 'Nenhum', 'plano mais recente') +
+    return `<div class="workbench role-dashboard">` + heading('', commercial ? 'Acompanhamento comercial' : 'Planos e resultados', '', commercial ? '<a class="btn primary" href="#/cenarios">Comparar cenários</a>' : '<a class="btn primary" href="#/planos">Consultar planos</a>') + await cycle +
+      highlight +
       workSummary(commercial ? [['forecasts','Previsões', forecasts.totalElements], ['scenarios','Cenários', cases.totalElements], ['published','Planos publicados', plans.totalElements], ['assessments','Avaliações', assessments.totalElements]] : [['catalogue','Produtos ativos', products.totalElements], ['published','Planos publicados', plans.totalElements], ['assessments','Avaliações', assessments.totalElements]]) +
-      await overviewIndicators(plans) +
-      `<div class="overview-columns"><div data-block="plans">${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</div><aside data-block="${commercial?'forecasts':'results'}">${focus}</aside></div></div>`;
+      `<div class="overview-columns"><div data-block="plans">${panel('Planos recentes', '', planRows(plans), '<a class="btn link" href="#/planos">Ver todos →</a>')}</div><aside data-block="${commercial?'forecasts':'results'}">${focus}</aside></div>` + await overviewIndicators(plans) + '</div>';
   }
 
   async function adminOverview(cycle) {
@@ -199,7 +213,7 @@ export function createViews(ctx) {
           };
           return `<div class="chart-toolbar"><h2>Da previsão ao plano</h2><div class="chart-product">${icon('box',17)}${product}</div></div>` +
             lineChart(points.map(l => l.periodo), series, `Previsão e planeamento de ${first.produto}, em ${first.unidade}`, {overview});
-        });
+        }, { defaultProduct: overviewProduct(rows) });
       }
     }
     const catalogue = indicators ? `<a href="#/produtos">${esc(q(products.totalElements))} ${products.totalElements === 1 ? 'produto ativo' : 'produtos ativos'}</a>` : '';

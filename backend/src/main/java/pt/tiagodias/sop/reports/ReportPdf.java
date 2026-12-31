@@ -9,6 +9,7 @@ import java.util.*;
 import org.apache.pdfbox.pdmodel.*;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.*;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 /** A4 layout, measured in points from the top left. One instance per export. */
 final class ReportPdf implements AutoCloseable {
@@ -18,6 +19,7 @@ final class ReportPdf implements AutoCloseable {
     private static final float HEIGHT=PDRectangle.A4.getHeight();
     private final PDDocument doc=new PDDocument();
     private final PDType0Font normal, bold;
+    private final PDImageXObject wordmark;
     private final String name, stamp;
     private PDPageContentStream out;
     private int y;
@@ -25,10 +27,13 @@ final class ReportPdf implements AutoCloseable {
     ReportPdf(String name,String stamp) throws IOException {
         this.name=name;
         this.stamp=stamp;
+        try(var stream=getClass().getResourceAsStream("/reports/atlas.png")) {
+            wordmark=PDImageXObject.createFromByteArray(doc,Objects.requireNonNull(stream).readAllBytes(),"Atlas");
+        }
         normal=font("Regular");
         bold=font("Bold");
         doc.getDocumentInformation().setTitle(name);
-        doc.getDocumentInformation().setAuthor("NexoPlan");
+        doc.getDocumentInformation().setAuthor("Atlas");
         doc.getDocumentCatalog().setLanguage("pt-PT");
         page();
     }
@@ -44,11 +49,7 @@ final class ReportPdf implements AutoCloseable {
         var page=new PDPage(PDRectangle.A4);
         doc.addPage(page);
         out=new PDPageContentStream(doc,page);
-        line(41,49,41,33,GREEN,2);
-        line(41,33,58,49,GREEN,2);
-        line(58,49,58,33,GREEN,2);
-        box(56,31,4,4,CLAY);
-        text("NexoPlan",67,47,16,true,INK);
+        out.drawImage(wordmark,LEFT,HEIGHT-54,60,25);
         right(name,END,46,10,true,GREEN);
         line(LEFT,64,END,64,PALE,1);
         y=86;
@@ -281,7 +282,7 @@ final class ReportPdf implements AutoCloseable {
             try(var footer=new PDPageContentStream(doc,page,PDPageContentStream.AppendMode.APPEND,true,true)) {
                 out=footer;
                 line(LEFT,790,END,790,PALE,1);
-                text("NexoPlan   /   "+stamp,LEFT,809,9,false,MUTED);
+                text("Atlas   /   "+stamp,LEFT,809,9,false,MUTED);
                 right("Página "+(++i)+" de "+doc.getNumberOfPages(),END,809,9,true,GREEN);
             } finally { out=null; }
         }

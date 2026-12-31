@@ -97,7 +97,7 @@ public class MeetingController {
     @GetMapping("/{id}/ata.pdf")
     public ResponseEntity<byte[]> minutes(@PathVariable long id) throws IOException {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"NexoPlan-ata-"+id+".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"Atlas-ata-"+id+".pdf\"")
                 .body(MeetingPdf.render(detail(id)));
     }
 

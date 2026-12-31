@@ -158,7 +158,7 @@ public class ActivityController {
             csv.append(fields).append("\r\n");
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
-                .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"NexoPlan-atividade.csv\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"Atlas-atividade.csv\"")
                 .body(csv.toString().getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -1,11 +1,11 @@
-# NexoPlan • Interface web integrada
+# Atlas • Interface web integrada
 
-A NexoPlan já pode ser usada no navegador em `http://localhost:8080/`.
+A Atlas já pode ser usada no navegador em `http://localhost:8080/`.
 Usa a conta ADMIN existente ou outra conta criada para a equipa, incluindo o
 APROVADOR dos ensaios anteriores. Não há dados de demonstração nem contas criadas
 automaticamente na base de desenvolvimento.
 
-## Guia da NexoPlan
+## Guia da Atlas
 
 Na primeira visita à Visão geral, seleciona **Iniciar guia** para conhecer as
 áreas disponíveis para o teu perfil. Usa **Anterior** e **Seguinte** ou as
@@ -13,13 +13,13 @@ setas para a esquerda e para a direita. Podes sair com **Ignorar** ou **Esc**.
 O guia destaca o menu sem abrir outras páginas nem alterar dados.
 
 O convite aparece uma vez por conta neste navegador. Para repetir a visita
-a qualquer momento, abre o menu do perfil e escolhe **Guia da NexoPlan**.
+a qualquer momento, abre o menu do perfil e escolhe **Guia da Atlas**.
 
 ## Pesquisa global
 
 Depois de entrares, usa a lupa na barra superior ou prime `Ctrl + K` (`⌘ + K` no Mac).
 Sem escreveres nada, podes abrir os atalhos disponíveis para o teu perfil.
-A NexoPlan não guarda um histórico das pesquisas no navegador.
+A Atlas não guarda um histórico das pesquisas no navegador.
 
 Pesquisa pelo nome ou código de um produto, pelo número ou período de um plano,
 pelo método de previsão ou pelo nome de um cenário. Por exemplo, experimenta
@@ -246,7 +246,7 @@ destaque são decorativos e estão ocultos às tecnologias de apoio.
 - `assets/ui.mjs`: formatação decimal, escape, componentes e escalas.
 - `assets/monthly-chart.mjs`: curvas, legenda e seleção do mês.
 - `assets/chart-controls.mjs`: escolha de produto e período e início da animação.
-- `assets/app.css` e `brand.svg`: apresentação responsiva e identidade visual.
+- `assets/app.css`, `brand.svg` e `atlas.svg`: apresentação responsiva e identidade visual.
 
 Os caminhos `#/cenarios`, `#/revisao/5`, etc. ficam no navegador; a aplicação é
 carregada em `/`. Spring serve apenas os ficheiros públicos da interface sem sessão;

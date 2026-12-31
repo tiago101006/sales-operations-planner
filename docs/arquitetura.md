@@ -2,7 +2,7 @@
 
 ## Base e pressupostos
 
-O NexoPlan trabalha com um contexto de planeamento, séries mensais por produto
+O Atlas trabalha com um contexto de planeamento, séries mensais por produto
 e horizontes configuráveis. Um lote representa uma importação versionada de dados.
 A gestão de armazéns e a execução de compras ficam fora do âmbito do MVP.
 

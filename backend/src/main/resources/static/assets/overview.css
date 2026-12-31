@@ -202,4 +202,95 @@
 }
 @media(min-width:981px){
   .strategy .cycle-card{align-self:start}
+  /* Com poucas etapas, o gráfico ocupa a largura das duas colunas. */
+  .strategy:has(>.cycle-card li):not(:has(>.cycle-card li:nth-child(3))){row-gap:24px}
+  .strategy:has(>.cycle-card li):not(:has(>.cycle-card li:nth-child(3))) .strategy-main{display:contents}
+  .strategy-main>.dashboard-chart{grid-column:1/-1;min-width:0}
 }
+
+/* Sem etapas pendentes, o ciclo passa a um resumo acima do plano. */
+.strategy:not(:has(>.cycle-card ul)){grid-template-columns:minmax(0,1fr);gap:24px}
+.cycle-strip.cycle-card:not(:has(ul)){
+  display:flex;flex-direction:row;align-items:center;padding:clamp(20px,2vw,32px);gap:clamp(24px,4vw,72px)
+}
+.cycle-card:not(:has(ul))>div{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:4vw;align-items:end}
+.cycle-card:not(:has(ul)) h2{grid-area:2/1;margin:6px 0 0;font-size:clamp(24px,2vw,34px)}
+.cycle-card:not(:has(ul)) progress{align-self:center;margin:0}
+.cycle-card:not(:has(ul)) .btn{align-self:center}
+.strategic-metrics>.exec-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:0}
+.strategic-metrics>.exec-notice p{font:500 16px/1.5 var(--body, 'Public Sans',sans-serif)}
+.strategic-metrics>.plan-risk+div,.strategic-metrics>.exec-notice+div{margin-top:22px}
+@media(max-width:850px){
+  .cycle-strip.cycle-card:not(:has(ul)){flex-direction:column;align-items:stretch;gap:18px}
+  .cycle-card:not(:has(ul)) .btn{align-self:flex-start}
+}
+@media(max-width:620px){
+  .cycle-card:not(:has(ul))>div{display:block}
+  .cycle-card:not(:has(ul)) h2{margin-bottom:18px}
+  .cycle-card:not(:has(ul)) progress{margin-top:10px}
+}
+
+/* Espaços de trabalho por perfil */
+.role-dashboard .work-meta:has(small){
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px
+}
+.role-dashboard .work-meta small{white-space:nowrap}
+.role-dashboard .page-heading h1{font-size:clamp(32px,3vw,46px)}
+.role-dashboard .layout-trigger{background:transparent;border-color:transparent}
+.role-briefing{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.35fr);gap:clamp(22px,3vw,54px);align-items:center}
+.role-dashboard .planning-hero{
+  margin:0;padding:24px 28px;border-radius:14px;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:18px;min-width:0
+}
+.role-dashboard .hero-copy{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.role-dashboard .hero-copy>span{display:flex;gap:9px;align-items:center;color:var(--dim-band);font-weight:550;font-size:14px}
+.role-dashboard .hero-copy h2{margin:12px 0 0;font-size:clamp(24px,2.1vw,36px);line-height:1.12}
+.role-dashboard .hero-copy p{margin:7px 0 0;font-size:14px;line-height:1.45}
+.role-dashboard .planning-hero .btn{color:var(--band);background:var(--leaf);border-color:transparent}
+.role-dashboard .planning-hero .btn:hover{background:var(--on-band)}
+.role-briefing .work-summary{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border:0;gap:14px}
+.role-briefing .work-summary>div{align-content:end}
+.role-briefing .work-summary strong{font-size:clamp(30px,2.4vw,44px)}
+.role-briefing .planning-route{border:0;grid-template-columns:1fr 1fr;gap:10px}
+.role-briefing .planning-route a{border:0;padding:10px}
+.role-briefing .planning-route .route-label{font-size:20px}
+.role-dashboard .executive{
+  --on-band:var(--ink);--dim-band:var(--muted);--leaf:var(--green);--band-line:var(--line);
+  padding:18px 0 0;margin:32px 0 0;border-top:2px solid var(--ink);background:none;color:var(--ink)
+}
+.role-dashboard .executive h2{font-size:clamp(22px,2vw,30px)}
+.role-dashboard .plan-picker{background:var(--surface);border-color:var(--rule)}
+.role-dashboard .plan-picker:hover,.role-dashboard .plan-picker[aria-expanded=true]{border-color:var(--green)}
+.role-dashboard .plan-period{border-color:var(--line)}
+.role-dashboard .exec-metric.exec-warning strong{color:var(--bad)}
+.role-dashboard .exec-notice{min-height:0;padding:12px 0}
+.role-dashboard .exec-notice p{font-size:19px}
+.role-dashboard .exec-body>div:has(>.exec-notice){align-self:stretch}
+.role-dashboard .executive footer{gap:14px;padding-block:14px}
+.role-dashboard .cycle-strip.is-closed{margin:30px 0 0;color:var(--muted)}
+.role-dashboard .cycle-strip.is-closed progress{display:none}
+.role-dashboard .cycle-strip.is-closed b{font-weight:450}
+.role-dashboard .cycle-strip.is-closed span{color:var(--green)}
+.role-dashboard>.planning-hero+.overview-columns,.role-dashboard>.planning-hero+.work-summary{margin-top:24px}
+@media(min-width:961px) and (max-width:1230px){
+  .role-briefing .work-summary{grid-template-columns:1fr 1fr}
+  .role-briefing .work-summary>div{padding-left:16px;border-left:1px solid var(--line)}
+}
+@media(max-width:960px){
+  .role-briefing{grid-template-columns:minmax(0,1fr);gap:10px}
+  .role-briefing .work-summary{padding-bottom:4px}
+}
+@media(max-width:640px){
+  .role-dashboard .planning-hero{padding:21px}
+  .role-briefing .work-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .role-briefing .planning-route{gap:0}
+  .role-briefing .planning-route a{padding:9px 3px;column-gap:5px}
+  .role-briefing .planning-route .route-label{font-size:17px}
+  .role-briefing .planning-route .route-count{font-size:12px}
+  .role-dashboard .exec-picker{width:100%}
+}
+.overview-filters{margin-bottom:10px}
+.overview-filters summary{display:flex;width:fit-content;gap:8px;align-items:center;color:var(--green);font-size:14px;font-weight:600;cursor:pointer;padding:7px 0}
+.overview-filters summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 4px 3px}
+.overview-filters[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.overview-filters .table-search{margin-top:8px}

@@ -1,4 +1,4 @@
-# NexoPlan • Dados sintéticos para demonstração
+# Atlas • Dados sintéticos para demonstração
 
 Todos os dados desta entrega são fictícios. Não representam vendas, resultados
 operacionais ou desempenho de uma empresa real. Semente 42, referência fixa

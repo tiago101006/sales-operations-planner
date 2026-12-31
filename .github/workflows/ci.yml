@@ -1,4 +1,4 @@
-name: NexoPlan CI
+name: Atlas CI
 
 on:
   push:

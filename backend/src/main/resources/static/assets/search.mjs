@@ -82,8 +82,8 @@ export function mountSearch(trigger, { api, pages, prepare, open }) {
   dialog.setAttribute('aria-label','Pesquisa global');
   dialog.innerHTML = `<div class="search-box">
     ${icon('search',23)}
-    <input role="combobox" aria-label="Pesquisar na NexoPlan" aria-autocomplete="list" aria-expanded="true"
-      aria-controls="search-results" placeholder="Pesquisar na NexoPlan" type="text" enterkeyhint="go"
+    <input role="combobox" aria-label="Pesquisar na Atlas" aria-autocomplete="list" aria-expanded="true"
+      aria-controls="search-results" placeholder="Pesquisar na Atlas" type="text" enterkeyhint="go"
       maxlength="160" spellcheck="false" autocomplete="off" autofocus>
     <button type="button" class="search-clear" hidden>Limpar</button>
     <button type="button" class="close" aria-label="Fechar pesquisa">×</button>

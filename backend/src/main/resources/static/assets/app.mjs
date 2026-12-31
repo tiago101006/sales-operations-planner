@@ -21,7 +21,8 @@ import { startBusyFeedback } from './busy.mjs';
 import { createDisclosureController } from './disclosure.mjs';
 import { mountInsightPage } from './insight.mjs';
 
-const brandLink = `<a class="brand" href="#/visao" aria-label="NexoPlan"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><use href="/assets/brand.svg#mark"/></svg><span>NexoPlan</span></a>`;
+const wordmark = '<svg class="wordmark" width="96" height="40" viewBox="0 -2 96 40" aria-hidden="true"><use href="/assets/atlas.svg#atlas"/></svg>';
+const brandLink = `<a class="brand" href="#/visao" aria-label="Atlas">${wordmark}</a>`;
 const motion = createMotionController();
 installPickers();
 const disclosures = createDisclosureController({ shouldAnimate: motion.allowed });
@@ -195,7 +196,7 @@ function activationView(loggedIn = false) {
     activationToken = query.get('token') || '';
     history.replaceState(null, '', '#/ativar');
   }
-  document.title = 'Ativar conta • NexoPlan';
+  document.title = 'Ativar conta • Atlas';
   const entry = root.querySelector('.login-entry');
   if (loggedIn) {
     entry.innerHTML = `<h1>Já tens uma sessão iniciada</h1>
@@ -247,7 +248,7 @@ function logoutView(message = '', loggedIn = false) {
   disposeInsight();disposeInsight = () => {};
   disposeCharts();disposeCharts = () => {};
   hideChartTooltip();
-  document.title = 'Entrar • NexoPlan';
+  document.title = 'Entrar • Atlas';
   const { productView } = state;
   epoch++;for (const key of Object.keys(state)) delete state[key];Object.assign(state, { user: null, pages: {}, compareIds: [], comparison: null, productView });
   closeDialog();
@@ -256,7 +257,7 @@ function logoutView(message = '', loggedIn = false) {
       <div class="login-panel-header">${brandLink}${themeButton()}</div>
       <div class="login-entry">
         <h1 id="login-title">Entrar na aplicação</h1>
-        <p class="login-welcome">Bom ter-te de volta.</p>
+        <p class="login-welcome">Acede ao espaço de planeamento da tua equipa.</p>
         <form id="login-form">
           ${field('Email', input('email', 'email', '', 'required maxlength="254" autocomplete="username" placeholder="nome@empresa.pt"'))}
           ${field('Palavra-passe', input('password', 'password', '', 'required maxlength="200" autocomplete="current-password" placeholder="A tua palavra-passe"'))}
@@ -265,7 +266,7 @@ function logoutView(message = '', loggedIn = false) {
         </form>
         <p class="login-help">Precisas de acesso?<br><span>Contacta o administrador da equipa.</span></p>
       </div>
-      <div class="login-panel-footer">NexoPlan <span>Planeamento estratégico</span></div>
+      <div class="login-panel-footer"><span>Planeamento estratégico</span><span>S&amp;OP</span></div>
     </section>
     <section class="login-story" aria-labelledby="login-story-title">
       <div class="login-copy">
@@ -313,7 +314,7 @@ function shell() {
             </button>
             <div class="nav-dropdown" id="profile-links">
               <a href="#/conta" data-nav="conta">A minha conta</a>
-              <button type="button" data-guide-start>Guia da NexoPlan ${icon('arrow',16)}</button>
+              <button type="button" data-guide-start>Guia da Atlas ${icon('arrow',16)}</button>
               <button type="button" data-shortcuts aria-haspopup="dialog">Atalhos de teclado <kbd aria-hidden="true">?</kbd></button>
               <a href="#/atividade" data-nav="atividade">Histórico de atividade</a>
               ${role(state.user, 'ADMIN') ? '<a href="#/equipa" data-nav="equipa">Equipa</a>' : ''}
@@ -336,7 +337,7 @@ function shell() {
     <div class="workspace">
       <div class="location-bar" role="navigation" aria-label="Localização"><strong id="breadcrumb">Visão geral</strong></div>
       <main id="conteudo" class="content" tabindex="-1"></main>
-      <footer class="app-footer"><span>NexoPlan</span><span>Planeamento estratégico de vendas e operações</span></footer>
+      <footer class="app-footer"><span role="img" aria-label="Atlas">${wordmark}</span><span>Planeamento estratégico de vendas e operações</span></footer>
     </div>
   </div>`;
   root.querySelectorAll('.nav-group').forEach(group=>{
@@ -465,7 +466,7 @@ async function render({ pagination, preserveFocus, navigation } = {}) {
   });
   motion.navigateSelection(previousNav, document.querySelector('.sidebar .nav-link.active'));
   document.querySelector('#breadcrumb').textContent = permission?.[1] || 'Página';
-  document.title = `${permission?.[1] || 'Página'} • NexoPlan`;
+  document.title = `${permission?.[1] || 'Página'} • Atlas`;
   if (!pagination && !preserveFocus) {
     main.innerHTML = `<div class="page-loading" role="status">
       <span class="visually-hidden">A carregar os dados…</span>
@@ -811,7 +812,7 @@ function updateImportFormat() {
   modal.querySelector('.csv-note').textContent = format.note || 'Usa códigos do catálogo, meses AAAA-MM, ponto decimal e datas em UTC (Z).';
   const download = modal.querySelector('#csv-download');
   download.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(format.header + '\r\n' + format.example + '\r\n');
-  download.download = 'NexoPlan-' + type.toLowerCase() + '.csv';
+  download.download = 'Atlas-' + type.toLowerCase() + '.csv';
 }
 function updateMethod(animate = false) {
   const method = modal.querySelector('[name=metodo]').value;

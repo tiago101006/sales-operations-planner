@@ -1,4 +1,4 @@
-# NexoPlan • Manual de utilização
+# Atlas • Manual de utilização
 
 Este manual acompanha a interface integrada. Para instalar e iniciar a aplicação,
 seguir o [README](../README.md). As contas são atribuídas pelo administrador.
@@ -61,7 +61,7 @@ Em **A minha conta > Preferências**, podes desativar os atalhos. A escolha fica
 
 ## Recuperar alterações em rascunho
 
-Ao editar um orçamento, a capacidade, o stock ou uma simulação, a NexoPlan guarda um rascunho neste navegador após uma breve pausa. Também podes recuperar cenários, revisões, ajustes, a ordem de trabalhos, notas, decisões e tarefas de reuniões. As alterações em grupo aos preços e tempos entram no rascunho depois de as aplicares à seleção.
+Ao editar um orçamento, a capacidade, o stock ou uma simulação, a Atlas guarda um rascunho neste navegador após uma breve pausa. Também podes recuperar cenários, revisões, ajustes, a ordem de trabalhos, notas, decisões e tarefas de reuniões. As alterações em grupo aos preços e tempos entram no rascunho depois de as aplicares à seleção.
 
 1. Espera pela indicação **Rascunho guardado neste navegador**. Se a gravação falhar, mantém a página aberta até guardares os dados.
 2. Volta a entrar com a mesma conta, no mesmo navegador, e abre o mesmo plano, produto ou formulário. Para um ajuste em grupo, volta à mesma página de produtos e meses.

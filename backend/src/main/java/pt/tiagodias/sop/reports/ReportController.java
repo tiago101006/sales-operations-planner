@@ -50,7 +50,7 @@ public class ReportController {
 
     private static ResponseEntity<byte[]> download(String file,PlanningReport report,boolean detail) throws IOException {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment().filename("NexoPlan-"+file+".pdf").build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment().filename("Atlas-"+file+".pdf").build().toString())
                 .body(report.render(detail));
     }
 

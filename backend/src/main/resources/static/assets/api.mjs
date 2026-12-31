@@ -103,7 +103,7 @@ export class Api {
     const response = await this.request(`/${resource}/${encodeURIComponent(id)}/relatorio.pdf?${query}`);
     if (!response.headers.get('Content-Type')?.startsWith('application/pdf')) throw new Error('Não foi possível gerar o PDF.');
     const filename = response.headers.get('Content-Disposition')?.match(/filename="([\w-]+\.pdf)"/i)?.[1];
-    return this.saveFile(response, filename || `NexoPlan-${report}-${id}.pdf`);
+    return this.saveFile(response, filename || `Atlas-${report}-${id}.pdf`);
   }
   async saveFile(response, filename) {
     const url = URL.createObjectURL(await response.blob());

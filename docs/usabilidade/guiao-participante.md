@@ -1,4 +1,4 @@
-# NexoPlan • Ensaio de planeamento
+# Atlas • Ensaio de planeamento
 
 Sessão {{codigo}} • {{url}}
 
@@ -10,7 +10,7 @@ Estamos a avaliar a aplicação. Podes pedir uma pausa ou terminar quando quiser
 
 Recebeste o ficheiro {{ficheiro}} com as vendas mensais do produto SKU001. A equipa precisa desses dados para preparar as próximas encomendas.
 
-Importa o ficheiro para a NexoPlan. Indica "Ensaio UT" como origem dos dados.
+Importa o ficheiro para a Atlas. Indica "Ensaio UT" como origem dos dados.
 
 Mostra como sabes se a aplicação aceitou o ficheiro que acabaste de enviar. Quantos registos foram aceites?
 

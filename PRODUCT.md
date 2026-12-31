@@ -16,7 +16,7 @@ Equipas de vendas e operações, responsáveis por previsões, aprovação de pl
 
 ## Product Purpose
 
-A NexoPlan apoia o planeamento estratégico de vendas e operações. A equipa importa históricos, compara previsões, documenta ajustes, aprova um plano e confronta os resultados com a procura observada.
+A Atlas apoia o planeamento estratégico de vendas e operações. A equipa importa históricos, compara previsões, documenta ajustes, aprova um plano e confronta os resultados com a procura observada.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ Preservar dados, permissões e o fluxo de aprovação. Apresentar unidades, per�
 
 ## Brand Commitments
 
-NexoPlan, português de Portugal e paleta Petróleo e areia. Usar verde-petróleo para as ações e a previsão base, terracota para os cenários e tons de areia nas superfícies do modo claro. Usar «planeamento estratégico» para o objetivo global e termos específicos para a previsão e gestão operacional de cada mês.
+Atlas, português de Portugal e paleta Petróleo e areia. Usar verde-petróleo para as ações e a previsão base, terracota para os cenários e tons de areia nas superfícies do modo claro. Usar «planeamento estratégico» para o objetivo global e termos específicos para a previsão e gestão operacional de cada mês.
 
 ## Evidence on Hand
 

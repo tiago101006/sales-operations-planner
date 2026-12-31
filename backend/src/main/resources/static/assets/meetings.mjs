@@ -229,7 +229,7 @@ export async function meetingView(ctx,id,heading) {
       }
       if ('pdf' in d) run(async()=>{
         const response=await api.request(url+'/ata.pdf');
-        await api.saveFile(response,'NexoPlan-ata-'+m.id+'.pdf');
+        await api.saveFile(response,'Atlas-ata-'+m.id+'.pdf');
       },false);
       if ('complete' in d) run(()=>api.send('/agenda/'+m.id,{titulo:m.titulo,dia:m.dia,hora:m.hora,
         categoria:'REUNIAO',responsavel:m.responsavel,notas:m.notas,concluido:!m.concluido,versao:m.versao,

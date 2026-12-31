@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexoPlan · Estudo de identidade</title>
+<style>
+@font-face{font-family:Bricolage;src:url(../backend/src/main/resources/static/assets/fonts/bricolage-grotesque-latin.woff2)}
+@font-face{font-family:Public;src:url(../backend/src/main/resources/static/assets/fonts/public-sans-latin.woff2)}
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1460px;color:#203935;background:#f7f6f0;font:16px/1.5 Public,Arial,sans-serif}
+header{display:flex;justify-content:space-between;border-bottom:1px solid #9bb6af;padding-bottom:16px;align-items:center}
+h1,h2,.name{font-family:Bricolage,Arial,sans-serif;letter-spacing:-.04em;margin:0;line-height:1.07}
+h1{font-size:clamp(36px,5vw,76px);margin:38px 0 16px}
+h2{font-size:25px}p{max-width:78ch;margin:12px 0 22px}
+small{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:bold;color:#136b62}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+article{min-width:0}figure{margin:0 0 23px;border:1px solid #d3dbd4;border-radius:12px;overflow:hidden}
+.lockup,.mini{display:flex;align-items:center;justify-content:center;gap:.32em;background:#fffefa;color:#203935}
+.lockup{height:150px;font-size:clamp(23px,2.4vw,36px);font-weight:760}
+.lockup svg{width:1.38em;height:1.38em}.dark{background:#1e1e1b;color:#fbf5e8;--mark:#84cebb;--accent:#ffd99c}
+.mini{gap:26px;height:74px;--mark:#203935;--accent:#203935}
+svg{color:var(--mark,#136b62)}.accent{fill:var(--accent,#ae5434)}
+article p{font-size:15px}aside{border-top:2px solid;margin-top:20px;padding:24px 0}li{margin:10px 0}
+@media(max-width:850px){main{grid-template-columns:1fr}.lockup{font-size:34px}}
+@media print{body{print-color-adjust:exact}main{grid-template-columns:repeat(3,1fr)}.lockup{height:110px;font-size:22px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="a" viewBox="0 0 48 48">
+<path fill="currentColor" d="M4 43V12Q4 5 11 5h4l22 24V5h7v31q0 7-7 7h-3L11 18v25Z"/>
+<path class="accent" d="M21 5h12v13z"/>
+</symbol>
+<symbol id="b" viewBox="0 0 48 48">
+<path d="M5 38V10a4 4 0 0 1 7-2l18 25a7 7 0 0 0 13-4V15a7 7 0 0 0-13-4L13 38" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linecap="round"/>
+</symbol>
+<symbol id="c" viewBox="0 0 48 48">
+<path fill="currentColor" d="M3 11 24 1l21 10-21 10zM3 29l21 10 21-10v8L24 47 3 37Z"/>
+<path class="accent" d="M3 17l21 10 21-10v7L24 34 3 24Z"/>
+</symbol>
+</defs>
+</svg>
+<header><strong>NexoPlan</strong><small>Estudo de identidade · 01</small></header>
+<h1>Uma marca para a NexoPlan</h1>
+<p>Três propostas para substituir o símbolo atual. Cada uma aparece em fundo claro, em fundo escuro e a uma só cor, nos tamanhos de 16, 24 e 40 píxeis.</p>
+<main>
+<article><figure>
+<div class="lockup"><svg aria-hidden="true"><use href="#a"/></svg><span class="name">NexoPlan</span></div>
+<div class="lockup dark"><svg aria-hidden="true"><use href="#a"/></svg><span class="name">NexoPlan</span></div>
+<div class="mini"><svg width="16" height="16" aria-hidden="true"><use href="#a"/></svg><svg width="24" height="24" aria-hidden="true"><use href="#a"/></svg><svg width="40" height="40" aria-hidden="true"><use href="#a"/></svg></div></figure><h2>A · Dobra</h2><p>A diagonal do N termina numa dobra de papel. A forma compacta mantém a identidade da NexoPlan mesmo no separador do navegador.</p></article>
+<article><figure>
+<div class="lockup"><svg aria-hidden="true"><use href="#b"/></svg><span class="name">NexoPlan</span></div>
+<div class="lockup dark"><svg aria-hidden="true"><use href="#b"/></svg><span class="name">NexoPlan</span></div>
+<div class="mini"><svg width="16" height="16" aria-hidden="true"><use href="#b"/></svg><svg width="24" height="24" aria-hidden="true"><use href="#b"/></svg><svg width="40" height="40" aria-hidden="true"><use href="#b"/></svg></div></figure><h2>B · Percurso</h2><p>Uma linha contínua liga a previsão à revisão do plano. As curvas dão à marca um carácter mais próximo e informal.</p></article>
+<article><figure>
+<div class="lockup"><svg aria-hidden="true"><use href="#c"/></svg><span class="name">NexoPlan</span></div>
+<div class="lockup dark"><svg aria-hidden="true"><use href="#c"/></svg><span class="name">NexoPlan</span></div>
+<div class="mini"><svg width="16" height="16" aria-hidden="true"><use href="#c"/></svg><svg width="24" height="24" aria-hidden="true"><use href="#c"/></svg><svg width="40" height="40" aria-hidden="true"><use href="#c"/></svg></div></figure><h2>C · Camadas</h2><p>Três planos sobrepostos representam a procura, as operações e as finanças. A camada central destaca o papel da operação.</p></article>
+</main>
+<aside><small>Recomendação</small><h2>A · Dobra</h2>
+<p>Manteria o verde e o nome atuais. A silhueta do N dá continuidade à marca e o recorte distingue-a das linhas e dos pontos usados nos gráficos.</p>
+<ol>
+<li>Testar as proporções da proposta escolhida no cabeçalho, no início de sessão e no separador do navegador.</li>
+<li>Preparar o SVG principal, a versão monocromática e o ícone pequeno. Conferir a leitura nos dois temas, com ampliação e em telemóvel.</li>
+<li>Atualizar o símbolo partilhado, o ícone do site e o desenho vetorial dos relatórios. Verificar a impressão em escala de cinzentos e preservar os relatórios já entregues.</li>
+</ol></aside></html>

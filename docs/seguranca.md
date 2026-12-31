@@ -1,4 +1,4 @@
-# Segurança do NexoPlan
+# Segurança do Atlas
 
 A [revisão de 23 de dezembro de 2026](security/revisao-2026-12-23.md) atualiza os resultados, as medidas aplicadas e os pontos por validar.
 

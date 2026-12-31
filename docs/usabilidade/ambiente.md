@@ -1,4 +1,4 @@
-# Ambiente de ensaio da NexoPlan
+# Ambiente de ensaio da Atlas
 
 O ensaio cobre as tarefas U01, U02 e U03 do [protocolo](../usabilidade.md).
 O piloto serve para experimentar o percurso. Não conta como participante.

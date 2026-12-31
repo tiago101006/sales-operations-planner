@@ -29,7 +29,7 @@ export function cycleSummary(board, strategic=false) {
   if (!c) return '';
   const p=progress(board);
   if (strategic) return cycleCard(board,p);
-  return `<a class="cycle-strip" href="#/ciclos/${c.id}">
+  return `<a class="cycle-strip${c.encerradoEm?' is-closed':''}" href="#/ciclos/${c.id}">
     <strong>${icon('calendar',17)} Ciclo S&amp;OP · ${monthName(c.mes)}</strong>
     ${bar(p)}<b>${p.done} de ${p.total} etapas</b>
     <span class="${p.overdue?'cycle-late':''}">${c.encerradoEm?'Encerrado':p.overdue?p.overdue+' em atraso':

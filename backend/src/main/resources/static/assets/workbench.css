@@ -5,7 +5,11 @@
 .topbar,.brand,.account,.account-link,#main-navigation,.nav-group,.nav-link,.app-footer{display:flex;align-items:center}
 .app-header{color:var(--ink);border-bottom:1px solid var(--line)}
 .topbar{height:65px;gap:20px}
-.brand{font-family:var(--heading);font-size:26px;font-weight:690;letter-spacing:-.04em;color:var(--ink);gap:9px;margin-left:-3px}
+[data-theme=dark] .wordmark{--atlas-green:#84cebb;--atlas-orange:#ffa477;--atlas-ink:#fbf5e8}
+.brand{flex:none}
+.wordmark{display:block;width:84px;height:auto}
+.login-panel-header .wordmark{width:116px}
+.app-footer .wordmark{width:60px}
 .brand:hover,.account-link:hover,.nav-link:hover{text-decoration:none}
 .workspace-label{border-left:1px solid var(--line);padding-left:20px;font-size:14px;color:var(--muted)}
 .account{margin-left:auto;gap:13px}
@@ -74,7 +78,7 @@
   .nav-link{font-size:clamp(11.5px,1.4vw,14px);height:45px}
 }
 @media(max-width:1000px){
-  .topbar{height:64px;gap:8px}.account{gap:4px}.brand{font-size:23px;gap:5px}.brand svg{width:32px;height:32px}
+  .topbar{height:64px;gap:8px}.account{gap:4px}.topbar .wordmark{width:72px}
   .account-name,.workspace-label,.sidebar:not(.open){display:none}
   .nav-toggle{display:flex}.sidebar{background:var(--bg)}
   #main-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px;padding:12px 0 20px;align-items:start}
@@ -89,7 +93,7 @@
   .work-summary>div+div{padding-left:0;border-left:none}
   .content{padding-bottom:24px}.app-footer span:last-child{text-align:right}
 }
-@media(max-width:380px){.account{gap:0}.account .btn.icon-button,.nav-toggle{width:35px}.brand{font-size:20px}.nav-link{font-size:12px}}
+@media(max-width:380px){.account{gap:0}.account .btn.icon-button,.nav-toggle{width:35px}.nav-link{font-size:12px}}
 
 /* Entrada */
 .login{display:grid;grid-template-columns:1.04fr 1fr;min-height:100dvh}

@@ -47,7 +47,7 @@
  body:has(.stocks){--ink:#203935;--text:#203935;--muted:#475953;--bg:white;--paper:white;--wash:#f6f5ee;--accent:#136b62;--line:#ccc;background:white;color:#203935}
  body:has(.stocks) :is(.app-header,.app-footer,.actions,.sim-source,.sim-controls,.stock-help,.location-bar,.skip){display:none!important}
  body:has(.stocks) :is(.shell,.workspace,.content,.cap-layout){display:block;margin:0;padding:0;width:100%;max-width:none}
- .stocks:before{content:'NexoPlan   /   Planeamento estratégico';color:#136b62;font-weight:bold}
+ .stocks:before{content:'Atlas   /   Planeamento estratégico';color:#136b62;font-weight:bold}
  .stocks .page-heading,.stocks .sim-metrics{margin:8px 0;padding:6px 0}
  .stocks h1{font-size:25pt}.stocks h2{font-size:16pt}
  .stocks .sim-metrics{grid-template-columns:repeat(4,1fr)}

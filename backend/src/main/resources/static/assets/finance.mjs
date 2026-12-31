@@ -365,7 +365,7 @@ function mountFinance(root,ctx,path,plan,lines,products,example,snapshot,stocks,
       ...current.months.map(m=>[plan.id,priceSource()+(Object.values(shiftsValue()).some(Boolean)?' · Simulação':''),'EUR',m.period,...columns.map(k=>(m[k]/100).toFixed(2).replace('.',',')),
         budget.limite==null?'':String(budget.limite).replace('.',','),...Object.values(shiftsValue())])];
     const csv=data.map(line=>line.join(';')).join('\r\n');
-    ctx.api.saveFile(new Response('\ufeff'+csv,{headers:{'Content-Type':'text/csv;charset=utf-8'}}),'NexoPlan-financeiro-'+plan.id+'.csv');
+    ctx.api.saveFile(new Response('\ufeff'+csv,{headers:{'Content-Type':'text/csv;charset=utf-8'}}),'Atlas-financeiro-'+plan.id+'.csv');
   };
   showProducts();
   calculate();

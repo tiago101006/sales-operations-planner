@@ -1,4 +1,4 @@
-# Documentação da NexoPlan
+# Documentação da Atlas
 
 Para instalar a aplicação, começa pelo [guia de arranque](../README.md). O [manual de utilização](manual-utilizacao.md) acompanha um plano desde a primeira importação até à avaliação.
 

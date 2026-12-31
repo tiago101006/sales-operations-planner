@@ -51,7 +51,7 @@ export function mountGuide(header,user,prepare) {
     welcome = document.createElement('aside');
     welcome.className = 'guide-invite';
     welcome.setAttribute('aria-label','Boas-vindas');
-    welcome.innerHTML = `<div><strong>Olá, ${esc(first)}!</strong> Queres conhecer a NexoPlan?</div>
+    welcome.innerHTML = `<div><strong>Olá, ${esc(first)}!</strong> Queres conhecer a Atlas?</div>
       <div><button type="button" class="btn link">Ignorar</button>
       <button type="button" class="btn primary">Iniciar guia ${icon('arrow',16)}</button></div>`;
     main.prepend(welcome);
@@ -105,7 +105,7 @@ export function mountGuide(header,user,prepare) {
     let index = 0;
     dialog = document.createElement('dialog');
     dialog.className = 'guide';
-    dialog.setAttribute('aria-label','Guia da NexoPlan');
+    dialog.setAttribute('aria-label','Guia da Atlas');
     dialog.setAttribute('aria-describedby','guide-step guide-text');
     dialog.innerHTML = `<div class="guide-light" aria-hidden="true"></div>
       <div class="guide-card">

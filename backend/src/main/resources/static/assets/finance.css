@@ -27,7 +27,7 @@
  body:has(.finance){--ink:#203935;--text:#203935;--muted:#475953;--bg:white;--paper:white;--wash:#f6f5ee;--accent:#136b62;--line:#ccc;background:white;color:#203935}
  body:has(.finance) :is(.app-header,.app-footer,.actions,.sim-source,.sim-controls,.fin-editor,.stock-help,.location-bar,.skip,.month-cursor button){display:none!important}
  body:has(.finance) :is(.shell,.workspace,.content,.cap-layout){display:block;margin:0;padding:0;width:100%;max-width:none}
- .finance:before{content:'NexoPlan   /   Planeamento estratégico';color:#136b62;font-weight:bold}
+ .finance:before{content:'Atlas   /   Planeamento estratégico';color:#136b62;font-weight:bold}
  .finance .page-heading,.finance .sim-metrics{margin:8px 0;padding:6px 0}
  .finance h1{font-size:24pt}.finance h2{font-size:16pt}
  .finance .sim-metrics{grid-template-columns:repeat(4,1fr)}

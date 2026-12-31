@@ -1,4 +1,4 @@
-# NexoPlan • Avaliação exploratória de usabilidade e conforto
+# Atlas • Avaliação exploratória de usabilidade e conforto
 
 **29 de dezembro de 2026.** O [ensaio técnico do guião](usabilidade/piloto-tecnico-2026-12-29.md)
 confirmou o percurso no navegador. Falta observar a execução por pessoas.

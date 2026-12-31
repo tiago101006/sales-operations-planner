@@ -18,14 +18,12 @@
   .search-trigger span:not(.visually-hidden),.search-trigger kbd{display:none}
 }
 @media(max-width:455px){
-  .topbar .brand{font-size:19px;gap:4px}
-  .topbar .brand svg{width:26px;height:26px}
+  .topbar .wordmark{width:64px}
   .topbar .account{gap:0}
   .topbar .account .btn.icon-button,.topbar .nav-toggle,.search-trigger{width:37px}
 }
 @media(max-width:368px){
-  .topbar .brand span{display:none}
-  .topbar .brand svg{width:32px;height:32px}
+  .topbar .wordmark{width:58px}
   .topbar .account{gap:4px}
 }
 

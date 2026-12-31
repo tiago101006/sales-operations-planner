@@ -1,7 +1,7 @@
 # Análise Inteligente local
 
 A Análise Inteligente apresenta um resumo de uma avaliação de um
-plano publicado. A NexoPlan constrói os factos e as explicações dos indicadores;
+plano publicado. A Atlas constrói os factos e as explicações dos indicadores;
 um modelo executado no computador através do Ollama ajuda a ordenar recomendações
 compatíveis com esses dados. Não modifica o plano, não aprova decisões e não
 recalcula MAE, MAPE ou indicadores operacionais.

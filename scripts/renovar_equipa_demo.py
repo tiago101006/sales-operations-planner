@@ -134,7 +134,7 @@ def business_fingerprint(database):
                         "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME").splitlines()
     tables = [backup.identifier(table) for table in tables if table not in USER_TABLES]
     if not tables or "produto" not in tables or "flyway_schema_history" not in tables:
-        raise ValueError("O destino não contém o esquema NexoPlan esperado.")
+        raise ValueError("O destino não contém o esquema esperado da Atlas.")
     data = backup.run(["docker", "exec", database, "sh", "-c", backup.DUMP
                        + '--no-create-info --skip-triggers --skip-add-locks --skip-disable-keys "$MYSQL_DATABASE" '
                        + " ".join(tables)])

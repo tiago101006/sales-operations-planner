@@ -1,6 +1,8 @@
-# NexoPlan
+# Atlas
 
-A NexoPlan apoia o planeamento estratégico de vendas e operações (S&OP). Uma equipa pode importar o histórico de vendas, comparar métodos de previsão, ajustar cenários e publicar um plano após aprovação independente. Na monitorização, pode verificar se os ajustes reduziram o erro face à procura observada.
+A aplicação passou de NexoPlan a Atlas. Os comandos `./nexoplan`, os volumes Docker e as preferências locais mantêm os identificadores originais.
+
+A Atlas apoia o planeamento estratégico de vendas e operações (S&OP). Uma equipa pode importar o histórico de vendas, comparar métodos de previsão, ajustar cenários e publicar um plano após aprovação independente. Na monitorização, pode verificar se os ajustes reduziram o erro face à procura observada.
 
 [Manual de utilização](docs/manual-utilizacao.md) · [Arquitetura](docs/arquitetura.md) · [Demonstração](docs/simulacao-empresa.md) · [Índice da documentação](docs/README.md)
 
@@ -27,7 +29,7 @@ Requer Docker com Docker Compose, Python 3 e Bash. Executa os comandos na raiz d
    bash scripts/criar_admin.sh
    ```
 
-4. Abre a [NexoPlan local](http://127.0.0.1:8080/) e entra com essa conta. O lançador indica o endereço se a porta for diferente.
+4. Abre a [Atlas local](http://127.0.0.1:8080/) e entra com essa conta. O lançador indica o endereço se a porta for diferente.
 
 O arranque deixa a importação de dados e a criação de contas a cargo do administrador. Para experimentar o sistema, escolhe um dos [conjuntos de dados fictícios](docs/README.md#dados-de-demonstração).
 

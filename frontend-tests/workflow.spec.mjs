@@ -30,7 +30,7 @@ test('percurso completo com APIs reais, auditoria, aprovação independente e mo
   const bell = page.locator('.inbox-toggle'), inbox = page.locator('#inbox-panel');
   await page.goto('/');
   await expect(bell).toHaveCount(0);
-  await expect(page).toHaveTitle(/NexoPlan/);
+  await expect(page).toHaveTitle(/Atlas/);
   await test.step('login inválido e sessão correta', async () => {
     await page.getByLabel('Email', { exact: true }).fill('admin@ui.test');
     await page.getByLabel('Palavra-passe', { exact: true }).fill('password-errada');
@@ -1192,7 +1192,7 @@ test('o guia dá as boas-vindas uma vez e pode repetir-se pelo perfil', async ({
   await page.goto('/');
   await login(page,'admin@ui.test');
   const invite = page.getByRole('complementary',{name:'Boas-vindas'});
-  const tour = page.getByRole('dialog',{name:'Guia da NexoPlan'});
+  const tour = page.getByRole('dialog',{name:'Guia da Atlas'});
   await invite.getByRole('button',{name:'Iniciar guia'}).click();
   await expect(tour).toContainText('Passo 1 de');
   await page.keyboard.press('ArrowRight');
@@ -1205,7 +1205,7 @@ test('o guia dá as boas-vindas uma vez e pode repetir-se pelo perfil', async ({
   await expect(invite).toHaveCount(0);
   await page.setViewportSize({width:320,height:640});
   await profileButton(page).click();
-  await page.getByRole('button',{name:'Guia da NexoPlan'}).click();
+  await page.getByRole('button',{name:'Guia da Atlas'}).click();
   const total = await tour.locator('progress').evaluate(el=>el.max);
   for (let i=1;i<total;i++) {
     await expect(page.locator('[data-guide-target]')).toBeInViewport();
@@ -1234,7 +1234,7 @@ test('login móvel e navegação por teclado sem deslocação horizontal', async
   await expect(page.getByRole('heading', { name: 'Visão geral', exact: true })).toBeVisible();
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-  await expect(page.locator('.topbar .brand')).toHaveAccessibleName('NexoPlan');
+  await expect(page.locator('.topbar .brand')).toHaveAccessibleName('Atlas');
   await page.getByRole('button',{name:'Pesquisa global'}).click();
   const filters = page.getByRole('group',{name:'Filtrar resultados'});
   await expect(filters.getByRole('button',{name:'Cenários'})).toBeVisible();
@@ -1782,7 +1782,7 @@ test('reunião S&OP com decisão, tarefa, acompanhamento e ata', async ({page})=
   await expect(page.locator('.meeting')).toContainText('1 de 1 tarefas concluídas');
   const download=page.waitForEvent('download');
   await page.locator('[data-pdf]').click();
-  expect((await download).suggestedFilename()).toMatch(/NexoPlan-ata-\d+.pdf/);
+  expect((await download).suggestedFilename()).toMatch(/Atlas-ata-\d+.pdf/);
   await page.setViewportSize({width:360,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByRole('link',{name:'Voltar ao calendário'}).click();
