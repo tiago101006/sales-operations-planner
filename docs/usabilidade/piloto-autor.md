@@ -1,4 +1,4 @@
-# NexoPlan • Piloto guiado pelo próprio autor
+# Atlas • Piloto guiado pelo próprio autor
 
 Este roteiro serve para ensaiar o percurso e encontrar dificuldades antes das
 sessões com colegas. É uma revisão guiada do autor, separada da avaliação com
@@ -6,6 +6,8 @@ participantes. Registar apenas o que for realmente executado e observado.
 
 ## Piloto das tarefas U01 a U03
 
+Antes do novo piloto, confirma que a imagem da aplicação coincide com a série P01 a P05.
+A reposição por si só reutiliza a imagem guardada. Confirma também que os cartões são da versão 4.2.
 Para o ensaio atual, usa [a cópia PILOTO](ambiente.md) e os cartões gerados em
 `tmp/usabilidade/sessoes/PILOTO/`, pela ordem U01, U02 e U03. A conta, os produtos, a previsão e
 os cenários já estão preparados. Antes de começar, verifica se o UT-Otimista

@@ -1,8 +1,9 @@
 # Atlas • Avaliação exploratória de usabilidade e conforto
 
-**29 de dezembro de 2026.** O [ensaio técnico do guião](usabilidade/piloto-tecnico-2026-12-29.md)
-confirmou o percurso no navegador. Falta observar a execução por pessoas.
-O [piloto funcional de novembro](validacao-piloto.md) usou uma versão anterior.
+**Guião 4.2 · 1 de janeiro de 2027.** O [piloto técnico da Atlas](usabilidade/piloto-tecnico-2027-01-01.md)
+confirmou o percurso U01 a U03 no navegador. A avaliação com participantes continua pendente.
+O [ensaio de dezembro](usabilidade/piloto-tecnico-2026-12-29.md) e o
+[piloto funcional de novembro](validacao-piloto.md) usaram versões anteriores.
 
 ## Objetivo e amostra
 
@@ -29,6 +30,8 @@ real e deixar a comparação com a meta de cinco por avaliar.
 
 ## Material
 
+Antes da primeira sessão de cada pessoa, verificar a [série fixada em 1 de janeiro](usabilidade/serie-2027-01-01.md).
+
 - [Piloto guiado para o próprio autor](usabilidade/piloto-autor.md).
 - [Cartões de tarefa para o participante](usabilidade/guiao-participante.md).
 - Ficha individual de sessão em [Markdown](usabilidade/ficha-sessao.md) ou [PDF preenchível](usabilidade/ficha-sessao.pdf).
@@ -46,7 +49,7 @@ exige autorização específica e deve seguir as orientações da instituição.
 Fazer este trabalho **antes** de receber cada participante. As instruções de
 preparação e os critérios de observação não devem ser mostrados durante as tarefas.
 
-1. Registar a versão com `git rev-parse HEAD` e `git status --short`. Registar
+1. Identificar a versão instalada pelo commit e pela imagem em `referencia.json`. O repositório pode já estar noutra versão. Registar
    navegador, resolução, zoom, duração prevista e a referência da cópia.
 2. Seguir o [guia do ambiente de ensaio](usabilidade/ambiente.md). Cada participante
    tem um ambiente próprio, criado a partir de dados fictícios e separado da
@@ -88,7 +91,7 @@ Regista o incómodo visual inicial antes de entregar a primeira tarefa.
 > saber como avançar.
 
 Reserva até cinco minutos para abrir a sessão e conhecer o contexto. Começa na
-Visão geral. Se surgir o guia de boas-vindas, deixa a pessoa decidir se o usa e
+Visão geral, com o título **Espaço de planeamento** para o perfil de planeador. Se surgir o guia de boas-vindas, deixa a pessoa decidir se o usa e
 regista a escolha. Evita demonstrações, definições dos conceitos de U02 e exemplos
 de respostas. A utilização autónoma da ajuda da aplicação é permitida.
 
@@ -121,6 +124,16 @@ desconta também essa interrupção.
 | NAO_EXECUTADA | Não chegou a iniciar a tarefa. Indica o motivo. |
 
 ## Critérios do moderador
+
+### Conferência privada da interface
+
+- **U01.** Em «Importar dados CSV», o tipo é «Histórico de vendas / consumo». A origem é «Ensaio UT». O campo «Corrige um lote anterior» fica vazio. Conferir o novo lote em «Lotes recebidos» ou no detalhe.
+- **U02.** A «Previsão de origem» é a indicada no cartão, preparada antes de U01. A comparação usa a última revisão de cada cenário. Confirmar o produto e o mês, mesmo que o gráfico abra noutra seleção. Não é necessário publicar um plano.
+- **U03.** Na revisão em rascunho, distinguir «Calculada» de «Final» em «Quantidades por mês». Confirmar a gravação em «Auditoria dos ajustes», incluindo produto e mês. Um rascunho local do formulário não comprova a gravação. Voltar à comparação para verificar a base e o outro cenário. Registar apenas o código do autor fictício.
+
+Aceita percursos equivalentes, incluindo a pesquisa global e os atalhos. Se o moderador sugerir um deles, regista a pista. Não leias esta secção à pessoa.
+
+### Valores de controlo
 
 Consulta estes valores em privado. Aceita o arredondamento apresentado pela
 interface. Por exemplo, a legenda pode apresentar 24,57 e a tabela 24,5666.
@@ -194,8 +207,7 @@ os participantes já conhecem o fluxo.
 
 ## Estado a apresentar no relatório
 
-Até recolher as fichas, indicar que o guião foi testado no navegador e que a
-avaliação com participantes continua pendente.
+Distinguir a revisão documental, o piloto técnico da versão em estudo e as sessões reais. Até recolher as fichas, a avaliação com participantes continua pendente.
 Depois: descrever recrutamento, experiência dos colegas, familiarização, tarefas,
 resultados reais, problemas e limitações. Separar observações de utilizadores dos
 [testes automáticos](interface-web.md) e da [medição de desempenho](desempenho.md).

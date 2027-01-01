@@ -49,7 +49,7 @@ fica desligada. As cópias paradas conservam os dados em disco.
    apenas a página correspondente. A pasta da sessão contém credenciais e
    respostas de controlo e fica reservada ao moderador.
 4. Guarda as observações reais numa cópia da [ficha de sessão](ficha-sessao.md)
-   em `tmp/usabilidade/P01.md`, sem credenciais. Identifica a versão da cópia
+   em `tmp/usabilidade/P01.md` ou na [ficha preenchível](ficha-sessao.pdf) guardada localmente como `tmp/usabilidade/P01.pdf`. Escolhe um formato por sessão. Não registes credenciais. Identifica a versão da cópia
    pelos campos `imagem`, `mysql` e `dados` de `referencia.json`.
 5. Termina a sessão, fecha todas as janelas privadas e para a cópia.
 
@@ -63,7 +63,7 @@ O ficheiro `tarefas.md` reúne os três cartões para o moderador. Depois de rev
 o [guião](guiao-participante.md), atualiza os cartões das cópias existentes com
 `python3 scripts/usabilidade.py cartoes todos`. Para uma única cópia, substitui
 `todos` pelo código da sessão. O comando apenas reescreve os quatro ficheiros
-Markdown. Preserva as contas, as observações e os dados de cada ensaio.
+Markdown. Os PDF são cópias independentes e devem ser atualizados em separado. Preserva as contas, as observações e os dados de cada ensaio.
 
 ## Verificar o ponto de partida
 

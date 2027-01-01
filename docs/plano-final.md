@@ -73,10 +73,11 @@ Consultar o [índice de validação](validacao/README.md), as [medições](resul
 
 ### Antes de envolver participantes
 
-As cópias P01–P05 estão paradas nas portas 8181–8185. As cinco referenciam a mesma imagem Docker (c03dc293d8f8), diferente da instalação principal (989ad2869cd0). Os guiões locais e a ficha PDF ainda dizem NexoPlan. O modelo Markdown atual diz Atlas. As fichas locais estão por preencher.
+**Atualização de 1 de janeiro de 2027.** A [série UT-20270101](usabilidade/serie-2027-01-01.md) fixa a aplicação, as imagens e o guião 4.2. A recolha com pessoas continua pendente.
 
-- [ ] Preservar as cópias existentes. Se ainda não começou a recolha, preparar uma nova série isolada com a versão Atlas escolhida e repetir o piloto nessa versão. Se já começou, manter as condições originais e identificar a versão no relatório.
-- [ ] Conferir imagem, base, dados, cartões, conta de planeador, navegador e estado inicial. Verificar que o cenário otimista ainda não foi ajustado para 30. Não usar a Atlântico Distribuição nem o plano n.º 37 para este ensaio.
+- [x] Preservar as cinco instalações isoladas e repetir o piloto com a versão Atlas selecionada.
+- [x] Conferir as imagens, os dados iniciais, os cartões e as fichas. Manter a Atlântico Distribuição fora do ensaio.
+- [ ] Antes de cada sessão, verificar a cópia atribuída e registar as condições do navegador.
 - [ ] Reservar 35 a 45 minutos por pessoa. Explicar a participação voluntária e a possibilidade de interromper. Registar experiência e familiaridade. Manter as respostas esperadas fora dos cartões entregues.
 
 ### O que observar em cada sessão
@@ -93,7 +94,7 @@ Usar o [protocolo](usabilidade.md), o [ambiente](usabilidade/ambiente.md), o [gu
 
 ## Ponto 3 · Arquitetura e prioridades
 
-**Decisão concluída em 31 de dezembro de 2026.** A [avaliação das três opções e o ensaio Norte e Sul](arquitetura-empresas.md) confirmaram a alternativa A para a Atlas 1.0. Mantém-se pendente a preparação da versão das sessões de usabilidade.
+**Decisão concluída em 31 de dezembro de 2026.** A [avaliação das três opções e o ensaio Norte e Sul](arquitetura-empresas.md) confirmaram a alternativa A para a Atlas 1.0. A versão das sessões de usabilidade foi fixada em 1 de janeiro de 2027.
 
 **Recomendo manter uma empresa por instalação na Atlas 1.0.** Avaliar a evolução para várias empresas em janeiro permite defender uma decisão de engenharia sem comprometer as sessões, os dados ou a entrega.
 

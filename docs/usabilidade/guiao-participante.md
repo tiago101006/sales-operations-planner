@@ -1,31 +1,35 @@
 # Atlas • Ensaio de planeamento
 
-Sessão {{codigo}} • {{url}}
+Sessão {{codigo}} • {{url}} • Guião 4.2
 
-Imagina que trabalhas na Orla Norte, uma distribuidora alimentar fictícia. A equipa está a preparar as encomendas de arroz agulha de 1 kg, com o código SKU001.
+Fazes parte da equipa da Orla Norte, uma distribuidora fictícia. Estás a planear a procura de arroz agulha de 1 kg (SKU001).
 
-Estamos a avaliar a aplicação. Podes pedir uma pausa ou terminar quando quiseres. Usa a conta que recebeste e avisa quando terminares cada tarefa ou se não conseguires avançar.
+Estamos a avaliar a aplicação. Podes fazer uma pausa ou terminar quando quiseres. Avisa quando acabares a tarefa ou se não conseguires avançar.
 
-## U01 • Vendas dos últimos dois anos
+## U01 • Importar vendas
 
-Recebeste o ficheiro {{ficheiro}} com as vendas mensais do produto SKU001. A equipa precisa desses dados para preparar as próximas encomendas.
+Recebeste as vendas mensais de SKU001 de novembro de 2024 a outubro de 2026.
 
-Importa o ficheiro para a Atlas. Indica "Ensaio UT" como origem dos dados.
+Importa o ficheiro {{ficheiro}} como um novo histórico. Indica «Ensaio UT» como origem. Mantém os lotes anteriores.
 
-Mostra como sabes se a aplicação aceitou o ficheiro que acabaste de enviar. Quantos registos foram aceites?
+Mostra como confirmaste se a Atlas aceitou o ficheiro que acabaste de enviar. Quantos registos foram aceites?
 
-## U02 • Encomendas de novembro
+## U02 • Comparar a procura
 
-A equipa já preparou duas alternativas para novembro de 2026 com a previsão {{execucao}}. Podes usar essa previsão mesmo que não tenhas conseguido importar o ficheiro anterior.
+Usa a previsão {{execucao}} que a equipa já preparou, mesmo que a importação anterior tenha falhado. Mantém os dados como estão.
 
-Compara a previsão base, o UT-Otimista e o UT-Conservador para o produto SKU001. Que quantidade indica cada um? Qual prevê a maior procura e qual prevê a menor?
+Para SKU001 em novembro de 2026, compara a previsão base com os cenários UT-Otimista e UT-Conservador.
 
-Mostra onde encontraste os valores no gráfico e na tabela. O que dirias a um colega que te perguntasse qual é a diferença entre uma previsão base, um cenário e um plano publicado?
+Mostra no gráfico e na tabela a quantidade de cada alternativa. Qual indica a maior procura? E a menor?
 
-## U03 • Campanha confirmada
+Como explicarias a um colega a diferença entre uma previsão base, um cenário e um plano publicado?
 
-A equipa confirmou uma campanha de arroz e decidiu passar a encomenda de novembro de 2026 para 30 unidades de SKU001.
+## U03 • Ajustar a quantidade
 
-Altera apenas o cenário UT-Otimista associado à previsão {{execucao}}. Guarda a nova quantidade com a justificação "Campanha de ensaio confirmada".
+A equipa confirmou uma campanha. Na previsão {{execucao}}, altera apenas o cenário UT-Otimista para SKU001 em novembro de 2026.
 
-Mostra onde um colega pode confirmar quem fez a alteração, porquê e quais eram as quantidades antes e depois. O que aconteceu à previsão base e ao UT-Conservador nesse mês?
+Define a quantidade final como 30 unidades. Guarda o ajuste com a justificação «Campanha de ensaio confirmada». Mantém a revisão em rascunho.
+
+Mostra onde um colega pode confirmar o produto, o mês, quem fez a alteração, o motivo e as quantidades anterior e nova.
+
+Confirma o que aconteceu à previsão base e ao UT-Conservador nesse mês.
